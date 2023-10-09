@@ -1,0 +1,135 @@
+cur_dir := $(dir $(lastword $(MAKEFILE_LIST)))
+
+obj_s := $(patsubst $(cur_dir)%,%,$(wildcard $(cur_dir)*.s))
+
+obj_c := $(patsubst $(cur_dir)%,%,$(wildcard $(cur_dir)*.c))
+
+obj_tmp_aob := $(patsubst $(cur_dir)%,%,$(wildcard $(cur_dir)src/*.cpp))
+
+#aob bis
+ifeq ($(CFG_BAP_BC), 0)
+obj_cpp := $(filter-out $(patsubst $(cur_dir)%,%,$(wildcard $(cur_dir)src/aob_bis_*.*)), $(obj_tmp_aob))
+else
+obj_cpp := $(obj_tmp_aob)
+obj_cpp += $(obj_tmp_gaf)
+endif
+
+src_obj := $(obj_c:.c=.o) $(obj_s:.S=.o) $(obj_cpp:.cpp=.o)
+
+obj-y := $(src_obj)
+
+ccflags-y += -DBLUETOOTH_BLE_IMPL
+
+subdir-ccflags-y += \
+    $(BLUETOOTH_ADAPTER_INCLUDES) \
+    $(BLE_APP_INCLUDES) \
+    $(BLE_PROFILES_INCLUDES) \
+    $(BLE_STACK_INCLUDES) \
+    $(BLE_STACK_INC_INTERNAL) \
+    -Iservices/lea_player/inc \
+    -Iservices/ux/common/ble_audio_core/inc \
+    -Iinclude/cmsis_dsp \
+    -Iservices/bt_app \
+    -Iservices/fs/fat \
+    -Iservices/fs/sd \
+    -Iservices/fs/fat/ChaN \
+    -Iservices/overlay \
+    -Iservices/resources \
+    -Iservices/audio_bt \
+    -Iservices/multimedia/inc/audio/process/resample/include \
+    -Iservices/multimedia/inc/audio/process/filters/include \
+    -Iservices/nv_section/factory_section \
+    -Iservices/nv_section/fpga_section \
+    -Iplatform/drivers/uarthci \
+    -Iplatform/drivers/ana \
+    -Iplatform/drivers/bt \
+    -Iplatform/drivers/cp_accel \
+    -Iutils/cqueue \
+    -Iutils/heap \
+    -Iservices/bone_sensor \
+    -Iservices/audioflinger \
+    -Iservices/audio_process \
+    -Iservices/audio_dump/include \
+    -Iutils/lockcqueue \
+    -Iutils/intersyshci \
+    -Iapps/key \
+    -Iapps/main \
+    -Iapps/common \
+    -Iapps/audioplayers \
+    -Iapps/audioplayers/a2dp_decoder \
+    -Iapps/ble_audio_test \
+    -Iapps/anc/inc \
+    -Iapps/anc_assist/inc \
+    -Iapps/anc_assist/src/assist \
+    -Iapps/factory \
+    -Iapps/ble_usb_audio \
+    -Iservices/interconnection/green \
+    -Iutils/hwtimer_list \
+    -Ithirdparty/audio_codec_lib/liblhdc-dec/inc \
+    -Iservices/nv_section/log_section \
+    -Iservices/ai_voice/manager \
+    -Iservices/app_ai/inc \
+    -Iapps/anc/src/assist \
+    -Iapps/anc_assist/inc \
+    -Iapps/anc_assist/src/assist/ \
+    -Iapps/battery/ \
+    -Iapps/ble_audio_test \
+    -Iutils/crc16 \
+    -Iutils/crc32 \
+    -Iutils/signal_generator \
+    -Iutils/rom_utils \
+    -Iservices/multimedia/inc/audio/codec/sbc/inc \
+    -Iservices/multimedia/audio/codec/sbc/inc  \
+    -Iservices/multimedia/inc/audio/codec/lc3/inc \
+    -Iservices/multimedia/audio/codec/lc3/inc  \
+    -Iservices/multimedia/audio/process/filters/include \
+    -Iservices/multimedia/inc/audio/smf/core/inc \
+    -Iservices/multimedia/inc/audio/smf/core/include \
+    -Iservices/multimedia/inc/speech/inc \
+    -Iservices/multimedia/speech/inc     \
+    -Iservices/multimedia/audio/smf/core/inc \
+    -Iservices/multimedia/audio/smf/core/include \
+    -Iservices/bt_app/a2dp_codecs/include \
+    -Iservices/voicepath/gsound/gsound_target \
+    -Iservices/ux/common/ibrt/ibrt_middleware/inc  \
+    -Iservices/ota \
+    -Iservices/audioflinger \
+    -Iservices/norflash_api \
+    -Iutils/list \
+    -Iapps/bt_sync \
+    -Iservices/bt_sync \
+    -Iservices/audio_manager \
+    -Iservices/ux/common/ble_audio_core/inc \
+    -Iapps/dsp_m55 \
+    -Iapps/earbuds/conn
+
+ifeq ($(IBRT),1)
+ifeq ($(IBRT_UI),1)
+subdir-ccflags-y += \
+    -Iservices/ux/common/ibrt/app_ibrt/inc \
+    -Iservices/ux/common/ibrt/ibrt_ui/inc \
+    -Iservices/ux/common/ibrt/ibrt_core/inc  \
+    -Iservices/ux/product/earbud_tws/inc
+endif
+endif
+
+BLE_SMF ?= 0
+ifeq ($(BLE_SMF),1)
+subdir-ccflags-y += -DBLE_SMF
+endif
+
+BLE_LC3 ?= 0
+ifeq ($(BLE_LC3),1)
+subdir-ccflags-y += -DBLE_LC3
+endif
+
+ifeq ($(BINAURAL_RECORD_PROCESS),1)
+subdir-ccflags-y += -Iservices/binaural_record_process
+CFLAGS_gaf_media_stream.o += -DBINAURAL_RECORD_PROCESS
+CFLAGS_gaf_stream_process.o += -DBINAURAL_RECORD_PROCESS
+endif
+
+ifeq ($(CODEC_DAC_MULTI_VOLUME_TABLE),1)
+CFLAGS_gaf_media_stream.o += -DCODEC_DAC_MULTI_VOLUME_TABLE
+CFLAGS_aob_volume_api.o += -DCODEC_DAC_MULTI_VOLUME_TABLE
+endif
