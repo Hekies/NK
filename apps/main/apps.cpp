@@ -55,6 +55,9 @@
 #include "bt_if.h"
 #include "intersyshci.h"
 
+#ifdef JX_29506_KEY_FUNC
+#include "user_key.h"
+#endif
 #ifdef APP_CHIP_BRIDGE_MODULE
 #include "app_chip_bridge.h"
 #endif
@@ -2541,7 +2544,11 @@ osPriority formerPriority = osThreadGetPriority(app_thread_id);
 #endif
 #endif
 
+#ifdef JX_29506_KEY_FUNC
+        usr_key_func_init();
+#else
         app_key_init();
+#endif //JX_29506_KEY_FUNC
         app_battery_start();
 #if defined(__BTIF_EARPHONE__) && defined(__BTIF_AUTOPOWEROFF__)
         app_start_10_second_timer(APP_POWEROFF_TIMER_ID);
@@ -2732,7 +2739,11 @@ osPriority formerPriority = osThreadGetPriority(app_thread_id);
                 app_poweron_wait_finished();
 #endif
             }
+#ifdef JX_29506_KEY_FUNC
+            usr_key_func_init();
+#else
             app_key_init();
+#endif //JX_29506_KEY_FUNC
             app_battery_start();
 #if defined(__BTIF_EARPHONE__) && defined(__BTIF_AUTOPOWEROFF__)
             app_start_10_second_timer(APP_POWEROFF_TIMER_ID);

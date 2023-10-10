@@ -48,6 +48,7 @@ ccflags-y +=  \
     -Iservices/audio_process \
     -Iservices/ux/common/ble_audio_core/inc \
     -Iutils/intersyshci \
+    -Iapps/app_user \
     -Iapps/apptester \
     -Iapps/factory \
     -Iapps/ble_audio_test \

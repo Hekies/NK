@@ -641,6 +641,12 @@ void app_bt_profile_connect_manager_a2dp(int id, a2dp_stream_t *Stream, const a2
 uint8_t app_audio_a2dp_player_playback_delay_mtu_get(uint16_t codec_type);
 void app_audio_dynamic_update_dest_packet_mtu_set(uint8_t codec_index, uint8_t packet_mtu, uint8_t user_configure);
 #endif
+
+#ifdef JX_29506_KEY_FUNC
+void bt_tws_key_handle_func_doubleclick(void);
+void bt_freeman_key_handle_func_doubleclick(void);
+#endif //JX_29506_KEY_FUNC
+
 #ifdef __cplusplus
 }
 #endif

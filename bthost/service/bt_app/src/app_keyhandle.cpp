@@ -631,6 +631,13 @@ void bt_key_handle_bt_func_click(void)
 {
     HFCALL_MACHINE_ENUM hfcall_machine = app_get_hfcall_machine();
     POSSIBLY_UNUSED struct BT_DEVICE_T* a2dp_device = app_bt_get_device(app_bt_audio_get_curr_a2dp_device());
+#ifdef CANCEL_SIRI_FUNC
+    if(open_siri_flag == 0)
+    {
+        TRACE(0, "cancel siri");
+        app_ibrt_if_enable_hfp_voice_assistant(false);
+    }
+#endif //CANCEL_SIRI_FUNC
     switch(hfcall_machine)
     {
 #ifdef BT_AVRCP_SUPPORT
@@ -682,7 +689,11 @@ void bt_key_handle_bt_func_click(void)
             hfp_handle_key(HFP_KEY_HANGUP_CALL);
         break;
         case HFCALL_MACHINE_CURRENT_3WAY_INCOMMING_ANOTHER_IDLE:
+#ifdef JX_29506_KEY_FUNC
+            hfp_handle_key(HFP_KEY_THREEWAY_HOLD_AND_ANSWER);
+#else
             hfp_handle_key(HFP_KEY_THREEWAY_HANGUP_AND_ANSWER);
+#endif
         break;
         case HFCALL_MACHINE_CURRENT_3WAY_HOLD_CALLING_ANOTHER_IDLE:
             hfp_handle_key(HFP_KEY_THREEWAY_HOLD_AND_ANSWER);
@@ -706,6 +717,71 @@ void bt_key_handle_bt_func_click(void)
         break;
     }
 }
+
+#ifdef JX_29506_KEY_FUNC
+void bt_tws_key_handle_func_doubleclick(void)
+{
+    uint8_t device_id = 0;
+    HFCALL_MACHINE_ENUM hfcall_machine = app_get_hfcall_machine();
+    POSSIBLY_UNUSED struct BT_DEVICE_T* a2dp_device = app_bt_get_device(app_bt_audio_get_curr_a2dp_device());
+    device_id = app_bt_audio_get_curr_a2dp_device();
+    switch(hfcall_machine)
+    {
+        case HFCALL_MACHINE_CURRENT_IDLE:
+#if BT_DEVICE_NUM > 1
+        case HFCALL_MACHINE_CURRENT_IDLE_ANOTHER_IDLE:
+#endif
+            if (app_audio_manager_a2dp_is_active(device_id))
+            {
+                if(app_ibrt_if_is_left_side() == EAR_SIDE_LEFT)
+                {
+                    TRACE(0, "AVRCP_KEY_FORWARD");
+                    bes_bt_a2dp_key_handler(AVRCP_KEY_FORWARD);
+                }
+                else
+                {
+                    TRACE(0, "AVRCP_KEY_BACKWARD");
+                    bes_bt_a2dp_key_handler(AVRCP_KEY_BACKWARD);
+                }
+            }
+            break;
+
+        case HFCALL_MACHINE_CURRENT_INCOMMING:
+#if BT_DEVICE_NUM > 1
+        case HFCALL_MACHINE_CURRENT_INCOMMING_ANOTHER_IDLE:
+#endif
+            TRACE(0, "HFP_KEY_HANGUP_CALL");
+            hfp_handle_key(HFP_KEY_HANGUP_CALL);
+            break;
+
+        case HFCALL_MACHINE_CURRENT_3WAY_INCOMMING:
+#if BT_DEVICE_NUM > 1
+        case HFCALL_MACHINE_CURRENT_3WAY_INCOMMING_ANOTHER_IDLE:
+#endif
+            hfp_handle_key(HFP_KEY_THREEWAY_HANGUP_AND_ANSWER);
+        break;
+
+        default:
+            break;
+    }
+}
+
+void bt_freeman_key_handle_func_doubleclick(void)
+{
+    TRACE(0, "bt_freeman_key_handle_func_doubleclick");
+    HFCALL_MACHINE_ENUM hfcall_machine = app_get_hfcall_machine();
+    POSSIBLY_UNUSED struct BT_DEVICE_T* a2dp_device = app_bt_get_device(app_bt_audio_get_curr_a2dp_device());
+    switch(hfcall_machine)
+    {
+        case HFCALL_MACHINE_CURRENT_INCOMMING:
+           hfp_handle_key(HFP_KEY_HANGUP_CALL);
+           break;
+
+        default:
+            break;
+    }
+}
+#endif //JX_29506_KEY_FUNC
 
 void bt_key_handle_func_doubleclick(void)
 {
@@ -837,7 +913,10 @@ void bt_key_handle_func_longpress(void)
     {
         case HFCALL_MACHINE_CURRENT_IDLE:
         {
-            bt_key_handle_customer_volume();
+#ifdef JX_29506_KEY_FUNC
+            if(app_ibrt_conn_is_tws_connected())
+#endif
+                bt_key_handle_customer_volume();
 #ifdef BT_PBAP_SUPPORT
             app_bt_pbap_client_test();
 #endif
@@ -857,10 +936,15 @@ void bt_key_handle_func_longpress(void)
         break;
 #ifdef BT_HFP_SUPPORT
         case HFCALL_MACHINE_CURRENT_INCOMMING:
-            hfp_handle_key(HFP_KEY_HANGUP_CALL);
+#ifdef JX_29506_KEY_FUNC
+            if(!app_ibrt_conn_is_tws_connected())
+#endif
+                hfp_handle_key(HFP_KEY_HANGUP_CALL);
         break;
         case HFCALL_MACHINE_CURRENT_OUTGOING:
         break;
+#ifdef JX_29506_KEY_FUNC
+#else
         case HFCALL_MACHINE_CURRENT_CALLING:
         {
             uint8_t device_id = app_bt_audio_get_curr_hfp_device();
@@ -874,12 +958,17 @@ void bt_key_handle_func_longpress(void)
             }
         }
         break;
+#endif
         case HFCALL_MACHINE_CURRENT_3WAY_INCOMMING:
         {
 #ifndef FPGA
             media_PlayAudio(AUD_ID_BT_WARNING, 0);
 #endif
+#ifdef JX_29506_KEY_FUNC
+            hfp_handle_key(HFP_KEY_HANGUP_CALL);
+#else
             hfp_handle_key(HFP_KEY_THREEWAY_HOLD_AND_ANSWER);
+#endif
         }
         break;
         case HFCALL_MACHINE_CURRENT_3WAY_HOLD_CALLING:
@@ -887,15 +976,23 @@ void bt_key_handle_func_longpress(void)
         break;
 #if BT_DEVICE_NUM > 1
         case HFCALL_MACHINE_CURRENT_IDLE_ANOTHER_IDLE:
+#ifdef JX_29506_KEY_FUNC
+        if(app_ibrt_conn_is_tws_connected())
+#endif
         {
                 bt_key_handle_customer_volume();
         }
         break;
         case HFCALL_MACHINE_CURRENT_INCOMMING_ANOTHER_IDLE:
+#ifdef JX_29506_KEY_FUNC
+            if(!app_ibrt_conn_is_tws_connected())
+#endif
             hfp_handle_key(HFP_KEY_HANGUP_CALL);
         break;
         case HFCALL_MACHINE_CURRENT_OUTGOING_ANOTHER_IDLE:
         break;
+#ifdef JX_29506_KEY_FUNC
+#else
         case HFCALL_MACHINE_CURRENT_CALLING_ANOTHER_IDLE:
         {
             uint8_t device_id = app_bt_audio_get_curr_hfp_device();
@@ -909,12 +1006,16 @@ void bt_key_handle_func_longpress(void)
             }
         }
         break;
+#endif
         case HFCALL_MACHINE_CURRENT_3WAY_INCOMMING_ANOTHER_IDLE:
             hfp_handle_key(HFP_KEY_THREEWAY_HOLD_AND_ANSWER);
         break;
+#ifdef JX_29506_KEY_FUNC
+#else
         case HFCALL_MACHINE_CURRENT_3WAY_HOLD_CALLING_ANOTHER_IDLE:
             hfp_handle_key(HFP_KEY_THREEWAY_HANGUP_AND_ANSWER);
         break;
+#endif
         case HFCALL_MACHINE_CURRENT_INCOMMING_ANOTHER_INCOMMING:
         break;
         case HFCALL_MACHINE_CURRENT_INCOMMING_ANOTHER_OUTGOING:

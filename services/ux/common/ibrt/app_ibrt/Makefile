@@ -29,6 +29,7 @@ subdir-ccflags-y += \
     -Iutils/intersyshci \
     -Iutils/list \
     -Iapps \
+    -Iapps/app_user \
     -Iapps/key \
     -Iapps/main \
     -Iapps/common \
