@@ -1,3 +1,4 @@
+#ifdef JX_29506_KEY_FUNC
 #include "user_key_func.h"
 #include "app_key.h"
 #include "hal_trace.h"
@@ -38,3 +39,4 @@ void usr_key_handle_func_longpress(uint32_t key_code)
     if(key_code == APP_KEY_CODE_FN1)
         bt_key_handle_func_longpress();
 }
+#endif //JX_29506_KEY_FUNC

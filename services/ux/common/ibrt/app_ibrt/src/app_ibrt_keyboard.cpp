@@ -31,6 +31,9 @@
 #include "earbud_ux_api.h"
 #include "earbud_ux_duplicate_api.h"
 
+#ifdef JX_29506_KEY_FUNC
+#include "user_key_func.h"
+#endif //JX_29506_KEY_FUNC
 #ifdef __AI_VOICE__
 #include "ai_manager.h"
 #endif
@@ -300,25 +303,39 @@ extern "C" void app_enter_fastpairing_mode(void);
 #endif
 void app_ibrt_normal_ui_handle_key_v2(bt_bdaddr_t *remote, APP_KEY_STATUS *status, void *param)
 {
+#ifdef JX_29506_KEY_FUNC
+#else
     uint8_t conn_devices = 0;
+#endif //JX_29506_KEY_FUNC
     if (APP_KEY_CODE_GOOGLE != status->code)
     {
         switch(status->event)
         {
             case APP_KEY_EVENT_CLICK:
                 LOG_I("first blood.");
+#ifdef JX_29506_KEY_FUNC
+                usr_key_handle_func_click(status->code);
+#else
                 app_ibrt_middleware_handle_click();
+#endif //JX_29506_KEY_FUNC
                 break;
 
             case APP_KEY_EVENT_DOUBLECLICK:
+#ifdef JX_29506_KEY_FUNC
+                usr_key_handle_func_double(status->code);
+#else
                 LOG_I("double kill,enter freeman mode");
                 //app_ibrt_if_init_open_box_state_for_evb();
                 app_ibrt_internal_enter_freeman_pairing();
 #ifdef GFPS_ENABLED
                 app_enter_fastpairing_mode();
 #endif
+#endif //JX_29506_KEY_FUNC
                 break;
             case APP_KEY_EVENT_LONGPRESS:
+#ifdef JX_29506_KEY_FUNC
+                usr_key_handle_func_longpress(status->code);
+#else
                 conn_devices = app_bt_count_connected_device();
                 LOG_I("%s conn_devices %d", __func__, conn_devices);
                 if (conn_devices > 0)
@@ -330,20 +347,28 @@ void app_ibrt_normal_ui_handle_key_v2(bt_bdaddr_t *remote, APP_KEY_STATUS *statu
                     app_ibrt_if_init_open_box_state_for_evb();
                     app_ibrt_if_enter_pairing_after_tws_connected();
                 }
+#endif //JX_29506_KEY_FUNC
                 break;
 
             case APP_KEY_EVENT_TRIPLECLICK:
+#ifdef JX_29506_KEY_FUNC
+                usr_key_handle_func_triple(status->code);
+#else
 #ifdef TILE_DATAPATH
                 app_tile_key_handler(status,NULL);
 #else
                 app_ibrt_if_init_open_box_state_for_evb();
                 app_ibrt_if_enter_pairing_after_tws_connected();
 #endif
+#endif //JX_29506_KEY_FUNC
                 break;
 
             case HAL_KEY_EVENT_LONGLONGPRESS:
                 LOG_I("long long press");
+#ifdef JX_29506_KEY_FUNC
+#else
                 app_shutdown();
+#endif //JX_29506_KEY_FUNC
                 break;
 
             case APP_KEY_EVENT_ULTRACLICK:
