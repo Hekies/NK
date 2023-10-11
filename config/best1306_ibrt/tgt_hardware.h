@@ -48,7 +48,11 @@ extern const char *BT_FIRMWARE_VERSION;
 #ifdef __APP_USE_LED_INDICATE_IBRT_STATUS__
 #define CFG_HW_PWL_NUM (0)
 #else
+#ifdef JX_29506_LED
+#define CFG_HW_PWL_NUM (1)
+#else
 #define CFG_HW_PWL_NUM (0)
+#endif //JX_29506_LED
 #endif
 #endif
 
