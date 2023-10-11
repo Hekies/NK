@@ -744,6 +744,12 @@ void af_codec_dac1_set_custom_eq_peak(float peak)
     TRACE(1, "eq_master_gain:%08d", (int32_t)(peak * 10000000));
     custom_eq_peak = peak;
 }
+#ifdef MALLEUS_SECP_ENABLE
+float af_codec_dac1_get_algo_gain()
+{    
+    return dac1_saved_output_coef;
+}
+#endif
 #endif /* AUDIO_OUTPUT_SW_GAIN */
 
 #ifdef AUDIO_OUTPUT_DAC2_SW_GAIN

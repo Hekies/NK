@@ -17,6 +17,10 @@ ifneq ($(filter 1, $(GATT_RATE_TESTC) $(GATT_RATE_TESTS)),)
 obj-y += rate_test_demo/
 endif
 
+ifeq ($(MALLEUS_SECP_ENABLE),1)
+obj-y += ../malleus/secp/
+endif
+
 ifeq ($(SPEECH_BONE_SENSOR),1)
 obj-y += bone_sensor/
 endif

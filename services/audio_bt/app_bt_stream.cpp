@@ -3559,6 +3559,9 @@ static int bt_sbc_player(enum PLAYER_OPER_T on, enum APP_SYSFREQ_FREQ_T freq)
         enum AUD_CHANNEL_NUM_T sw_ch_num = stream_cfg.channel_num;
 #endif
 
+#ifdef MALLEUS_SECP_ENABLE
+		sw_ch_num = AUD_CHANNEL_NUM_2;
+#endif
         audio_process_open(stream_cfg.sample_rate, stream_cfg.bits, sw_ch_num, stream_cfg.channel_num, stream_cfg.data_size/stream_cfg.channel_num/(stream_cfg.bits <= AUD_BITS_16 ? 2 : 4)/2, bt_eq_buff, eq_buff_size);
 #if defined(SPA_AUDIO_ENABLE)
         spatial_audio_app_init_if(stream_cfg.sample_rate,stream_cfg.bits,stream_cfg.channel_num,stream_cfg.data_size/sw_ch_num/(stream_cfg.bits <= AUD_BITS_16 ? 2 : 4)/2,(void*)app_audio_mempool_get_buff, app_ibrt_if_get_ui_role(), ((ibrt_ctrl_t *)app_tws_ibrt_get_bt_ctrl_ctx())->audio_chnl_sel);
@@ -3813,6 +3816,10 @@ static int bt_sbc_player(enum PLAYER_OPER_T on, enum APP_SYSFREQ_FREQ_T freq)
                     freq = APP_SYSFREQ_52M;
                 }  
             }
+#endif
+#ifdef MALLEUS_SECP_ENABLE            
+			a2dp_audio_channel_sel = A2DP_AUDIO_CHANNEL_SELECT_STEREO;
+			freq = APP_SYSFREQ_104M;
 #endif
             a2dp_audio_init(freq, a2dp_audio_codec_type, &output_config, a2dp_audio_channel_sel, (uint16_t)dest_packet_mut, (uint16_t)chopping_dest_mut);
 			app_bt_stream_ibrt_reset_synchronize_status();

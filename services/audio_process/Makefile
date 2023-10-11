@@ -37,6 +37,7 @@ ccflags-y := \
 	-Iutils/heap \
 	-Iapps/common/ \
 	-Iapps/audioplayers/a2dp_decoder/ \
+	-Imalleus/secp \
 	-Iservices/audio_bt/
 
 ifeq ($(ROM_UTILS_ON)-$(CHIP),1-best1306)

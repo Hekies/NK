@@ -104,6 +104,10 @@
 #if defined(SPA_AUDIO_SEC_TEST)
 							SECTION_SIZE_LOC(0, CUSTOMER_LOAD_ENC_DEC_RECORD) -
 #endif
+#if defined(MALLEUS_SECP_ENABLE)
+							SECTION_SIZE_LOC(0, SECP_EFFECT) -
+							SECTION_SIZE_LOC(0, SECP_LICENSE) -
+#endif
 							0;
 
 	.dummy_flash_tail (__flash_tail_sec_start - 16) (NOLOAD) :
@@ -257,6 +261,22 @@
 		. = SECTION_SIZE(ANC);
 		__anc_end = .;
 	} > FLASH_LOC(ANC)
+
+#if defined(MALLEUS_SECP_ENABLE)
+	.secp_effect (NOLOAD) :
+	{
+        __secp_effect_start = .;
+        . = SECTION_SIZE(SECP_EFFECT);
+        __secp_effect_end = .;
+	} > FLASH_LOC(SECP_EFFECT)
+
+	.secp_license (NOLOAD) :
+	{
+		__secp_license_start = .;
+		. = SECTION_SIZE(SECP_LICENSE);
+		__secp_license_end = .;
+	} > FLASH_LOC(SECP_LICENSE)
+#endif
 
 	.reserved (NOLOAD) :
 	{

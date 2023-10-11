@@ -533,6 +533,12 @@ static AUDIO_PROCESS_T audio_process = {
 #endif
 };
 
+#ifdef MALLEUS_SECP_ENABLE
+#include "SECP_APP.h"
+extern unsigned int __secp_effect_start[];
+extern unsigned int __secp_license_start[];
+#endif
+
 uint32_t audio_process_need_audio_buf_size(void)
 {
     return AUDIO_MEMORY_SIZE;
@@ -853,7 +859,9 @@ int SRAM_TEXT_LOC audio_process_run(uint8_t *buf, uint32_t len)
 
 
 #if defined(AUDIO_OUTPUT_SW_GAIN) && defined(AUDIO_OUTPUT_SW_GAIN_BEFORE_DRC)
+#ifndef MALLEUS_SECP_ENABLE
     af_codec_dac1_sw_gain_process(buf, len, audio_process.sample_bits, audio_process.hw_ch_num);
+#endif
 #endif
 
 #ifdef __AUDIO_REVERB__
@@ -996,6 +1004,10 @@ int SRAM_TEXT_LOC audio_process_run(uint8_t *buf, uint32_t len)
 #endif
 
     reverb_process(audio_process.reverb_st, buf, len);
+#endif
+
+#ifdef MALLEUS_SECP_ENABLE
+	SECP_APP_Proc((int *)buf, audio_process.sample_rate, pcm_len >> 1, audio_process.sample_bits, 512, 512);
 #endif
 
     if (audio_process.sw_ch_num == audio_process.hw_ch_num) {
@@ -1314,6 +1326,23 @@ int audio_process_open(enum AUD_SAMPRATE_T sample_rate, enum AUD_BITS_T sample_b
     af_codec_dac1_set_custom_eq_peak(2.0);
 #endif
 
+#ifdef MALLEUS_SECP_ENABLE
+	int ret;
+	int effectIndex = 0;
+	
+	//Demo mode is default, for license mode, refer to the contact person
+	{
+		//Demo mode
+		ret = SECP_APP_Init(audio_process.sample_rate, effectIndex, (int)__secp_effect_start, 0);
+	
+		//License mode
+		//int LicenseOffset;
+		//LicenseOffset = REFER_TO_CONTACT_PERSON;
+		//ret = SECP_APP_Init(audio_process.sample_rate, effectIndex, (int)__secp_effect_start, LicenseOffset + (int)__secp_license_start);
+	}
+	TRACE(0, "[SECP] SECP Lic status = %d", ret);       
+#endif
+
 #if defined(__PC_CMD_UART__) && defined(USB_AUDIO_APP)
     hal_cmd_open();
 #endif
@@ -1437,6 +1466,10 @@ int audio_process_close(void)
 
 #if defined(AUDIO_CUSTOM_EQ)
     af_codec_dac1_set_custom_eq_peak(1.0);
+#endif
+
+#ifdef MALLEUS_SECP_ENABLE
+	SECP_APP_End();
 #endif
 
     return 0;
@@ -2024,6 +2057,16 @@ int audio_cmd_callback(uint8_t *buf, uint32_t len)
 
             hal_cmd_set_res_playload((uint8_t*)&info, sizeof(info));
             break;
+
+#ifdef MALLEUS_SECP_TUNE_UART
+#define CMD_TYPE_SECP_TUNING_CMD		0x6A							
+		case CMD_TYPE_SECP_TUNING_CMD:											
+			{
+				SECP_APP_Com_Uart(buf,len);			   	
+			}
+			break;
+#endif
+
         default:
             break;
     }
