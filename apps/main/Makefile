@@ -85,6 +85,7 @@ ccflags-y +=  \
     -Iapps/sensorhub \
     -Iapps/dsp_m55 \
     -Iplatform/drivers/cp_accel \
+    -Iplatform/drivers/ana/best1306 \
     -Iservices/audio_manager
 
 

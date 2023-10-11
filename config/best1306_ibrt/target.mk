@@ -34,6 +34,7 @@ export JX_29506_PROJECT ?= 1
 ifeq ($(JX_29506_PROJECT),1)
 export JX_29506_KEY_FUNC ?= 1
 export JX_29506_LED ?= 1
+export JX_CHARGER_CURRENT ?= 1
 endif
 
 ifeq ($(JX_29506_KEY_FUNC),1)
@@ -44,6 +45,10 @@ endif
 
 ifeq ($(JX_29506_LED), 1)
 KBUILD_CPPFLAGS += -DJX_29506_LED
+endif
+
+ifeq ($(JX_CHARGER_CURRENT), 1)
+KBUILD_CPPFLAGS += -DJX_CHARGER_CURRENT
 endif
 
 export RF_INIT_XTAL_CAP_FROM_NV ?= 1

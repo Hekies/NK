@@ -54,7 +54,9 @@
 #include "app_hfp.h"
 #include "bt_if.h"
 #include "intersyshci.h"
-
+#ifdef JX_CHARGER_CURRENT
+#include "charger_best1306.h"
+#endif
 #ifdef JX_29506_KEY_FUNC
 #include "user_key.h"
 #endif
@@ -2234,7 +2236,9 @@ osPriority formerPriority = osThreadGetPriority(app_thread_id);
 #ifdef APP_CHIP_BRIDGE_MODULE
     app_chip_bridge_init();
 #endif
-
+#ifdef JX_CHARGER_CURRENT
+    charger_charge_set_0P6C_current();
+#endif
     nRet = app_battery_open();
     TRACE(1,"BATTERY %d",nRet);
     if (pwron_case != APP_POWERON_CASE_TEST){
