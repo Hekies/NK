@@ -381,6 +381,11 @@ void app_ibrt_normal_ui_handle_key_v2(bt_bdaddr_t *remote, APP_KEY_STATUS *statu
 
             case APP_KEY_EVENT_UP:
                 break;
+            
+            case APP_KEY_EVENT_REPEAT:
+                usr_key_handle_func_repeat(status->code);
+                break;
+
         }
     }
 
@@ -426,6 +431,7 @@ void app_ibrt_keyboard_request_handler_v2(uint16_t rsp_seq, uint8_t *p_buff, uin
 #ifdef IBRT_SEARCH_UI
         app_ibrt_search_ui_handle_key_v2(&req->remote, &req->key_status, NULL);
 #else
+        user_ibrt_struct.is_peer_key = true;
         app_ibrt_normal_ui_handle_key_v2(&req->remote, &req->key_status, NULL);
 #endif
     }

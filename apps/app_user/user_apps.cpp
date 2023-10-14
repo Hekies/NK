@@ -99,15 +99,7 @@ void user_app_left_right_recog_init(void)
 void user_app_init(void)
 {
 	memset(&user_ibrt_struct, 0, sizeof(user_ibrt_struct));
-
-
-	user_ibrt_struct.open_close_box_flag = 0xff;
-	user_ibrt_struct.bt_is_hfp_profile_connected = false;
-	user_ibrt_struct.app_anc_switch_waitting_on = false;
-	user_ibrt_struct.app_local_battery = 3810;
-	user_ibrt_struct.app_peer_battery = 3810;
-	user_ibrt_struct.local_batt_level = 0xff;
-	user_ibrt_struct.peer_batt_level = 0xff;
+    user_ibrt_struct.is_peer_key = false;
 
 
 	//user_battery_charge_init();

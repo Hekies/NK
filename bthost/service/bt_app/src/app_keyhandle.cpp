@@ -733,12 +733,20 @@ void bt_tws_key_handle_func_doubleclick(void)
 #endif
             if (app_audio_manager_a2dp_is_active(device_id))
             {
-                if(app_ibrt_if_is_left_side() == EAR_SIDE_LEFT)
+                if(app_ibrt_if_is_left_side() == true && user_ibrt_struct.is_peer_key == true)
+                {
+                    TRACE(0, "AVRCP_KEY_BACKWARD");
+                    bes_bt_a2dp_key_handler(AVRCP_KEY_BACKWARD);
+                }
+                else if(app_ibrt_if_is_left_side() == true && user_ibrt_struct.is_peer_key == false)
                 {
                     TRACE(0, "AVRCP_KEY_FORWARD");
                     bes_bt_a2dp_key_handler(AVRCP_KEY_FORWARD);
-                }
-                else
+                }else if(app_ibrt_if_is_right_side() == true && user_ibrt_struct.is_peer_key == true)
+                {
+                    TRACE(0, "AVRCP_KEY_FORWARD");
+                    bes_bt_a2dp_key_handler(AVRCP_KEY_FORWARD);
+                }else if(app_ibrt_if_is_right_side() == true && user_ibrt_struct.is_peer_key == false)
                 {
                     TRACE(0, "AVRCP_KEY_BACKWARD");
                     bes_bt_a2dp_key_handler(AVRCP_KEY_BACKWARD);
@@ -896,6 +904,24 @@ void bt_key_handle_customer_volume(void)
             app_audio_control_streaming_volume_down();
             }
 #endif
+}
+
+void bt_key_handle_func_repeat(void)
+{
+    if(app_ibrt_if_is_left_side() == true && user_ibrt_struct.is_peer_key == true)
+    {
+        app_audio_control_streaming_volume_down();
+    }
+    else if(app_ibrt_if_is_left_side() == true && user_ibrt_struct.is_peer_key == false)
+    {
+        app_audio_control_streaming_volume_up();
+    }else if(app_ibrt_if_is_right_side() == true && user_ibrt_struct.is_peer_key == true)
+    {
+        app_audio_control_streaming_volume_up();
+    }else if(app_ibrt_if_is_right_side() == true && user_ibrt_struct.is_peer_key == false)
+    {
+        app_audio_control_streaming_volume_down();
+    }
 }
 
 void bt_key_handle_func_longpress(void)

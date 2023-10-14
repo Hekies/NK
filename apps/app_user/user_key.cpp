@@ -14,6 +14,7 @@ const APP_KEY_HANDLE user_ibrt_key_cfg[] = {
     {{APP_KEY_CODE_FN1,APP_KEY_EVENT_DOUBLECLICK},"app_ibrt_service_test_key", app_tws_ibrt_key_search_ui, NULL},
     {{APP_KEY_CODE_FN1,APP_KEY_EVENT_TRIPLECLICK},"app_ibrt_service_test_key", app_tws_ibrt_key_search_ui, NULL},
     {{APP_KEY_CODE_FN1,APP_KEY_EVENT_LONGPRESS},"app_ibrt_service_test_key", app_tws_ibrt_key_search_ui, NULL},
+    {{APP_KEY_CODE_FN1,APP_KEY_EVENT_REPEAT},"app_ibrt_service_test_key", app_tws_ibrt_key_search_ui, NULL},
 };
 
 void app_tws_ibrt_key_search_ui(APP_KEY_STATUS *status, void *param)
@@ -27,6 +28,7 @@ void app_tws_ibrt_key_search_ui(APP_KEY_STATUS *status, void *param)
     }
     else
     {
+        user_ibrt_struct.is_peer_key = false;
         app_ibrt_normal_ui_handle_key_v2(&curr_device->remote, status, param);
     }
 }

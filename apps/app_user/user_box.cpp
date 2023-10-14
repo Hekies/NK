@@ -306,7 +306,7 @@ static void user_box_uart_data_send_rsp(user_box_uart_head box_head, user_box_ua
 		if(box_cmd == BOX_UART_BT_STATUS){
 
         }
-
+        TRACE(0,"user_box_uart_data_send_rsp");
 		//DUMP8("%02x ", (uint8_t *)&cmd_rsp, sizeof(user_box_cmd_rsp_s));
 		communication_send_buf((uint8_t *)&cmd_rsp,sizeof(user_box_cmd_rsp_s));
 	}
@@ -437,7 +437,7 @@ POSSIBLY_UNUSED static void user_box_uart_data_handle(uint8_t *buf, uint8_t len)
 
                 user_box_close_box_event(NULL,NULL);
                 break;
-            case BOX_UART_POWEROFF: //å……æ»¡ç”µå…³æœº
+            case BOX_UART_POWEROFF:
 
                 break;
             case BOX_UART_AG_PAIR:
@@ -495,9 +495,9 @@ POSSIBLY_UNUSED static void user_box_uart_data_handle(uint8_t *buf, uint8_t len)
         default: break;
     }
     
-    if((box_cmd_receive.box_head == BOX_SEND_LEFT && !app_ibrt_if_is_right_side()) ||  //æ”¹ä¸ºæå‰å›žå¤
+    if((box_cmd_receive.box_head == BOX_SEND_LEFT && !app_ibrt_if_is_right_side()) ||
         (box_cmd_receive.box_head == BOX_SEND_RIGHT && app_ibrt_if_is_right_side()) ||
-        box_cmd_receive.box_head == BOX_SEND_RIGHT_LEFT){ //53 19 00 5Aå·¦å³è€³è¿›å…¥å‡çº§æ¨¡å¼
+        box_cmd_receive.box_head == BOX_SEND_RIGHT_LEFT){
             TRACE(1,"[USER][BOX]---->START SEND !");
             if(box_cmd_receive.box_cmd == BOX_UART_GET_LOCAL_MAC || box_cmd_receive.box_cmd == BOX_UART_GET_PEER_ADDR ||
                 box_cmd_receive.box_cmd == BOX_UART_GET_LOCAL_ADDR) {

@@ -616,6 +616,7 @@ void bt_key_handle_func_click();
 void bt_key_handle_func_doubleclick();
 void bt_key_handle_func_tripleclick();
 void bt_key_handle_func_longpress();
+void bt_key_handle_func_repeat(void);
 
 void bt_key_handle_customer_doubleclick();
 void bt_key_handle_customer_volume();
