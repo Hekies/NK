@@ -184,6 +184,21 @@ int app_status_indication_set(APP_STATUS_INDICATION_T status)
             app_pwl_start(APP_PWL_ID_0);
 
             break;
+        
+        case APP_STATUS_INDICATION_TESTMODE:
+            cfg0.part[0].level = 0;
+            cfg0.part[0].time = (1000);
+            cfg0.part[1].level = 0;
+            cfg0.part[1].time = (1000);
+
+            cfg0.parttotal = 2;
+            cfg0.startlevel = 0;
+            cfg0.periodic = true;
+
+            app_pwl_setup(APP_PWL_ID_0, &cfg0);
+            app_pwl_start(APP_PWL_ID_0);
+
+            break;
 
         default:
             break;

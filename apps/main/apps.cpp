@@ -629,6 +629,18 @@ static void app_poweron_factorymode(APP_KEY_STATUS *status, void *param)
 #endif
 #endif
 
+void app_enter_dut_mode(void)
+{
+    app_factorymode_enter();
+}
+
+void app_single_dld_mode_enter(void)
+{
+    TRACE(0, "app_single_dld_mode_enter");
+    hal_sw_bootmode_set(HAL_SW_BOOTMODE_SINGLE_LINE_DOWNLOAD);
+	pmu_reboot();
+}
+
 void app_enter_signalingtest_mode(void)
 {
     TRACE(0, "APP: enter signaling test");

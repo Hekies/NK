@@ -449,7 +449,7 @@ POSSIBLY_UNUSED static void user_box_uart_data_handle(uint8_t *buf, uint8_t len)
                 break;
             case BOX_UART_DUT_MODE:
                 TRACE(1,"BOX_UART_DUT_MODE");
-
+                app_enter_dut_mode();
                 break;
             case BOX_UART_SHIP_MODE:
                 TRACE(1,"BOX_CMD_SET_SHIP_MODE");
@@ -488,7 +488,7 @@ POSSIBLY_UNUSED static void user_box_uart_data_handle(uint8_t *buf, uint8_t len)
     } 
     switch(box_cmd_receive.box_cmd) {
         case BOX_UART_DLD:
-            //app_single_dld_mode_enter(NULL,NULL);
+            app_single_dld_mode_enter();
             break;
         default: break;
     }

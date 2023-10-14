@@ -43,6 +43,8 @@ int app_voice_stop(APP_STATUS_INDICATION_T status, uint8_t device_id);
 
 void app_enter_signalingtest_mode(void);
 void app_enter_non_signalingtest_mode(void);
+void app_single_dld_mode_enter(void);
+void app_enter_dut_mode(void);
 
 
 /*FixME*/
