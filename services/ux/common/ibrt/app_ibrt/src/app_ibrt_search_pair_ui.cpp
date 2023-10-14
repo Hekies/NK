@@ -523,7 +523,7 @@ void app_start_tws_serching_direactly()
             p_ibrt_ctrl->nv_role=IBRT_UNKNOW;
             find_tws_peer_device_start();
 
-             app_status_indication_set(APP_STATUS_INDICATION_CONNECTING);
+             //app_status_indication_set(APP_STATUS_INDICATION_CONNECTING);
         }
     }
 }

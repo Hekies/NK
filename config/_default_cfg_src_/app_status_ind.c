@@ -100,7 +100,7 @@ int app_status_indication_set(APP_STATUS_INDICATION_T status)
     TRACE(2,"%s %d",__func__, status);
 
     if (app_status == status)
-        return 0;
+        //return 0;
 
     if (app_status_ind_filter == status)
         return 0;
@@ -112,39 +112,65 @@ int app_status_indication_set(APP_STATUS_INDICATION_T status)
     app_pwl_stop(APP_PWL_ID_1);
     switch (status) {
         case APP_STATUS_INDICATION_POWERON:
-#ifdef JX_29506_LED
-            cfg0.part[1].level = 0;
+            cfg0.part[0].level = 0;
+            cfg0.part[0].time = (3000);
+            cfg0.part[1].level = 1;
             cfg0.part[1].time = (1000);
-            cfg0.part[0].level = 1;
-            cfg0.part[0].time = (1000);
+
             cfg0.parttotal = 2;
             cfg0.startlevel = 0;
             cfg0.periodic = false;
-#else
-            cfg0.part[0].level = 1;
-            cfg0.part[0].time = (200);
-            cfg0.part[1].level = 0;
-            cfg0.part[1].time = (200);
-            cfg0.part[2].level = 1;
-            cfg0.part[2].time = (200);
-            cfg0.part[3].level = 0;
-            cfg0.part[3].time = (200);
-            cfg0.part[4].level = 1;
-            cfg0.part[4].time = (200);
-            cfg0.part[5].level = 0;
-            cfg0.part[5].time = (200);
-            cfg0.parttotal = 6;
-            cfg0.startlevel = 1;
-            cfg0.periodic = false;
-#endif //JX_29506_LED
+
             app_pwl_setup(APP_PWL_ID_0, &cfg0);
             app_pwl_start(APP_PWL_ID_0);
 
             break;
-        case APP_STATUS_INDICATION_INITIAL:
+
+        case APP_STATUS_INDICATION_POWEROFF:
+            cfg0.part[0].level = 0;
+            cfg0.part[0].time = (3000);
+            cfg0.part[1].level = 1;
+            cfg0.part[1].time = (1000);
+
+            cfg0.parttotal = 2;
+            cfg0.startlevel = 0;
+            cfg0.periodic = false;
+
+            app_pwl_setup(APP_PWL_ID_0, &cfg0);
+            app_pwl_start(APP_PWL_ID_0);
+
             break;
-        case APP_STATUS_INDICATION_PAGESCAN:
-#ifdef JX_29506_LED
+
+        case APP_STATUS_INDICATION_BOTHSCAN: //循环300MS 亮灭
+            cfg0.part[0].level = 0;
+            cfg0.part[0].time = (300);
+            cfg0.part[1].level = 1;
+            cfg0.part[1].time = (300);
+
+            cfg0.parttotal = 2;
+            cfg0.startlevel = 0;
+            cfg0.periodic = true;
+
+            app_pwl_setup(APP_PWL_ID_0, &cfg0);
+            app_pwl_start(APP_PWL_ID_0);
+
+            break;
+        case APP_STATUS_INDICATION_CONNECTED:
+            cfg0.part[0].level = 0;
+            cfg0.part[0].time = (1000);
+            cfg0.part[1].level = 1;
+            cfg0.part[1].time = (1000);
+
+            cfg0.parttotal = 2;
+            cfg0.startlevel = 0;
+            cfg0.periodic = false;
+
+            app_pwl_setup(APP_PWL_ID_0, &cfg0);
+            app_pwl_start(APP_PWL_ID_0);
+
+            break;
+
+        case APP_STATUS_INDICATION_CONNECTING:
             cfg0.part[0].level = 0;
             cfg0.part[0].time = (1000);
             cfg0.part[1].level = 1;
@@ -153,215 +179,12 @@ int app_status_indication_set(APP_STATUS_INDICATION_T status)
             cfg0.parttotal = 2;
             cfg0.startlevel = 0;
             cfg0.periodic = true;
-#else
-            cfg0.part[0].level = 1;
-            cfg0.part[0].time = (300);
-            cfg0.part[1].level = 0;
-            cfg0.part[1].time = (8000);
-
-            cfg0.parttotal = 2;
-            cfg0.startlevel = 1;
-            cfg0.periodic = true;
-#endif //JX_29506_LED
-            app_pwl_setup(APP_PWL_ID_0, &cfg0);
-            app_pwl_start(APP_PWL_ID_0);
-            break;
-        case APP_STATUS_INDICATION_BOTHSCAN:
-#ifdef JX_29506_LED
-            cfg0.part[0].level = 0;
-            cfg0.part[0].time = (300);
-            cfg0.part[1].level = 1;
-            cfg0.part[1].time = (300);
-            cfg0.parttotal = 2;
-            cfg0.startlevel = 0;
-            cfg0.periodic = true;
-
-            app_pwl_setup(APP_PWL_ID_0, &cfg0);
-            app_pwl_start(APP_PWL_ID_0);            
-#else
-            cfg0.part[0].level = 0;
-            cfg0.part[0].time = (300);
-            cfg0.part[1].level = 1;
-            cfg0.part[1].time = (300);
-            cfg0.parttotal = 2;
-            cfg0.startlevel = 0;
-            cfg0.periodic = true;
-
-            cfg1.part[0].level = 1;
-            cfg1.part[0].time = (300);
-            cfg1.part[1].level = 0;
-            cfg1.part[1].time = (300);
-            cfg1.parttotal = 2;
-            cfg1.startlevel = 1;
-            cfg1.periodic = true;
 
             app_pwl_setup(APP_PWL_ID_0, &cfg0);
             app_pwl_start(APP_PWL_ID_0);
-            app_pwl_setup(APP_PWL_ID_1, &cfg1);
-            app_pwl_start(APP_PWL_ID_1);
-#endif //JX_29506_LED
-            break;
-        case APP_STATUS_INDICATION_CONNECTING:
-#ifdef JX_29506_LED
-#else
-            cfg0.part[0].level = 1;
-            cfg0.part[0].time = (300);
-            cfg0.part[1].level = 0;
-            cfg0.part[1].time = (300);
-            cfg0.parttotal = 2;
-            cfg0.startlevel = 0;
-            cfg0.periodic = true;
 
-            cfg1.part[0].level = 1;
-            cfg1.part[0].time = (300);
-            cfg1.part[1].level = 0;
-            cfg1.part[1].time = (300);
-            cfg1.parttotal = 2;
-            cfg1.startlevel = 1;
-            cfg1.periodic = true;
+            break;
 
-            app_pwl_setup(APP_PWL_ID_0, &cfg0);
-            app_pwl_start(APP_PWL_ID_0);
-            app_pwl_setup(APP_PWL_ID_1, &cfg1);
-            app_pwl_start(APP_PWL_ID_1);
-#endif //JX_29506_LED
-            break;
-        case APP_STATUS_INDICATION_CONNECTED:
-#ifdef JX_29506_LED
-            cfg0.part[0].level = 0;
-            cfg0.part[0].time = (1000);
-            cfg0.part[1].level = 1;
-            cfg0.part[1].time = (2000);
-            cfg0.parttotal = 2;
-            cfg0.startlevel = 0;
-            cfg0.periodic = false;
-#else
-            cfg0.part[0].level = 1;
-            cfg0.part[0].time = (500);
-            cfg0.part[1].level = 0;
-            cfg0.part[1].time = (3000);
-            cfg0.parttotal = 2;
-            cfg0.startlevel = 1;
-            cfg0.periodic = true;
-#endif //JX_29506_LED
-            app_pwl_setup(APP_PWL_ID_0, &cfg0);
-            app_pwl_start(APP_PWL_ID_0);
-            break;
-        case APP_STATUS_INDICATION_CHARGING:
-#ifdef JX_29506_LED
-#else
-            cfg1.part[0].level = 1;
-            cfg1.part[0].time = (5000);
-            cfg1.parttotal = 1;
-            cfg1.startlevel = 1;
-            cfg1.periodic = true;
-            app_pwl_setup(APP_PWL_ID_1, &cfg1);
-            app_pwl_start(APP_PWL_ID_1);
-#endif //JX_29506_LED
-            break;
-        case APP_STATUS_INDICATION_FULLCHARGE:
-#ifdef JX_29506_LED
-#else
-            cfg0.part[0].level = 1;
-            cfg0.part[0].time = (5000);
-            cfg0.parttotal = 1;
-            cfg0.startlevel = 1;
-            cfg0.periodic = true;
-            app_pwl_setup(APP_PWL_ID_0, &cfg0);
-            app_pwl_start(APP_PWL_ID_0);
-#endif //JX_29506_LED
-            break;
-        case APP_STATUS_INDICATION_POWEROFF:
-#ifdef JX_29506_LED
-            cfg0.part[0].level = 0;
-            cfg0.part[0].time = (1000);
-            cfg0.part[1].level = 1;
-            cfg0.part[1].time = (1000);
-            cfg0.parttotal = 2;
-            cfg0.startlevel = 0;
-            cfg0.periodic = false;
-
-            app_pwl_setup(APP_PWL_ID_0, &cfg0);
-            app_pwl_start(APP_PWL_ID_0);            
-#else
-            cfg1.part[0].level = 1;
-            cfg1.part[0].time = (200);
-            cfg1.part[1].level = 0;
-            cfg1.part[1].time = (200);
-            cfg1.part[2].level = 1;
-            cfg1.part[2].time = (200);
-            cfg1.part[3].level = 0;
-            cfg1.part[3].time = (200);
-            cfg1.part[4].level = 1;
-            cfg1.part[4].time = (200);
-            cfg1.part[5].level = 0;
-            cfg1.part[5].time = (200);
-            cfg1.parttotal = 6;
-            cfg1.startlevel = 1;
-            cfg1.periodic = false;
-
-            app_pwl_setup(APP_PWL_ID_1, &cfg1);
-            app_pwl_start(APP_PWL_ID_1);
-#endif //JX_29506_LED
-            break;
-        case APP_STATUS_INDICATION_CHARGENEED:
-#ifdef JX_29506_LED
-#else
-            cfg1.part[0].level = 1;
-            cfg1.part[0].time = (500);
-            cfg1.part[1].level = 0;
-            cfg1.part[1].time = (2000);
-            cfg1.parttotal = 2;
-            cfg1.startlevel = 1;
-            cfg1.periodic = true;
-            app_pwl_setup(APP_PWL_ID_1, &cfg1);
-            app_pwl_start(APP_PWL_ID_1);
-#endif //JX_29506_LED
-            break;
-        case APP_STATUS_INDICATION_TESTMODE:
-            cfg0.part[0].level = 0;
-            cfg0.part[0].time = (300);
-            cfg0.part[1].level = 1;
-            cfg0.part[1].time = (300);
-            cfg0.parttotal = 2;
-            cfg0.startlevel = 0;
-            cfg0.periodic = true;
-
-            cfg1.part[0].level = 0;
-            cfg1.part[0].time = (300);
-            cfg1.part[1].level = 1;
-            cfg1.part[1].time = (300);
-            cfg1.parttotal = 2;
-            cfg1.startlevel = 1;
-            cfg1.periodic = true;
-
-            app_pwl_setup(APP_PWL_ID_0, &cfg0);
-            app_pwl_start(APP_PWL_ID_0);
-            app_pwl_setup(APP_PWL_ID_1, &cfg1);
-            app_pwl_start(APP_PWL_ID_1);
-            break;
-        case APP_STATUS_INDICATION_TESTMODE1:
-            cfg0.part[0].level = 0;
-            cfg0.part[0].time = (1000);
-            cfg0.part[1].level = 1;
-            cfg0.part[1].time = (1000);
-            cfg0.parttotal = 2;
-            cfg0.startlevel = 0;
-            cfg0.periodic = true;
-
-            cfg1.part[0].level = 0;
-            cfg1.part[0].time = (1000);
-            cfg1.part[1].level = 1;
-            cfg1.part[1].time = (1000);
-            cfg1.parttotal = 2;
-            cfg1.startlevel = 1;
-            cfg1.periodic = true;
-
-            app_pwl_setup(APP_PWL_ID_0, &cfg0);
-            app_pwl_start(APP_PWL_ID_0);
-            app_pwl_setup(APP_PWL_ID_1, &cfg1);
-            app_pwl_start(APP_PWL_ID_1);
-            break;
         default:
             break;
     }

@@ -698,6 +698,11 @@ void app_ibrt_customif_on_access_mode_changed(btif_accessible_mode_t newAccessib
     if (client_cb && client_cb->ibrt_access_mode_changed) {
         client_cb->ibrt_access_mode_changed(newAccessibleMode);
     }
+    if(BTIF_BAM_GENERAL_ACCESSIBLE == newAccessibleMode)
+    {
+        media_PlayAudio(AUD_ID_BT_PAIR_ENABLE, 0);
+    }
+    
 }
 
 bool app_ibrt_customif_incoming_conn_req_callback(const bt_bdaddr_t* addr)
@@ -725,7 +730,8 @@ bool app_ibrt_customif_extra_incoming_conn_req_callback(const bt_bdaddr_t* incom
 
 bool app_ibrt_customif_custom_disallow_reconnect_callback(const bt_bdaddr_t* addr, const uint16_t active_event)
 {
-    LOG_I("custom_ui reconnect dev addr: %02x:%02x:*:*:*:%02x, event:0x%02x",
+    app_status_indication_set(APP_STATUS_INDICATION_CONNECTING);
+    LOG_I("tzx custom_ui reconnect dev addr: %02x:%02x:*:*:*:%02x, event:0x%02x",
         addr->address[0], addr->address[1], addr->address[5], active_event);
     return false;
 }

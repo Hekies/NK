@@ -42,6 +42,7 @@
 #include "audio_prompt_sbc.h"
 #include "app_bt.h"
 #include "besbt.h"
+#include "app_status_ind.h"
 #if defined(BT_SOURCE)
 #include "bt_source.h"
 #endif
@@ -810,6 +811,7 @@ static void media_playAudio_forware_playing_request_to_peer_dev(AUD_ID_ENUM id)
 
 void media_PlayAudio(AUD_ID_ENUM id,uint8_t device_id)
 {
+    TRACE(0, "media_PlayAudio:%02x",id);
     bool isToBeProcessed = media_playAudio_pre_processing(id, device_id, media_PlayAudio);
     if (!isToBeProcessed)
     {
@@ -1271,15 +1273,17 @@ void media_runtime_audio_prompt_update(uint16_t id, uint8_t** ptr, uint32_t* len
 #else
     uint8_t *sound_data = NULL;
     uint32_t length = 0;
-
+    TRACE(0,"media_runtime_audio_prompt_update %02x",id);
     switch (id) {
     case AUD_ID_POWER_ON:
+        app_status_indication_set(APP_STATUS_INDICATION_POWERON);
         get_sound_id_info(POWER_ON, &sound_data, &length);
         break;
     case AUD_ID_POWER_OFF:
         get_sound_id_info(POWER_OFF, &sound_data, &length);
         break;
     case AUD_ID_BT_PAIR_ENABLE:
+        app_status_indication_set(APP_STATUS_INDICATION_BOTHSCAN);
         get_sound_id_info(BT_PAIR_ENABLE, &sound_data, &length);
         break;
     case AUD_ID_BT_PAIRING:
@@ -1316,6 +1320,7 @@ void media_runtime_audio_prompt_update(uint16_t id, uint8_t** ptr, uint32_t* len
         get_sound_id_info(CHARGE_FINISH, &sound_data, &length);
         break;
     case AUD_ID_BT_CONNECTED:
+        app_status_indication_set(APP_STATUS_INDICATION_CONNECTED);
         get_sound_id_info(BT_CONNECTED, &sound_data, &length);
         break;
     case AUD_ID_BT_DIS_CONNECT:

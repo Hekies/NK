@@ -825,7 +825,7 @@ void app_otaMode_enter(APP_KEY_STATUS *status, void *param)
 
     hal_sw_bootmode_set(HAL_SW_BOOTMODE_ENTER_HIDE_BOOT);
 #ifdef __KMATE106__
-    app_status_indication_set(APP_STATUS_INDICATION_OTA);
+    //app_status_indication_set(APP_STATUS_INDICATION_OTA);
     media_PlayAudio(AUD_ID_BT_WARNING, 0);
     osDelay(1200);
 #endif
@@ -2272,7 +2272,7 @@ osPriority formerPriority = osThreadGetPriority(app_thread_id);
                 nRet = 0;
                 break;
             case APP_BATTERY_OPEN_MODE_CHARGING:
-                app_status_indication_set(APP_STATUS_INDICATION_CHARGING);
+                //app_status_indication_set(APP_STATUS_INDICATION_CHARGING);
                 TRACE(0,"CHARGING!");
                 app_battery_start();
 
@@ -2652,7 +2652,7 @@ osPriority formerPriority = osThreadGetPriority(app_thread_id);
             TRACE(1,"power on case:%d\n", pwron_case);
             nRet = 0;
 #ifndef __POWERKEY_CTRL_ONOFF_ONLY__
-            app_status_indication_set(APP_STATUS_INDICATION_INITIAL);
+            //app_status_indication_set(APP_STATUS_INDICATION_INITIAL);
 #endif
 
 #ifndef BT_BUILD_WITH_CUSTOMER_HOST
@@ -2756,7 +2756,7 @@ osPriority formerPriority = osThreadGetPriority(app_thread_id);
                 case APP_POWERON_CASE_REBOOT:
                 case APP_POWERON_CASE_ALARM:
                 default:
-                    app_status_indication_set(APP_STATUS_INDICATION_PAGESCAN);
+                    //app_status_indication_set(APP_STATUS_INDICATION_PAGESCAN);
 #ifndef BT_BUILD_WITH_CUSTOMER_HOST
 #if defined( __BTIF_EARPHONE__) && defined(__BTIF_BT_RECONNECT__) && defined(FREEMAN_ENABLED_STERO)
                     osDelay(100);

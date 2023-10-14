@@ -145,7 +145,6 @@ void user_box_open_box_event(APP_KEY_STATUS *status, void *param)
 	}
 	app_status_indication_set(APP_STATUS_INDICATION_POWERON);
 	user_box_power_off_timer_stop();
-
 	app_ibrt_if_event_entry(APP_UI_EV_CASE_OPEN);
 
 	TRACE(1,"[USER][BOX] %s ---->OPEN_BOX_ACTION delay_ms[%d]",__func__,delay_ms);
@@ -160,7 +159,7 @@ void user_box_close_box_event(APP_KEY_STATUS *status, void *param)
 		return;
 	}
 	//app_stop_10_second_timer_all();
-
+    app_status_indication_set(APP_STATUS_INDICATION_POWEROFF);
 	app_ibrt_if_event_entry(APP_UI_EV_CASE_CLOSE);
 
 	TRACE(1,"[USER][BOX] %s ---->CLOSE_BOX_ACTION delay_ms[%d]",__func__,delay_ms);
@@ -220,7 +219,6 @@ void user_box_power_off_timer_start(void)
 		user_box_set_box_action(CLOSE_BOX_ACTION);
 		app_ibrt_if_event_entry(APP_UI_EV_CASE_CLOSE);
 	}
-	app_status_indication_set(APP_STATUS_INDICATION_POWEROFF);
 	box_power_off_cnt = 0;
 	
 	if(user_box_power_off_timer == NULL)

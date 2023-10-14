@@ -3275,7 +3275,7 @@ static int app_bt_handle_process(APP_MESSAGE_BODY *msg_body)
             else
             {
 #ifndef FPGA
-                app_status_indication_set(APP_STATUS_INDICATION_PAGESCAN);
+                //app_status_indication_set(APP_STATUS_INDICATION_PAGESCAN);
 #endif
             }
             break;
@@ -4031,9 +4031,7 @@ void app_bt_profile_connect_manager_hf(int id, btif_hf_channel_t* Chan, struct h
 #ifndef IBRT
         app_bt_get_remote_device_name(&curr_device->remote);
 #endif
-#if defined(MEDIA_PLAYER_SUPPORT)&& !defined(IBRT)
         media_PlayAudio(AUD_ID_BT_CONNECTED, id);
-#endif
 #ifdef GFPS_ENABLED
         app_gfps_read_rpa_when_bt_connect(&curr_device->remote);
 #endif
@@ -4054,10 +4052,7 @@ void app_bt_profile_connect_manager_hf(int id, btif_hf_channel_t* Chan, struct h
             gfps_enter_connectable_mode_req_handler(NULL);
         }
 #endif
-
-#if defined(MEDIA_PLAYER_SUPPORT)&& !defined(IBRT)
         media_PlayAudio(AUD_ID_BT_DIS_CONNECT, id);
-#endif
 #ifdef __INTERCONNECTION__
         app_interconnection_disconnected_callback();
 #endif
@@ -4306,9 +4301,7 @@ void app_bt_profile_connect_manager_a2dp(int id, a2dp_stream_t *Stream, const   
 #ifndef IBRT
         app_bt_get_remote_device_name(&curr_device->remote);
 #endif
-#if defined(MEDIA_PLAYER_SUPPORT)&& !defined(IBRT)
         media_PlayAudio(AUD_ID_BT_CONNECTED, id);
-#endif
 #ifdef GFPS_ENABLED
         app_gfps_read_rpa_when_bt_connect(&curr_device->remote);
 #endif
@@ -4328,10 +4321,7 @@ void app_bt_profile_connect_manager_a2dp(int id, a2dp_stream_t *Stream, const   
             gfps_enter_connectable_mode_req_handler(NULL);
         }
 #endif
-
-#if defined(MEDIA_PLAYER_SUPPORT)&& !defined(IBRT)
         media_PlayAudio(AUD_ID_BT_DIS_CONNECT, id);
-#endif
 #ifdef __INTERCONNECTION__
         app_interconnection_disconnected_callback();
 #endif
