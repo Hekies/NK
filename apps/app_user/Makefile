@@ -12,17 +12,23 @@ obj-y := $(obj-y:.S=.o)
 subdir-ccflags-y += -Iservices/ux/common/ibrt/ibrt_middleware/inc \
 					-Iservices/multimedia/audio/codec/sbc/inc \
 					-Iservices/ux/common/ibrt/ibrt_core/inc  \
+					-Iservices/ux/product/earbud_tws/inc  \
 					-Iservices/communication \
+					-Iservices/norflash_api \
+					-Iservices/nv_section/factory_section \
 					-Iplatform/drivers/bt \
 					-Iservices/ux/common/ibrt/ibrt_middleware/inc \
 					-Iservices/ux/common/ibrt/app_ibrt/inc \
 					-Iservices/ux/common/ibrt/ibrt_ui/inc \
 					-Iservices/ux/common/ibrt/ibrt_core/inc \
+					-Iapps/earbuds/conn \
+					-Iapps/factory \
 					-Iutils/cqueue \
 					-Ibthost/services/bt_app/inc \
 					-Ibthost/adapter/inc/bt/common \
 					-Iservices/multimedia/audio/codec/lc3/fixed_point/inc \
 					-Iplatform/hal \
+					-Iplatform/drivers/ana \
 					-Iservices/multimedia/rbcodec \
                     -Iservices/multimedia/audio/process/resample/include \
                     -Iservices/multimedia/audio/process/filters/include \

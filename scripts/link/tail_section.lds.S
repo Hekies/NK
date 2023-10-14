@@ -100,6 +100,9 @@
 							SECTION_SIZE_LOC(0, PROMPT) -
 							SECTION_SIZE_LOC(0, COMBO) -
 							SECTION_SIZE_LOC(0, AUD) -
+#if defined(CUSTOM_UI_RECORD)
+							SECTION_SIZE_LOC(0, USER_UI) -
+#endif
 							SECTION_SIZE_LOC(0, OTA_APP_BOOT_INFO) -
 #if defined(SPA_AUDIO_SEC_TEST)
 							SECTION_SIZE_LOC(0, CUSTOMER_LOAD_ENC_DEC_RECORD) -
@@ -136,6 +139,9 @@
 							SECTION_SIZE_LOC(1, PROMPT) -
 							SECTION_SIZE_LOC(1, COMBO) -
 							SECTION_SIZE_LOC(1, AUD) -
+#if defined(CUSTOM_UI_RECORD)
+							SECTION_SIZE_LOC(0, USER_UI) -
+#endif
 							SECTION_SIZE_LOC(1, OTA_APP_BOOT_INFO) -
 							0;
 
@@ -147,6 +153,15 @@
 		__dummy_flash1_tail_end = .;
 	} > FLASH1_NC
 	ASSERT(__flash1_tail_sec_start == __dummy_flash1_tail_end, "Bad dummy_flash1_tail")
+#endif
+
+#if defined(CUSTOM_UI_RECORD)
+	.userui (NOLOAD) :
+	{
+		__user_ui_start = .;
+		. = SECTION_SIZE(USER_UI);
+		__user_ui_end = .;
+	} > FLASH_LOC(USER_UI)
 #endif
 
 	.audio (NOLOAD) :

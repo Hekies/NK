@@ -147,6 +147,105 @@ extern const struct HAL_IOMUX_PIN_FUNCTION_MAP app_battery_ext_charger_enable_cf
 extern const struct HAL_IOMUX_PIN_FUNCTION_MAP app_battery_ext_charger_detecter_cfg;
 extern const struct HAL_IOMUX_PIN_FUNCTION_MAP app_battery_ext_charger_indicator_cfg;
 
+typedef struct
+{
+    bool power_on_is_right;
+
+    uint8_t local_sw_version[2];
+    uint8_t peer_sw_version[2];
+    uint8_t local_sw_version_string[15];
+    uint8_t peer_sw_version_string[15];
+
+    bool app_anc_switch_waitting_on;
+    bool app_shutdown_flag;
+    bool is_in_tws_pair_mode;
+    bool is_key_enter_pair;
+
+    uint8_t current_led_status;
+    uint8_t partner_led_status;
+
+    bool have_mobile_list;
+    bool have_tws_list;
+
+    uint16_t app_local_battery;
+    uint16_t app_peer_battery;
+
+    uint8_t local_batt_level;
+    uint8_t peer_batt_level;
+
+    uint8_t open_close_box_flag;
+    uint8_t chargefull_cnt;
+
+
+    bool bt_is_hfp_profile_connected;
+    bool linkloss_report_once_flag;
+    bool drop_5v_flag;  //WYJ 20201127 +++
+    bool put_in_check_enable;
+    bool bt_drv_has_inited;
+    bool spp_tota_gen_connected;
+    uint8_t store_anc_status;
+
+    uint8_t fade_status;
+    uint8_t fade_count;         // caishaoxin 20211118 淡入淡出计数
+    uint8_t fade_timer_count;   // caishaoxin 20211118 15秒退�?
+    bool anc_switch_audio_prompt_needed;
+    bool low_battery_power_off;
+    bool long_press_up_execute;
+    bool is_right_ear_triggered;
+    bool key_power_off_flag;
+    bool disconnected_report_once_flag;  //WYJ 20201106 +++
+    bool hfp_ring_stop_flag;
+    bool close_enc_flag;
+    bool music_mute_when_pop_pause;
+    bool low_bat_report_local;
+    bool linkloss_flag;
+    uint8_t anc_mode;
+    uint8_t awareness_value;
+
+    bool skt832x_ok;
+    bool local_key;
+    bool w2101_ok;
+    uint8_t right_addr[6];
+    uint8_t left_addr[6];
+    bool disconnect_tone_flag;
+    bool game_mode;
+    bool music_mode;
+    bool single_uart_state;
+    bool factory_knock_test_flag;
+    bool factory_wear_test_flag;
+    bool factory_get_ps_data_flag;
+    int lhdc_license_key;
+    bool factory_knock_enable;
+#ifdef MOD_USER_ROLE_SWITCH
+    int8_t tws_rssi;
+    int8_t mobile_rssi;
+    int8_t snoop_rssi;
+    bool out_of_range_flag;
+#endif
+    bool local_in_ear;
+    bool peer_in_ear;
+    bool slave_in_pairing;
+    bool is_pairing_audio_played;
+    uint8_t anc_shutdown_count;
+    bool open_box_recconnect_flag;
+    uint8_t promt_voice_level;
+    uint8_t sensor_ratio;
+    bool need_update_bt_name_flag;
+    uint8_t custom_env_gain;
+    bool custom_led_onff;
+    uint8_t custom_in_out_ear_control;
+    bool connect_mobile_flag;
+    bool user_wear_tt_mod_last;
+    bool user_wear_normal_mod_last;
+    bool uart_poweroff_flag;
+    bool power_off_on_going;
+    bool flite_disconn_promt_report;
+    bool calib_batt_flag;
+    uint8_t TWS_addr[6];
+} APP_COMMON_VALUE; 
+
+extern APP_COMMON_VALUE user_ibrt_struct;
+
 #ifdef __cplusplus
 }
 #endif

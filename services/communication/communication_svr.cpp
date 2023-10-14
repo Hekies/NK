@@ -109,7 +109,7 @@ static const struct HAL_UART_CFG_T uart_cfg = {
 #if defined(CHIP_BEST2300P) || defined(CHIP_BEST2300A)
     1152000,
 #else
-    921600,
+    19200,// tzx 20231010    921600->19200
 #endif
     true,
     true,
@@ -497,7 +497,7 @@ static void communication_process(COMMUNICATION_MAIL* mail_p)
         case COMMUNICATION_MSG_RX_DONE:
             TRACE(2,"UART RX status:%d len:%d", mail_p->parms1, mail_p->parms2);
             DUMP8("%02x ", rx_command_block_p->cmd_buf, mail_p->parms2);
-            TRACE(1,"%s", rx_command_block_p->cmd_buf);
+            //TRACE(1,"%s", rx_command_block_p->cmd_buf);
 
             if(communication_receive_cb != NULL)
                 (*communication_receive_cb)(rx_command_block_p->cmd_buf, mail_p->parms2);
@@ -596,7 +596,7 @@ static const struct HAL_IOMUX_PIN_FUNCTION_MAP pinmux_gpio[] = {
     {HAL_IOMUX_PIN_P2_3, HAL_IOMUX_FUNC_GPIO, HAL_IOMUX_PIN_VOLTAGE_VIO, HAL_IOMUX_PIN_PULLUP_ENABLE},
 #elif defined(CHIP_BEST1400) || defined(CHIP_BEST1402) || defined(CHIP_BEST1305) || defined(CHIP_BEST1501P) \
     || defined(CHIP_BEST1306) || defined(CHIP_BEST1502X)
-    HAL_IOMUX_PIN_LED2, HAL_IOMUX_FUNC_GPIO, HAL_IOMUX_PIN_VOLTAGE_VBAT, HAL_IOMUX_PIN_PULLUP_ENABLE,
+    HAL_IOMUX_PIN_LED2, HAL_IOMUX_FUNC_GPIO, HAL_IOMUX_PIN_VOLTAGE_VBAT, HAL_IOMUX_PIN_PULLDOWN_ENABLE,
 #elif (defined(CHIP_BEST1501) && defined(SINGLE_WIRE_UART_PMU_1803))
     {HAL_IOMUX_PIN_P6_4, HAL_IOMUX_FUNC_GPIO, HAL_IOMUX_PIN_VOLTAGE_VIO, HAL_IOMUX_PIN_PULLUP_ENABLE},
     {HAL_IOMUX_PIN_P6_5, HAL_IOMUX_FUNC_GPIO, HAL_IOMUX_PIN_VOLTAGE_VIO, HAL_IOMUX_PIN_PULLUP_ENABLE},
@@ -622,15 +622,16 @@ void communication_enable_irq(void (* irq_cb)(enum HAL_GPIO_PIN_T pin))
         return;
     }
 
+	TRACE(0,"%s",__func__);
     hal_iomux_init((struct HAL_IOMUX_PIN_FUNCTION_MAP *)pinmux_gpio, ARRAY_SIZE(pinmux_gpio));
     hal_gpio_pin_set_dir((enum HAL_GPIO_PIN_T)pinmux_gpio[0].pin, HAL_GPIO_DIR_IN, 0);
 
     gpiocfg.irq_enable = true;
-    gpiocfg.irq_debounce = true;
+    gpiocfg.irq_debounce = false;
 #ifdef SINGLE_UART_IO_INSTEAD_ACON_INTR
     gpiocfg.irq_polarity = HAL_GPIO_IRQ_POLARITY_HIGH_RISING;
 #else
-    gpiocfg.irq_polarity = HAL_GPIO_IRQ_POLARITY_LOW_FALLING;
+    gpiocfg.irq_polarity = HAL_GPIO_IRQ_POLARITY_HIGH_RISING;
 #endif
     gpiocfg.irq_type = HAL_GPIO_IRQ_TYPE_EDGE_SENSITIVE;
     gpiocfg.irq_handler = irq_cb;
@@ -649,7 +650,7 @@ void communication_disable_irq(void)
     gpiocfg.irq_enable = false;
     gpiocfg.irq_debounce = false;
 #ifdef SINGLE_UART_IO_INSTEAD_ACON_INTR
-    gpiocfg.irq_polarity = HAL_GPIO_IRQ_POLARITY_HIGH_RISING;
+    gpiocfg.irq_polarity = HAL_GPIO_IRQ_POLARITY_LOW_FALLING;
 #else
     gpiocfg.irq_polarity = HAL_GPIO_IRQ_POLARITY_LOW_FALLING;
 #endif

@@ -66,6 +66,8 @@ extern "C" {
 #define HAL_SW_BOOTMODE_TEST_NORMAL_MODE        (1 << 28)
 #endif
 
+#define HAL_SW_BOOTMODE_REBOOT_TWS_ON           (1 << 29)
+
 #ifdef ANC_APP
 #define HAL_SW_BOOTMODE_REBOOT_BT_ON            (1 << 29)
 #define HAL_SW_BOOTMODE_REBOOT_ANC_ON           (1 << 30)

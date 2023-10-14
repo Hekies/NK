@@ -236,6 +236,10 @@ extern "C" {
 #define __lhdc_license_end                  Image$$lhdc_license$$ZI$$Limit
 #define __userdata_start                    Image$$userdata$$Base
 #define __userdata_end                      Image$$userdata$$ZI$$Limit
+#ifdef CUSTOM_UI_RECORD
+#define __user_ui_start                     Image$$userui$$Base
+#define __user_ui_end                       Image$$userui$$Limit
+#endif
 #define __aud_start                         Image$$audio$$Base
 #define __aud_end                           Image$$audio$$ZI$$Limit
 #define __anc_start                         Image$$anc$$Base

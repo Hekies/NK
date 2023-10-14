@@ -23,6 +23,11 @@
 #include "reverb.h"
 #include "tgt_hardware_capsensor.h"
 
+//******************************************************************************************************
+APP_COMMON_VALUE user_ibrt_struct;
+
+//******************************************************************************************************
+
 #if !defined(NUTTX_BUILD)
 
 const struct HAL_IOMUX_PIN_FUNCTION_MAP cfg_hw_pinmux_pwl[CFG_HW_PWL_NUM] = {

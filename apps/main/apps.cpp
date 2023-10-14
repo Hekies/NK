@@ -60,6 +60,15 @@
 #ifdef JX_29506_KEY_FUNC
 #include "user_key.h"
 #endif
+
+#ifdef JX_29506_BOX_FUNC
+#include "user_box.h"
+#endif
+
+#ifdef JX_29506_USER_APP_FUNC
+#include "user_apps.h"
+#endif
+
 #ifdef APP_CHIP_BRIDGE_MODULE
 #include "app_chip_bridge.h"
 #endif
@@ -2054,6 +2063,14 @@ static int app_sn_global_tag_handler(char *buf, unsigned int buf_len)
 }
 #endif
 
+int enter_pair(void){
+    user_open_box_event(NULL,NULL);
+    TRACE(0,"%s:USER_BOX_CMD_MOBILE_PAIRING reset Normal mode.",__func__);
+    user_box_enter_bt_pair_event(NULL,NULL);
+    //TRACE(0,"%s:USER_BOX_CMD_MOBILE_PAIRING,tws_link reset status:%d",__func__,app_ibrt_conn_get_tws_use_same_addr_enable());
+    return 0;
+}
+
 int app_init(void)
 {
     app_sysfreq_req(APP_SYSFREQ_USER_APP_INIT, APP_SYSFREQ_208M);
@@ -2099,6 +2116,10 @@ osPriority formerPriority = osThreadGetPriority(app_thread_id);
     TRACE(0,"app_init 0x%02x \n",pmu_ntc_temperature_reference_get());
 #else
     TRACE(0,"app_init\n");
+#endif
+
+#ifdef JX_29506_USER_APP_FUNC
+    user_app_init();
 #endif
 
 #ifdef USE_TRACE_ID
@@ -2239,6 +2260,10 @@ osPriority formerPriority = osThreadGetPriority(app_thread_id);
 #ifdef JX_CHARGER_CURRENT
     charger_charge_set_0P6C_current();
 #endif
+
+#ifdef JX_29506_BOX_FUNC
+    user_box_init();
+#endif
     nRet = app_battery_open();
     TRACE(1,"BATTERY %d",nRet);
     if (pwron_case != APP_POWERON_CASE_TEST){
@@ -2309,7 +2334,8 @@ osPriority formerPriority = osThreadGetPriority(app_thread_id);
 #ifdef CAPSENSOR_ENABLE
     app_mcu_core_capsensor_init();
 #endif
-
+    TRACE(0,"user_app_left_right_recog_init");
+    user_app_left_right_recog_init();
 #ifdef BISTO_ENABLED
     nv_record_gsound_rec_init();
 #endif
@@ -2496,6 +2522,13 @@ osPriority formerPriority = osThreadGetPriority(app_thread_id);
 #endif
 
     TRACE(1,"\n\n\nbt_stack_init_done:%d\n\n\n", pwron_case);
+    if (hal_sw_bootmode_get() & HAL_SW_BOOTMODE_REBOOT_TWS_ON){
+        TRACE(0,"%s:USER_BOX_CMD_MOBILE_PAIRING",__func__);
+        hal_sw_bootmode_clear(HAL_SW_BOOTMODE_REBOOT_TWS_ON);
+        user_box_set_box_action(OPEN_BOX_ACTION);
+        app_bt_start_custom_function_in_bt_thread((uint32_t)0,
+            0, (uint32_t)enter_pair);
+    }
 
     app_application_ready_to_start_callback();
     if (pwron_case == APP_POWERON_CASE_REBOOT){

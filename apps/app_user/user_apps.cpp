@@ -1,0 +1,245 @@
+#include "stdio.h"
+#include "cmsis_os.h"
+#include "tgt_hardware.h"
+#include "list.h"
+#include "string.h"
+#include "hal_timer.h"
+#include "hal_trace.h"
+#include "hal_bootmode.h"
+#include "hal_sleep.h"
+#include "audioflinger.h"
+#include "apps.h"
+#include "app_thread.h"
+#include "app_key.h"
+#include "app_pwl.h"
+#include "app_audio.h"
+#include "app_utils.h"
+#include "app_status_ind.h"
+#include "btapp.h"
+#include "app_bt.h"
+#include "bt_if.h"
+#include "app_battery.h"
+#include "string.h"
+
+#include "user_apps.h"
+//#include "user_battery.h"
+#include "app_ibrt_middleware.h"
+//#include "ibrt_mgr.h"
+#include "hal_norflash.h"
+#include "cmsis.h"
+
+#ifdef JX_29506_BOX_FUNC
+#include "user_box.h"
+#endif
+
+#ifdef CUSTOM_UI_RECORD
+#include "user_flash.h"
+#endif
+
+
+#ifdef JX_29506_USER_APP_FUNC
+
+#define ADDR_GPIO_CTRL_SIDE 1
+#define FIRMWARE_REV		1
+const struct HAL_IOMUX_PIN_FUNCTION_MAP app_left_right_recog = {
+	HAL_IOMUX_PIN_P1_6, HAL_IOMUX_FUNC_AS_GPIO, HAL_IOMUX_PIN_VOLTAGE_VIO, HAL_IOMUX_PIN_PULLUP_ENABLE
+};
+
+const struct HAL_IOMUX_PIN_FUNCTION_MAP shipmode_ctrl_gpio = {
+	HAL_IOMUX_PIN_NUM, HAL_IOMUX_FUNC_AS_GPIO, HAL_IOMUX_PIN_VOLTAGE_VIO, HAL_IOMUX_PIN_PULLDOWN_ENABLE
+};
+
+/******************************************************************/
+//ÄÚ²¿±äÁ¿¶¨Òå
+
+/******************************************************************/
+//ÄÚ²¿±äÁ¿º¯Êýµ÷ÓÃ
+
+/******************************************************************/
+//Íâ²¿±äÁ¿º¯Êý¶¨Òå
+
+#if FIRMWARE_REV
+extern "C" void system_get_info(uint8_t *fw_rev_0, uint8_t *fw_rev_1,
+    uint8_t *fw_rev_2, uint8_t *fw_rev_3);
+#endif
+
+
+void user_app_left_right_recog_init(void)
+{
+	if (app_left_right_recog.pin != HAL_IOMUX_PIN_NUM)
+    {	
+        hal_iomux_init((struct HAL_IOMUX_PIN_FUNCTION_MAP *)&app_left_right_recog, 1);
+        hal_gpio_pin_set_dir((enum HAL_GPIO_PIN_T)app_left_right_recog.pin, HAL_GPIO_DIR_IN, 1);
+    }
+
+#if ADDR_GPIO_CTRL_SIDE
+    if(hal_gpio_pin_get_val((enum HAL_GPIO_PIN_T)app_left_right_recog.pin) == 1) {
+		app_ibrt_middleware_set_side(EAR_SIDE_RIGHT);
+		TRACE(0,"power_on_is_right!");
+    }
+    else{
+		app_ibrt_middleware_set_side(EAR_SIDE_LEFT);
+		TRACE(0,"power_on_is_left!");
+    }
+#else 
+	if((bt_addr[0] % 2) == 0) {
+		app_ibrt_middleware_set_side(EAR_SIDE_RIGHT);
+        user_ibrt_struct.power_on_is_right = true;
+		TRACE(0,"power_on_is_right!");
+	}
+	else if((bt_addr[0] % 2) == 1) {
+		app_ibrt_middleware_set_side(EAR_SIDE_LEFT);
+        user_ibrt_struct.power_on_is_right = false;
+		TRACE(0,"power_on_is_left!");
+	}
+#endif
+}
+
+
+void user_app_init(void)
+{
+	memset(&user_ibrt_struct, 0, sizeof(user_ibrt_struct));
+
+
+	user_ibrt_struct.open_close_box_flag = 0xff;
+	user_ibrt_struct.bt_is_hfp_profile_connected = false;
+	user_ibrt_struct.app_anc_switch_waitting_on = false;
+	user_ibrt_struct.app_local_battery = 3810;
+	user_ibrt_struct.app_peer_battery = 3810;
+	user_ibrt_struct.local_batt_level = 0xff;
+	user_ibrt_struct.peer_batt_level = 0xff;
+
+
+	//user_battery_charge_init();
+	
+	const struct HAL_IOMUX_PIN_FUNCTION_MAP PGIO_OUT_0 = {
+		HAL_IOMUX_PIN_P0_0, HAL_IOMUX_FUNC_AS_GPIO, HAL_IOMUX_PIN_VOLTAGE_VIO, HAL_IOMUX_PIN_PULLUP_ENABLE
+	};
+	hal_iomux_init((struct HAL_IOMUX_PIN_FUNCTION_MAP *)&PGIO_OUT_0, 1);
+	hal_gpio_pin_set_dir((enum HAL_GPIO_PIN_T)PGIO_OUT_0.pin, HAL_GPIO_DIR_OUT, 0);
+
+	const struct HAL_IOMUX_PIN_FUNCTION_MAP PGIO_OUT_1 = {
+		HAL_IOMUX_PIN_P0_1, HAL_IOMUX_FUNC_AS_GPIO, HAL_IOMUX_PIN_VOLTAGE_VIO, HAL_IOMUX_PIN_PULLUP_ENABLE
+	};
+	hal_iomux_init((struct HAL_IOMUX_PIN_FUNCTION_MAP *)&PGIO_OUT_1, 1);
+	hal_gpio_pin_set_dir((enum HAL_GPIO_PIN_T)PGIO_OUT_1.pin, HAL_GPIO_DIR_OUT, 0);
+
+	
+	const struct HAL_IOMUX_PIN_FUNCTION_MAP PGIO_OUT_2 = {
+		HAL_IOMUX_PIN_P0_2, HAL_IOMUX_FUNC_AS_GPIO, HAL_IOMUX_PIN_VOLTAGE_VIO, HAL_IOMUX_PIN_PULLUP_ENABLE
+	};
+	hal_iomux_init((struct HAL_IOMUX_PIN_FUNCTION_MAP *)&PGIO_OUT_2, 1);
+	hal_gpio_pin_set_dir((enum HAL_GPIO_PIN_T)PGIO_OUT_2.pin, HAL_GPIO_DIR_OUT, 0);
+
+	const struct HAL_IOMUX_PIN_FUNCTION_MAP PGIO_OUT_3 = {
+		HAL_IOMUX_PIN_P0_3, HAL_IOMUX_FUNC_AS_GPIO, HAL_IOMUX_PIN_VOLTAGE_VIO, HAL_IOMUX_PIN_PULLUP_ENABLE
+	};
+	hal_iomux_init((struct HAL_IOMUX_PIN_FUNCTION_MAP *)&PGIO_OUT_3, 1);
+	hal_gpio_pin_set_dir((enum HAL_GPIO_PIN_T)PGIO_OUT_3.pin, HAL_GPIO_DIR_OUT, 0);
+
+	const struct HAL_IOMUX_PIN_FUNCTION_MAP PGIO_OUT_4 = {
+		HAL_IOMUX_PIN_P0_4, HAL_IOMUX_FUNC_AS_GPIO, HAL_IOMUX_PIN_VOLTAGE_VIO, HAL_IOMUX_PIN_PULLUP_ENABLE
+	};
+	hal_iomux_init((struct HAL_IOMUX_PIN_FUNCTION_MAP *)&PGIO_OUT_4, 1);
+	hal_gpio_pin_set_dir((enum HAL_GPIO_PIN_T)PGIO_OUT_4.pin, HAL_GPIO_DIR_OUT, 0);
+
+	const struct HAL_IOMUX_PIN_FUNCTION_MAP PGIO_OUT_05 = {
+		HAL_IOMUX_PIN_P0_5, HAL_IOMUX_FUNC_AS_GPIO, HAL_IOMUX_PIN_VOLTAGE_VIO, HAL_IOMUX_PIN_PULLUP_ENABLE
+	};
+	hal_iomux_init((struct HAL_IOMUX_PIN_FUNCTION_MAP *)&PGIO_OUT_05, 1);
+	hal_gpio_pin_set_dir((enum HAL_GPIO_PIN_T)PGIO_OUT_05.pin, HAL_GPIO_DIR_OUT, 0);
+
+	const struct HAL_IOMUX_PIN_FUNCTION_MAP PGIO_OUT_5 = {
+		HAL_IOMUX_PIN_P0_6, HAL_IOMUX_FUNC_AS_GPIO, HAL_IOMUX_PIN_VOLTAGE_VIO, HAL_IOMUX_PIN_PULLUP_ENABLE
+	};
+	hal_iomux_init((struct HAL_IOMUX_PIN_FUNCTION_MAP *)&PGIO_OUT_5, 1);
+	hal_gpio_pin_set_dir((enum HAL_GPIO_PIN_T)PGIO_OUT_5.pin, HAL_GPIO_DIR_OUT, 0);
+
+	const struct HAL_IOMUX_PIN_FUNCTION_MAP PGIO_OUT_7 = {
+		HAL_IOMUX_PIN_P1_0, HAL_IOMUX_FUNC_AS_GPIO, HAL_IOMUX_PIN_VOLTAGE_VIO, HAL_IOMUX_PIN_PULLUP_ENABLE
+	};
+	hal_iomux_init((struct HAL_IOMUX_PIN_FUNCTION_MAP *)&PGIO_OUT_7, 1);
+	hal_gpio_pin_set_dir((enum HAL_GPIO_PIN_T)PGIO_OUT_7.pin, HAL_GPIO_DIR_OUT, 0);
+
+	const struct HAL_IOMUX_PIN_FUNCTION_MAP PGIO_OUT_77 = {
+		HAL_IOMUX_PIN_P1_1, HAL_IOMUX_FUNC_AS_GPIO, HAL_IOMUX_PIN_VOLTAGE_VIO, HAL_IOMUX_PIN_PULLUP_ENABLE
+	};
+	hal_iomux_init((struct HAL_IOMUX_PIN_FUNCTION_MAP *)&PGIO_OUT_77, 1);
+	hal_gpio_pin_set_dir((enum HAL_GPIO_PIN_T)PGIO_OUT_77.pin, HAL_GPIO_DIR_OUT, 0);
+
+	const struct HAL_IOMUX_PIN_FUNCTION_MAP PGIO_OUT_8 = {
+		HAL_IOMUX_PIN_P1_2, HAL_IOMUX_FUNC_AS_GPIO, HAL_IOMUX_PIN_VOLTAGE_VIO, HAL_IOMUX_PIN_PULLUP_ENABLE
+	};
+	hal_iomux_init((struct HAL_IOMUX_PIN_FUNCTION_MAP *)&PGIO_OUT_8, 1);
+	hal_gpio_pin_set_dir((enum HAL_GPIO_PIN_T)PGIO_OUT_8.pin, HAL_GPIO_DIR_OUT, 0);
+
+	const struct HAL_IOMUX_PIN_FUNCTION_MAP PGIO_OUT_9 = {
+		HAL_IOMUX_PIN_P1_3, HAL_IOMUX_FUNC_AS_GPIO, HAL_IOMUX_PIN_VOLTAGE_VIO, HAL_IOMUX_PIN_PULLUP_ENABLE
+	};
+	hal_iomux_init((struct HAL_IOMUX_PIN_FUNCTION_MAP *)&PGIO_OUT_9, 1);
+	hal_gpio_pin_set_dir((enum HAL_GPIO_PIN_T)PGIO_OUT_9.pin, HAL_GPIO_DIR_OUT, 0);
+
+	const struct HAL_IOMUX_PIN_FUNCTION_MAP PGIO_OUT_10 = {
+		HAL_IOMUX_PIN_P1_4, HAL_IOMUX_FUNC_AS_GPIO, HAL_IOMUX_PIN_VOLTAGE_VIO, HAL_IOMUX_PIN_PULLUP_ENABLE
+	};
+	hal_iomux_init((struct HAL_IOMUX_PIN_FUNCTION_MAP *)&PGIO_OUT_10, 1);
+	hal_gpio_pin_set_dir((enum HAL_GPIO_PIN_T)PGIO_OUT_10.pin, HAL_GPIO_DIR_OUT, 0);
+
+	const struct HAL_IOMUX_PIN_FUNCTION_MAP PGIO_OUT_15d = {
+		HAL_IOMUX_PIN_P1_5, HAL_IOMUX_FUNC_AS_GPIO, HAL_IOMUX_PIN_VOLTAGE_VIO, HAL_IOMUX_PIN_PULLUP_ENABLE
+	};
+	hal_iomux_init((struct HAL_IOMUX_PIN_FUNCTION_MAP *)&PGIO_OUT_15d, 1);
+	hal_gpio_pin_set_dir((enum HAL_GPIO_PIN_T)PGIO_OUT_15d.pin, HAL_GPIO_DIR_OUT, 0);
+
+	const struct HAL_IOMUX_PIN_FUNCTION_MAP PGIO_OUT_11 = {
+		HAL_IOMUX_PIN_P1_6, HAL_IOMUX_FUNC_AS_GPIO, HAL_IOMUX_PIN_VOLTAGE_VIO, HAL_IOMUX_PIN_PULLUP_ENABLE
+	};
+	hal_iomux_init((struct HAL_IOMUX_PIN_FUNCTION_MAP *)&PGIO_OUT_11, 1);
+	hal_gpio_pin_set_dir((enum HAL_GPIO_PIN_T)PGIO_OUT_11.pin, HAL_GPIO_DIR_OUT, 0);
+
+	const struct HAL_IOMUX_PIN_FUNCTION_MAP PGIO_OUT_12 = {
+		HAL_IOMUX_PIN_P1_7, HAL_IOMUX_FUNC_AS_GPIO, HAL_IOMUX_PIN_VOLTAGE_VIO, HAL_IOMUX_PIN_PULLUP_ENABLE
+	};
+	hal_iomux_init((struct HAL_IOMUX_PIN_FUNCTION_MAP *)&PGIO_OUT_12, 1);
+	hal_gpio_pin_set_dir((enum HAL_GPIO_PIN_T)PGIO_OUT_12.pin, HAL_GPIO_DIR_OUT, 0);
+
+	const struct HAL_IOMUX_PIN_FUNCTION_MAP PGIO_OUT_14 = {
+		HAL_IOMUX_PIN_P2_1, HAL_IOMUX_FUNC_AS_GPIO, HAL_IOMUX_PIN_VOLTAGE_VIO, HAL_IOMUX_PIN_PULLUP_ENABLE
+	};
+	hal_iomux_init((struct HAL_IOMUX_PIN_FUNCTION_MAP *)&PGIO_OUT_14, 1);
+	hal_gpio_pin_set_dir((enum HAL_GPIO_PIN_T)PGIO_OUT_14.pin, HAL_GPIO_DIR_OUT, 0);
+
+	const struct HAL_IOMUX_PIN_FUNCTION_MAP PGIO_OUT_15 = {
+		HAL_IOMUX_PIN_P2_4, HAL_IOMUX_FUNC_AS_GPIO, HAL_IOMUX_PIN_VOLTAGE_VIO, HAL_IOMUX_PIN_PULLUP_ENABLE
+	};
+	hal_iomux_init((struct HAL_IOMUX_PIN_FUNCTION_MAP *)&PGIO_OUT_15, 1);
+	hal_gpio_pin_set_dir((enum HAL_GPIO_PIN_T)PGIO_OUT_15.pin, HAL_GPIO_DIR_OUT, 0);
+
+	const struct HAL_IOMUX_PIN_FUNCTION_MAP PGIO_OUT_16 = {
+		HAL_IOMUX_PIN_P2_5, HAL_IOMUX_FUNC_AS_GPIO, HAL_IOMUX_PIN_VOLTAGE_VIO, HAL_IOMUX_PIN_PULLUP_ENABLE
+	};
+	hal_iomux_init((struct HAL_IOMUX_PIN_FUNCTION_MAP *)&PGIO_OUT_16, 1);
+	hal_gpio_pin_set_dir((enum HAL_GPIO_PIN_T)PGIO_OUT_16.pin, HAL_GPIO_DIR_OUT, 0);
+
+#ifdef CUSTOM_UI_RECORD
+	user_flash_init();
+#endif
+}
+
+void user_app_exit(void)
+{
+}
+
+/******************************************************************/
+void user_app_enter_shipmode(void)
+{
+	TRACE(0,"user_app_enter_shipmode ---->enter...");
+    if (shipmode_ctrl_gpio.pin != HAL_IOMUX_PIN_NUM)
+    {
+        hal_iomux_init((struct HAL_IOMUX_PIN_FUNCTION_MAP *)&shipmode_ctrl_gpio, 1);
+        hal_gpio_pin_set_dir((enum HAL_GPIO_PIN_T)shipmode_ctrl_gpio.pin, HAL_GPIO_DIR_OUT, 1);
+		osDelay(250);
+	}
+}
+/******************************************************************/
+#endif

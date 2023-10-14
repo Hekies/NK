@@ -262,7 +262,7 @@ WEAK void app_ibrt_initialize_nv_role_callback(void *config, void * record_env)
     ibrt_config_t *ibrt_config = (ibrt_config_t *)config;
     struct nvrecord_env_t *nvrecord_env = (struct nvrecord_env_t *)record_env;
 
-    if (ibrt_config->local_addr.address[0]&1)
+    if (app_ibrt_if_is_right_side())
     {
         ibrt_config->nv_role = IBRT_MASTER;
     }
@@ -298,13 +298,13 @@ int app_ibrt_ui_v2_test_config_load(void *config)
     if (IBRT_MASTER == nvrecord_env->ibrt_mode.mode)
     {
         ibrt_config->audio_chnl_sel = A2DP_AUDIO_CHANNEL_SELECT_RCHNL;
-        app_ibrt_if_set_side(EAR_SIDE_RIGHT);
+        //app_ibrt_if_set_side(EAR_SIDE_RIGHT);
         memcpy(ibrt_config->peer_addr.address, nvrecord_env->ibrt_mode.record.bdAddr.address , BD_ADDR_LEN);
     }
     else if (IBRT_SLAVE == nvrecord_env->ibrt_mode.mode)
     {
         ibrt_config->audio_chnl_sel = A2DP_AUDIO_CHANNEL_SELECT_LCHNL;
-        app_ibrt_if_set_side(EAR_SIDE_LEFT);
+        //app_ibrt_if_set_side(EAR_SIDE_LEFT);
         memcpy(ibrt_config->peer_addr.address, nvrecord_env->ibrt_mode.record.bdAddr.address, BD_ADDR_LEN);
     }
     else

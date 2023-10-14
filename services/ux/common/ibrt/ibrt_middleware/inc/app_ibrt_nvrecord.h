@@ -47,6 +47,8 @@ bt_status_t app_ibrt_nvrecord_get_paired_dev_list_on_fpga(nvrec_btdevicerecord* 
 
 #endif
 
+void app_ibrt_nvrecord_config_peer_addr(bt_bdaddr_t *peer_addr);
+
 void app_ibrt_nvrecord_delete_all_bt_pairing_record(void);
 
 #ifdef __cplusplus

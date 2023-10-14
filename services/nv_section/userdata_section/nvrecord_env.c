@@ -525,5 +525,28 @@ int nv_record_env_init(void)
     nv_record_open(section_usrdata_ddbrecord);
     return 0;
 }
+
+void app_ibrt_nvrecord_config_peer_addr(bt_bdaddr_t *peer_addr)
+{
+    struct nvrecord_env_t *nvrecord_env;
+
+    if (!nv_record_env_get(&nvrecord_env))
+    {
+        nvrecord_env->ibrt_mode.record.bdAddr.address[0] = peer_addr->address[0];
+        nvrecord_env->ibrt_mode.record.bdAddr.address[1] = peer_addr->address[1];
+        nvrecord_env->ibrt_mode.record.bdAddr.address[2] = peer_addr->address[2];
+        nvrecord_env->ibrt_mode.record.bdAddr.address[3] = peer_addr->address[3];
+        nvrecord_env->ibrt_mode.record.bdAddr.address[4] = peer_addr->address[4];
+        nvrecord_env->ibrt_mode.record.bdAddr.address[5] = peer_addr->address[5];
+        TRACE(1, "app_ibrt_nvrecord_config_peer_addr peer addr: %02x %02x %02x %02x %02x %02x", peer_addr->address[5],
+              peer_addr->address[4], peer_addr->address[3], peer_addr->address[2], peer_addr->address[1], peer_addr->address[0]);
+        nv_record_env_set(nvrecord_env);
+    }
+    else
+    {
+        TRACE(1, "app_ibrt_nvrecord_config_peer_addr fail");
+    }
+}
+
 #endif // #if defined(NEW_NV_RECORD_ENABLED)
 
