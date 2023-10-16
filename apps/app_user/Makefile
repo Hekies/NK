@@ -38,6 +38,8 @@ subdir-ccflags-y += -Iservices/ux/common/ibrt/ibrt_middleware/inc \
 					-Iservices/audio_manager \
 					-Iservices/audio_bt \
 					-Ibthost/services/bt_app/inc \
+					-Iplatform/drivers/ana/best1306 \
+					-Iplatform/hal/best1306 \
 					-Iutils/hsm
 
 

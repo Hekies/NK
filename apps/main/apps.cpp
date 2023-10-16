@@ -2133,7 +2133,9 @@ osPriority formerPriority = osThreadGetPriority(app_thread_id);
 #ifdef JX_29506_USER_APP_FUNC
     user_app_init();
 #endif
-
+#ifdef JX_29506_NTC
+    usr_ntc_init();
+#endif
 #ifdef USE_TRACE_ID
     hal_trace_global_tag_register(app_sn_global_tag_handler);
 #endif
@@ -2272,7 +2274,9 @@ osPriority formerPriority = osThreadGetPriority(app_thread_id);
 #ifdef JX_CHARGER_CURRENT
     charger_charge_set_0P6C_current();
 #endif
-
+#ifdef JX_29506_NTC
+    usr_ntc_capture_open();
+#endif
 #ifdef JX_29506_BOX_FUNC
     user_box_init();
 #endif
@@ -2287,7 +2291,9 @@ osPriority formerPriority = osThreadGetPriority(app_thread_id);
                 //app_status_indication_set(APP_STATUS_INDICATION_CHARGING);
                 TRACE(0,"CHARGING!");
                 app_battery_start();
-
+#ifdef JX_29506_NTC
+                usr_ntc_capture_start();
+#endif
                 app_key_open(false);
                 app_key_init_on_charging();
                 nRet = 0;
@@ -2599,6 +2605,9 @@ osPriority formerPriority = osThreadGetPriority(app_thread_id);
         app_key_init();
 #endif //JX_29506_KEY_FUNC
         app_battery_start();
+#ifdef JX_29506_NTC
+        usr_ntc_capture_start();
+#endif
 #if defined(__BTIF_EARPHONE__) && defined(__BTIF_AUTOPOWEROFF__)
         app_start_10_second_timer(APP_POWEROFF_TIMER_ID);
 #endif
@@ -2794,6 +2803,9 @@ osPriority formerPriority = osThreadGetPriority(app_thread_id);
             app_key_init();
 #endif //JX_29506_KEY_FUNC
             app_battery_start();
+#ifdef JX_29506_NTC
+            usr_ntc_capture_start();
+#endif
 #if defined(__BTIF_EARPHONE__) && defined(__BTIF_AUTOPOWEROFF__)
             app_start_10_second_timer(APP_POWEROFF_TIMER_ID);
 #endif

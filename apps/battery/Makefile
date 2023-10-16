@@ -42,6 +42,8 @@ endif
 subdir-ccflags-y += \
     $(BLUETOOTH_ADAPTER_INCLUDES) \
     -Iutils/cqueue \
+    -Iapps/app_user \
+    -Iplatform/drivers/ana/best1306 \
     -Iservices/audio_bt
 
 

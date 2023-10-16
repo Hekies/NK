@@ -139,8 +139,10 @@ struct APP_BATTERY_MEASURE_CHARGER_STATUS_T
     int slope_1000_index;
     int cnt;
 };
-
-
+#ifdef JX_29506_NTC
+#include "user_ntc.h"
+static void user_ntc_capture_event_process(USER_BATTERY_CHARGER_EVENT event, APP_BATTERY_MV_T volt);
+#endif
 typedef void (*APP_BATTERY_EVENT_CB_T)(enum APP_BATTERY_STATUS_T, APP_BATTERY_MV_T volt);
 
 struct APP_BATTERY_MEASURE_T
@@ -976,6 +978,9 @@ void ntc_capture_irqhandler(uint16_t irq_val, HAL_GPADC_MV_T volt)
     {
         ntc_capture_measure.currvolt = volt;
     }
+#ifdef JX_29506_NTC
+    user_ntc_capture_event_process(USER_BATTERY_GET_NTC_VALTAGE, ntc_capture_measure.currvolt);
+#endif
     ntc_capture_measure.temperature = ((int32_t)ntc_capture_measure.currvolt - NTC_CAPTURE_VOLTAGE_REF)/NTC_CAPTURE_TEMPERATURE_STEP + NTC_CAPTURE_TEMPERATURE_REF;
     pmu_ntc_capture_disable();
     TRACE(3,"%s ad:%d temperature:%d",__func__, ntc_capture_measure.currvolt, ntc_capture_measure.temperature);
@@ -990,16 +995,152 @@ int ntc_capture_open(void)
     ntc_capture_measure.cb = NULL;
 
     pmu_ntc_capture_enable();
+#ifdef JX_29506_NTC
+    hal_gpadc_open(HAL_GPADC_CHAN_5, HAL_GPADC_ATP_ONESHOT, ntc_capture_irqhandler);
+#else
     hal_gpadc_open(HAL_GPADC_CHAN_0, HAL_GPADC_ATP_ONESHOT, ntc_capture_irqhandler);
+#endif
     return 0;
 }
 
 int ntc_capture_start(void)
 {
     pmu_ntc_capture_enable();
+#ifdef JX_29506_NTC
+    hal_gpadc_open(HAL_GPADC_CHAN_5, HAL_GPADC_ATP_ONESHOT, ntc_capture_irqhandler);
+#else
     hal_gpadc_open(HAL_GPADC_CHAN_0, HAL_GPADC_ATP_ONESHOT, ntc_capture_irqhandler);
+#endif
     return 0;
 }
+#ifdef JX_29506_NTC
+#include "charger_best1306.h"
+
+#define NTC_VEF_VOLT 1711
+#define NTC_CHARGER_TEMP_UP (45)
+#define NTC_CHARGER_TEMP_CHANGE_CURRENT_POINT (10)
+#define NTC_CHARGER_TEMP_DOWN (0)
+
+static void app_ntc_timer_handler(void const *param);
+osTimerDef(APP_NTC, app_ntc_timer_handler);
+static osTimerId app_ntc_timer = NULL;
+
+const struct HAL_IOMUX_PIN_FUNCTION_MAP battery_ntcpower_gpio = {
+    HAL_IOMUX_PIN_P1_3, HAL_IOMUX_FUNC_AS_GPIO, HAL_IOMUX_PIN_VOLTAGE_VIO, HAL_IOMUX_PIN_PULLUP_ENABLE
+};
+
+void battery_capacity_receive_temperature(int16_t temperature)
+{
+    if(temperature > NTC_CHARGER_TEMP_UP || temperature < NTC_CHARGER_TEMP_DOWN)
+    {
+        TRACE(0, "temperature over rang 0~45, disable charger");
+        charger_charge_disable();
+        TRACE(1, "charge_en:%d", charger_charge_get_enstatus());
+    }
+    else if(temperature < NTC_CHARGER_TEMP_CHANGE_CURRENT_POINT)
+    {
+        TRACE(0, "temperature in rang 0~10, change charger current to 0P2C");
+        charger_charge_set_0P2C_current();
+    }
+    else
+    {
+        TRACE(0, "temperature in rang 10~45, change charger current 0P6C");
+        charger_charge_set_0P6C_current();
+    }
+}
+static int user_ntc_capture_handle_process(APP_MESSAGE_BODY *msg_body)
+{
+    uint8_t event = 0;
+    uint32_t tmp_r = 0;
+    uint32_t ntc_r = 0;
+    uint16_t ntc_v = 0;
+    int16_t current_temp = 0;
+
+    APP_BATTERY_GET_STATUS(msg_body->message_id, event);
+    APP_BATTERY_GET_PRAMS(msg_body->message_id, ntc_v);
+    TRACE(1, "ntc_v[%d]", ntc_v);
+    if(event == USER_BATTERY_GET_NTC_VALTAGE)
+    {
+        tmp_r = (uint32_t)((ntc_v * 100) / (NTC_VEF_VOLT - ntc_v));
+        ntc_r = (680 * tmp_r) / (680 - tmp_r);
+    }
+
+    current_temp = user_ntc_get_battery_temperature(ntc_r);
+    TRACE(1, "tmp_r:%d", tmp_r);
+    TRACE(1, "ntc_r:%d", ntc_r);
+    TRACE(1, "current_temp:%d", current_temp);
+
+    if(app_battery_is_charging() == 1)
+    {
+        TRACE(0, "is_charging handle temperature");
+        battery_capacity_receive_temperature(current_temp);
+    }
+    else
+    {
+        TRACE(0, "not_charging handle temperature");
+        usr_ntc_capture_ctrl_normal(current_temp);
+    }
+    return 0;
+}
+
+static void user_ntc_capture_event_process(USER_BATTERY_CHARGER_EVENT event, APP_BATTERY_MV_T volt)
+{
+    uint32_t app_battevt;
+    APP_MESSAGE_BLOCK msg;
+
+    TRACE(2,"[user_ntc_capture_event_process] event/volt:%d/%d", event, volt);
+    msg.mod_id = APP_MODUAL_BATTERY_NTC;
+    APP_BATTERY_SET_MESSAGE(app_battevt, event, volt);
+    msg.msg_body.message_id = app_battevt;
+    msg.msg_body.message_ptr = (uint32_t)NULL;
+    app_mailbox_put(&msg);
+}
+
+static void app_ntc_timer_handler(void const *param)
+{
+    ntc_capture_start();
+    osTimerStop(app_ntc_timer);
+    if(app_ntc_timer != NULL)
+    {
+        if(app_battery_is_charging() == 1)
+        {
+            osTimerStart(app_ntc_timer, 1000);
+        }
+        else
+            osTimerStart(app_ntc_timer, 5000);
+    }    
+}
+
+void usr_ntc_init(void)
+{
+    if(battery_ntcpower_gpio.pin != HAL_IOMUX_PIN_NUM)
+    {
+        hal_iomux_init((struct HAL_IOMUX_PIN_FUNCTION_MAP *)&battery_ntcpower_gpio, 1);
+        hal_gpio_pin_set_dir((enum HAL_GPIO_PIN_T)battery_ntcpower_gpio.pin, HAL_GPIO_DIR_OUT, 1);
+    }
+}
+
+void usr_ntc_capture_open(void)
+{
+    TRACE(0, "[user_ntc_capture_open]");
+    if(app_ntc_timer == NULL)
+        app_ntc_timer = osTimerCreate(osTimer(APP_NTC), osTimerOnce, NULL);
+
+    app_set_threadhandle(APP_MODUAL_BATTERY_NTC, user_ntc_capture_handle_process);
+    ntc_capture_open();
+}
+
+void usr_ntc_capture_start(void)
+{
+    TRACE(0, "[user_ntc_capture_start]");
+    if(app_ntc_timer != NULL)
+    {
+        osTimerStop(app_ntc_timer);
+        osTimerStart(app_ntc_timer, 500);
+    }
+}
+
+#endif //JX_29506_NTC
 #else
 
 #define IS_USE_SOC_PMU_PLUGINOUT

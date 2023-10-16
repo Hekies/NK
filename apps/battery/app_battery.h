@@ -114,7 +114,11 @@ int ntc_capture_open(void);
 int ntc_capture_start(void);
 
 void app_battery_opened_callback(void);
-
+#ifdef JX_29506_NTC
+void usr_ntc_init(void);
+void usr_ntc_capture_open(void);
+void usr_ntc_capture_start(void);
+#endif
 #ifdef __cplusplus
 }
 #endif

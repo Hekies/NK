@@ -217,9 +217,10 @@ void charger_charge_half_icc_current_enable(void);
 
 void charger_charge_half_icc_current_disable(void);
 #ifdef JX_CHARGER_CURRENT
+void charger_charge_set_0P2C_current(void);
 void charger_charge_set_0P6C_current(void);
-#endif
-
+int8_t charger_charge_get_enstatus(void);
+#endif //JX_CHARGER_CURRENT
 #ifdef __cplusplus
 }
 #endif

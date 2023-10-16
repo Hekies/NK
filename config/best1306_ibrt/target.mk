@@ -35,6 +35,7 @@ ifeq ($(JX_29506_PROJECT),1)
 export JX_29506_KEY_FUNC ?= 1
 export JX_29506_LED ?= 1
 export JX_CHARGER_CURRENT ?= 1
+export JX_29506_NTC ?= 1
 export USE_TRACE_ID ?= 0
 export BLE ?= 1
 export BLE_V2 ?= 1
@@ -63,6 +64,10 @@ endif
 
 ifeq ($(JX_CHARGER_CURRENT), 1)
 KBUILD_CPPFLAGS += -DJX_CHARGER_CURRENT
+endif
+
+ifeq ($(JX_29506_NTC),1)
+KBUILD_CPPFLAGS += -DJX_29506_NTC
 endif
 
 # Malleus

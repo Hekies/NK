@@ -75,6 +75,9 @@ enum APP_MODUAL_ID_T {
     APP_MODUAL_CUSTOM4,
     APP_MODUAL_CUSTOM5,
 #endif
+#ifdef JX_29506_NTC
+    APP_MODUAL_BATTERY_NTC,
+#endif
     APP_MODUAL_NUM
 };
 
