@@ -35,6 +35,10 @@ ifeq ($(JX_29506_PROJECT),1)
 export JX_29506_KEY_FUNC ?= 1
 export JX_29506_LED ?= 1
 export JX_CHARGER_CURRENT ?= 1
+export USE_TRACE_ID ?= 0
+export BLE ?= 1
+export BLE_V2 ?= 1
+export OTA_CODE_OFFSET = 0x10000
 endif
 
 ifeq ($(JX_29506_KEY_FUNC),1)
@@ -339,7 +343,7 @@ BT_DIP_SUPPORT ?= 1
 
 AUDIO_RMS_MONITOR_ENABLE ?= 1
 
-BES_OTA ?= 0
+BES_OTA ?= 1
 
 TILE_DATAPATH_ENABLED ?= 0
 
