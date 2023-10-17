@@ -6,13 +6,14 @@
 /******************************************************************************/
 
 /******************************************************************************/
-//外部调用函数
 void user_app_init(void);
 void user_app_exit(void);
 
 void user_app_left_right_recog_init(void);
 
 void user_app_enter_shipmode(void);
+void user_apps_process_timer_start(void);
+void user_apps_process_timer_close(void);
 
 /******************************************************************************/
 

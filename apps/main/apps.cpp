@@ -2828,6 +2828,12 @@ osPriority formerPriority = osThreadGetPriority(app_thread_id);
     }
 exit:
 
+#ifdef JX_29506_USER_APP_FUNC
+    if(pwron_case != APP_POWERON_CASE_TEST) {
+        user_apps_process_timer_start();
+    }
+#endif
+
 #ifdef MSD_MODE
     if (pwron_case == APP_BATTERY_OPEN_MODE_CHARGING_PWRON)
     {

@@ -36,6 +36,7 @@
 #include "user_flash.h"
 #endif
 
+#define LED_REFRESH_TIME_MS		(198)
 
 #ifdef JX_29506_USER_APP_FUNC
 
@@ -234,4 +235,45 @@ void user_app_enter_shipmode(void)
 	}
 }
 /******************************************************************/
+
+static osTimerId app_process_timer = NULL;
+static void user_app_time_process(void const *param);
+osTimerDef (APP_PROCESS_TIMER_ID, user_app_time_process);
+static void user_app_time_process(void const *param)
+{
+	osTimerStop(app_process_timer);
+
+    // add ...
+    
+	if(app_process_timer != NULL)
+	{
+		osTimerStart(app_process_timer, LED_REFRESH_TIME_MS);
+	}
+}
+
+void user_apps_process_timer_start(void)
+{
+	TRACE(1,"%s", __func__);
+	if(app_process_timer == NULL)
+	{
+		app_process_timer = osTimerCreate(osTimer(APP_PROCESS_TIMER_ID), osTimerOnce, NULL);
+		if (app_process_timer != NULL)
+		{
+            osTimerStop(app_process_timer);
+			osTimerStart(app_process_timer, LED_REFRESH_TIME_MS);
+		}
+	}
+}
+
+void user_apps_process_timer_close(void)
+{
+	TRACE(1,"%s", __func__);
+	if(app_process_timer != NULL)
+	{
+		osTimerStop(app_process_timer);
+		osTimerDelete(app_process_timer);
+		app_process_timer = NULL;
+	}
+}
+
 #endif
