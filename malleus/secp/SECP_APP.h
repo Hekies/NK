@@ -146,16 +146,16 @@ int SECP_APP_GetParam(int Type, int OutBuf[SECP_APP_COM_NUM_INT], int *OutIntLen
 int SECP_APP_SetParam(int Type, int InBuf[SECP_APP_COM_NUM_INT], int *InIntLen);
 
 //**************************************************************************************
-//* Function: SecpUartCmd_callback
+//* Function: SECP_APP_TuneCallback
 //* Desc.:
-//*		Process UART command for SECP
+//*		SECP callback function for tuning
 //* Param:
-//*		unsigned char  *buf		(input)
-//*		unsigned int    len 	(input)
+//*		unsigned char  *Buf		(input)
+//*		unsigned int    Len 	(input)
+//*		int    			Mode 	(input)
 //* Return:
-//*		>= 0 : OK
-//*		< 0  : Error
+//*		0
 //**************************************************************************************
-int SECP_APP_Com_Uart(unsigned char *buf, unsigned int len);
+int SECP_APP_TuneCallback(unsigned char *Buf, unsigned int Len, int Mode);
 
 #endif	//End of #ifndef __SECP_APP_H__

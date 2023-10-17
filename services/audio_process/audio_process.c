@@ -2058,11 +2058,11 @@ int audio_cmd_callback(uint8_t *buf, uint32_t len)
             hal_cmd_set_res_playload((uint8_t*)&info, sizeof(info));
             break;
 
-#ifdef MALLEUS_SECP_TUNE_UART
-#define CMD_TYPE_SECP_TUNING_CMD		0x6A							
-		case CMD_TYPE_SECP_TUNING_CMD:											
+#ifdef MALLEUS_SECP_TUNE
+#define CMD_TYPE_SECP_TUNING_CMD		0x6A
+		case CMD_TYPE_SECP_TUNING_CMD:
 			{
-				SECP_APP_Com_Uart(buf,len);			   	
+				SECP_APP_TuneCallback(buf, len, 0);
 			}
 			break;
 #endif

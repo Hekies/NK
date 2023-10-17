@@ -146,6 +146,9 @@ static void s_app_tota_disconnected();
 static void s_app_tota_tx_done();
 static void s_app_tota_rx(uint8_t * cmd_buf, uint16_t len);
 
+#ifdef MALLEUS_SECP_TUNE
+extern "C" int SECP_APP_TuneCallback(unsigned char *Buf, unsigned int Len, int Mode);
+#endif
 
 static void s_app_tota_connected()
 {
@@ -342,6 +345,17 @@ static void s_app_tota_rx(uint8_t * cmd_buf, uint16_t len)
         TOTA_LOG_DBG(0,"[%s] cmd_buf is null", __func__);
         return;
     }
+
+#ifdef MALLEUS_SECP_TUNE
+	{
+		int ret = SECP_APP_TuneCallback(cmd_buf, len, 1);
+		if(ret != 0)
+		{
+			unsigned short *ptr = (unsigned short *)ret;
+			app_spp_tota_send_data((uint8_t *)&ptr[1], ptr[0]);
+		}
+	}
+#endif
 
     int ret = 0;
 #ifdef BUDSODIN2_TOTA
