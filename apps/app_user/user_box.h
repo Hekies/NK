@@ -137,6 +137,8 @@ void user_box_power_off_event(APP_KEY_STATUS *status, void *param);
 void user_box_action_init();
 bool user_connect_is_put_out(void);
 void user_box_in_out_check(void);
+void user_box_check_tws_switch_handle(void);
+
 
 uint8_t user_box_get_battery(void);
 
@@ -164,8 +166,6 @@ uint8_t user_box_get_level(void);
 #ifdef __cplusplus
 }
 #endif
-
-void user_box_send_putinout_status();
 
 void set_peer_bt_in_box(bool in);
 

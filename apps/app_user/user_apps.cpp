@@ -245,6 +245,7 @@ static void user_app_time_process(void const *param)
 
     // add ...
     user_box_in_out_check();
+    user_box_check_tws_switch_handle();
 	if(app_process_timer != NULL)
 	{
 		osTimerStart(app_process_timer, LED_REFRESH_TIME_MS);

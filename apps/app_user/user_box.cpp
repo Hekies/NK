@@ -23,6 +23,7 @@
 #include "app_hfp.h"
 #include "app_ibrt_customif_cmd.h"
 #include "app_tws_ibrt_cmd_handler.h"
+//#include "app_ibrt_customif_ui.h"
 #if defined(IBRT_CORE_V2_ENABLE)
 #include "app_tws_ibrt_conn_api.h"
 #endif
@@ -123,6 +124,18 @@ void set_peer_bt_in_box(bool in){
 	box_status.bt_peer_in_box = in; 
 }
 
+void user_app_role_switch_before_shutdown(void)
+{
+	uint8_t device_id = app_bt_audio_get_device_for_user_action();
+	struct BT_DEVICE_T *curr_device = app_bt_get_device(device_id);
+
+	if(app_tws_ibrt_tws_link_connected() && (IBRT_MASTER == app_tws_get_ibrt_role(&curr_device->remote)))
+	{
+		app_ui_user_role_switch(false);
+	}
+}
+
+
 
 extern struct BT_DEVICE_T  app_bt_device;
 void user_box_put_in_event(APP_KEY_STATUS *status, void *param)
@@ -131,8 +144,8 @@ void user_box_put_in_event(APP_KEY_STATUS *status, void *param)
 		TRACE(1,"[USER][BOX] %s ---->IBRT_PUT_IN_EVENT return!",__func__);
 		return;
 	}
-	user_box_send_putinout_status();
 	app_ibrt_if_event_entry(APP_UI_EV_DOCK);
+	//user_app_role_switch_before_shutdown();
 	user_box_set_box_action(PUTIN_BOX_ACTION);
 
 	TRACE(1,"[USER][BOX] %s ---->IBRT_PUT_IN_EVENT",__func__);
@@ -177,25 +190,13 @@ void user_box_put_out_event(APP_KEY_STATUS *status, void *param)
 		return;
 	}
 
-	ibrt_ctrl_t *p_ibrt_ctrl = app_tws_ibrt_get_bt_ctrl_ctx();
-	if(p_ibrt_ctrl->access_mode == BTIF_BAM_LIMITED_ACCESSIBLE)
-	{
-#ifdef IBRT_SEARCH_UI	
-		app_ibrt_enter_limited_mode();
-		if(app_ibrt_if_is_right_side()) {
-			app_start_tws_serching_direactly();
-		}
-#endif
+	if(user_box_get_box_action() == OPEN_BOX_ACTION ){
+		goto exit;
 	}
-	else{
-		if(user_box_get_box_action() == OPEN_BOX_ACTION ){
-			goto exit;
-		}
-		
-		app_ibrt_if_event_entry(APP_UI_EV_UNDOCK);
-	}
+	
+	app_ibrt_if_event_entry(APP_UI_EV_UNDOCK);
+
 	exit:
-	user_box_send_putinout_status();
 	user_box_set_box_action(FETCHOUT_BOX_ACTION);
 	TRACE(1,"[USER][BOX] %s ---->FETCHOUT_BOX_ACTION",__func__);
 }
@@ -669,6 +670,16 @@ void user_box_exit(void)
 	
 }
 
+ static void user_box_in_out_event(user_box_uart_cmd box_cmd){
+	if(box_cmd == BOX_UART_PUT_IN){
+		user_box_put_in_event(NULL,NULL);
+	}
+	else if(box_cmd == BOX_UART_PUT_OUT){
+		user_box_put_out_event(NULL,NULL);
+	}
+	
+}
+
 #define INOUTBOX_DEBOUNCE 3
 void user_box_in_out_check(void){
 
@@ -683,7 +694,7 @@ void user_box_in_out_check(void){
                 set_bt_in_box(OUT_BOX);
                 app_ibrt_customif_action_status_send(NULL,IN_OUT_BOX_STATUS);
                 TRACE(2,"put out!!! ");
-                //user_box_in_out_event(BOX_UART_PUT_OUT);
+                user_box_in_out_event(BOX_UART_PUT_OUT);
             }
         }
     }
@@ -696,11 +707,56 @@ void user_box_in_out_check(void){
                 TRACE(2,"put in!!! ");
                 set_bt_in_box(IN_BOX);
                 app_ibrt_customif_action_status_send(NULL,IN_OUT_BOX_STATUS);
-                //user_box_in_out_event(BOX_UART_PUT_IN);
+                user_box_in_out_event(BOX_UART_PUT_IN);
             }
         }
     }
 
+}
+
+#define TWSSWITCH_DEBOUNCE 3
+
+void user_box_check_tws_switch_handle(void)
+{
+    static bool tws_switch_run = false;
+    static uint8_t tws_switch_debounce_cnt = 0;
+
+    if(!app_tws_ibrt_tws_link_connected()){
+        tws_switch_run = false;
+        tws_switch_debounce_cnt = 0;
+        return ;
+    }
+    TRACE(0,"is_bt_in_box:%d,is_bt_peer_in_box:%d",is_bt_in_box(),is_bt_peer_in_box());
+    if(!is_bt_in_box() || is_bt_peer_in_box()){
+        tws_switch_run = false;
+        tws_switch_debounce_cnt = 0;
+        return ;
+    }
+
+
+    if(!tws_switch_run)
+    {
+        //if(app_ibrt_ui_is_profile_exchanged() && app_ibrt_ui_can_tws_switch())
+        {
+            tws_switch_debounce_cnt++;
+            if(tws_switch_debounce_cnt >= TWSSWITCH_DEBOUNCE) { // 750ms
+                tws_switch_debounce_cnt = 0;
+                TRACE(1,"tws_switch_handle ---->[%d/%d/%d]",is_bt_in_box(),is_bt_peer_in_box(),user_box_get_box_action());
+                if((user_box_get_box_action() != CLOSE_BOX_ACTION) || !is_bt_peer_in_box())
+                {
+                    tws_switch_run = true;
+                    uint8_t device_id = app_bt_audio_get_device_for_user_action();
+                    struct BT_DEVICE_T *curr_device = app_bt_get_device(device_id);
+                    
+                    if(app_tws_ibrt_tws_link_connected() && (IBRT_MASTER == app_tws_get_ibrt_role(&curr_device->remote)))
+                    {
+                        app_ui_user_role_switch(false);
+                    }
+
+                }
+            }
+        }
+    }
 }
 
 #endif
