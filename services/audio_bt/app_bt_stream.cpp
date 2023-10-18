@@ -82,7 +82,7 @@
 #include "voice_dev.h"
 #include "app_a2dp.h"
 #include "app_media_player.h"
-
+#include "user_box.h"
 #if defined(BT_SOURCE)
 #include "bt_source.h"
 #endif
@@ -1496,6 +1496,12 @@ FRAM_TEXT_LOC uint32_t bt_sbc_player_more_data(uint8_t *buf, uint32_t len)
     bt_audio_updata_eq_for_anc(app_anc_work_status());
 #endif
 #endif
+    //入盒mute
+	if(is_bt_in_box())
+	{
+	TRACE(0,"sbc mute....................");
+		memset(buf, 0, len);
+	}
 
 #ifdef AUDIO_OUTPUT_ROUTE_SELECT
     if (!stream_route_info.output_route_info)
@@ -5601,6 +5607,11 @@ static uint32_t bt_sco_codec_playback_data(uint8_t *buf, uint32_t len)
     }
     process_downlink_bt_voice_frames(source, source_len, playbakce_pcm_frame_p,
                                     playback_size_codecpcm / sco_play_chan_num / 2);
+	if(is_bt_in_box())
+	{
+	 TRACE(0,"sco mute....................");
+		memset(buf, 0, len);
+	}
 
     if (sco_play_chan_num == AUD_CHANNEL_NUM_2) {
         // Convert mono data to stereo data

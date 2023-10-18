@@ -122,8 +122,8 @@ ccflags-y += \
     -Iservices/ai_voice/protocol/bixbyvoice \
     -Iservices/ai_voice/protocol/bixbyvoice/bixbyvoice_manager \
 	-Iservices/bt_service/inc \
-    -Iservices/audio_manager
-
+    -Iservices/audio_manager \
+	-Iapps/app_user
 ifeq ($(ROM_UTILS_ON)-$(CHIP),1-best1306)
 ccflags-y += \
 	-Iservices/multimedia/audio/codec/sbc_rom_adapter/inc
