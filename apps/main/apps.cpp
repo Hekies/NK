@@ -2832,6 +2832,7 @@ exit:
     if(pwron_case != APP_POWERON_CASE_TEST) {
         user_apps_process_timer_start();
     }
+    set_bt_drv_init_status(true);
 #endif
 
 #ifdef MSD_MODE

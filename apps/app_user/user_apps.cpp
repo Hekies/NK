@@ -50,19 +50,22 @@ const struct HAL_IOMUX_PIN_FUNCTION_MAP shipmode_ctrl_gpio = {
 	HAL_IOMUX_PIN_NUM, HAL_IOMUX_FUNC_AS_GPIO, HAL_IOMUX_PIN_VOLTAGE_VIO, HAL_IOMUX_PIN_PULLDOWN_ENABLE
 };
 
-/******************************************************************/
-//ÄÚ²¿±äÁ¿¶¨Òå
-
-/******************************************************************/
-//ÄÚ²¿±äÁ¿º¯Êýµ÷ÓÃ
-
-/******************************************************************/
-//Íâ²¿±äÁ¿º¯Êý¶¨Òå
 
 #if FIRMWARE_REV
 extern "C" void system_get_info(uint8_t *fw_rev_0, uint8_t *fw_rev_1,
     uint8_t *fw_rev_2, uint8_t *fw_rev_3);
 #endif
+
+static bool bt_drv_has_inited;
+void set_bt_drv_init_status(bool status)
+{
+	bt_drv_has_inited = status;
+}
+
+bool get_bt_drv_init_status(void)
+{
+	return bt_drv_has_inited;
+}
 
 
 void user_app_left_right_recog_init(void)
@@ -217,6 +220,7 @@ void user_app_init(void)
 #ifdef CUSTOM_UI_RECORD
 	user_flash_init();
 #endif
+    set_bt_drv_init_status(false);
 }
 
 void user_app_exit(void)

@@ -31,7 +31,7 @@
 #include "app_ibrt_nvrecord.h"
 #include "app_bt_cmd.h"
 
-#ifdef USER_APPS_IBRT
+#ifdef JX_29506_USER_APP_FUNC
 #include "user_apps.h"
 #endif
 
@@ -552,6 +552,9 @@ uint8_t user_box_uart_receive_decode_onecmd(uint8_t *buf, uint8_t len)
 #ifdef UART_OPEN_BOX_NO_CHARGE
 void user_box_uart_receive_handle(uint8_t *buf, uint8_t len)
 {
+    if(!get_bt_drv_init_status()){
+        return;
+    }
 #if BOX_DEBUG_OPEN
     DUMP8("%02x ", buf, len);
     TRACE(1,"%s len:%d",__func__,len);
@@ -682,6 +685,11 @@ void user_box_exit(void)
 
 #define INOUTBOX_DEBOUNCE 3
 void user_box_in_out_check(void){
+
+	if(!get_bt_drv_init_status()){
+		TRACE(2,"[USER][BOX] %s ------------------->bt_drv_not_has_inited",__func__);
+		return;
+	}
 
     static uint8_t put_out_cnt = 0;
     static uint8_t put_in_cnt = 0;
