@@ -53,7 +53,7 @@
  *TX power configration
  ****************************************************************************/
 
-#define BT_MAX_TX_PWR_IDX    (5)        //idx0~5
+#define BT_MAX_TX_PWR_IDX    (3)        //idx0~5
 #define BT_INIT_TX_PWR_IDX    (3)
 
 #ifdef __HW_AGC__
