@@ -22,6 +22,7 @@
 #include "app_tws_ibrt.h"
 #include "app_hfp.h"
 #include "app_ibrt_customif_cmd.h"
+#include "app_tws_ibrt_cmd_handler.h"
 #if defined(IBRT_CORE_V2_ENABLE)
 #include "app_tws_ibrt_conn_api.h"
 #endif
@@ -46,6 +47,7 @@
 
 
 /******************************************************************/
+extern uint8_t get_box_in_out_status(void);
 
 static user_box_status_s box_status;
 
@@ -666,5 +668,40 @@ void user_box_exit(void)
 {
 	
 }
+
+#define INOUTBOX_DEBOUNCE 3
+void user_box_in_out_check(void){
+
+    static uint8_t put_out_cnt = 0;
+    static uint8_t put_in_cnt = 0;
+    if(!get_box_in_out_status()){ //OUT_BOX
+        ++put_out_cnt;
+        put_in_cnt = 0;
+        if(put_out_cnt >= INOUTBOX_DEBOUNCE){ //750MS
+            put_out_cnt = INOUTBOX_DEBOUNCE;
+            if(is_bt_in_box()){
+                set_bt_in_box(OUT_BOX);
+                app_ibrt_customif_action_status_send(NULL,IN_OUT_BOX_STATUS);
+                TRACE(2,"put out!!! ");
+                //user_box_in_out_event(BOX_UART_PUT_OUT);
+            }
+        }
+    }
+    else{ //IN_BOX
+        put_in_cnt++;
+        put_out_cnt = 0;
+        if(put_in_cnt >= 1){ //750MS
+            put_in_cnt = 1;
+            if(!is_bt_in_box()){
+                TRACE(2,"put in!!! ");
+                set_bt_in_box(IN_BOX);
+                app_ibrt_customif_action_status_send(NULL,IN_OUT_BOX_STATUS);
+                //user_box_in_out_event(BOX_UART_PUT_IN);
+            }
+        }
+    }
+
+}
+
 #endif
 

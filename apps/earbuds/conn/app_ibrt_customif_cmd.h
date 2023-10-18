@@ -47,8 +47,14 @@ typedef enum
     APP_IBRT_CUSTOM_CMD_SYNC_CODEC_INFO  = APP_IBRT_CMD_BASE | APP_IBRT_CUSTOM_CMD_PREFIX | 0x14,
     APP_IBRT_CUSTOM_CMD_RECORD_INFO   = APP_IBRT_CMD_BASE | APP_IBRT_CUSTOM_CMD_PREFIX | 0x15,
     APP_TWS_CMD_SPA_SENS_DATA_SYNC = APP_IBRT_CMD_BASE | APP_IBRT_CUSTOM_CMD_PREFIX | 0x20,
+    APP_IBRT_CUSTOM_CMD_OTHER = APP_IBRT_CMD_BASE | APP_IBRT_CUSTOM_CMD_PREFIX | 0x21,
     //new customer cmd add here
 } app_ibrt_custom_cmd_code_e;
+
+typedef enum{
+	IN_OUT_BOX_STATUS = 0,
+}
+ACTION_CMD_E;
 
 #ifdef CUSTOM_BITRATE
 typedef struct
@@ -57,6 +63,7 @@ typedef struct
     uint32_t sbc_bitpool;
     uint32_t audio_latentcy;
 } ibrt_custome_codec_t; 
+
 
 #ifdef FREEMAN_ENABLED_STERO
 //stereo 150ms audio latency by default

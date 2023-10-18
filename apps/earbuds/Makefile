@@ -44,6 +44,7 @@ subdir-ccflags-y += \
     -Iservices/audio_manager \
     -Iservices/audio_manager/test \
     -Iapps/bt_sync \
+	-Iapps/app_user \
     -Iutils/hsm \
     -Iservices/ux/common/ibrt/custom_api \
     -Iservices/ux/common/ibrt/app_ibrt/inc \

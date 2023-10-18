@@ -136,6 +136,7 @@ void user_box_close_box_event(APP_KEY_STATUS *status, void *param);
 void user_box_power_off_event(APP_KEY_STATUS *status, void *param);
 void user_box_action_init();
 bool user_connect_is_put_out(void);
+void user_box_in_out_check(void);
 
 uint8_t user_box_get_battery(void);
 

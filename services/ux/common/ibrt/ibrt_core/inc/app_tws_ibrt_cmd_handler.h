@@ -391,6 +391,7 @@ void app_ibrt_sync_tota_leak_deteck_handler(uint16_t rsp_seq, uint8_t *p_buff, u
 uint8_t app_ibrt_tota_get_leak_detect_status();
 void app_ibrt_tota_send_leak_deteck_status(uint8_t *p_buff, uint16_t length);
 void app_ibrt_tota_send_leak_detect_status_handler(uint16_t rsp_seq, uint8_t *p_buff, uint16_t length);
+void app_ibrt_customif_action_status_send(uint8_t *p_buff, uint16_t cmd);
 void app_ibrt_sync_tota_audio_eq(uint8_t *p_buff, uint16_t length);
 void app_ibrt_sync_tota_audio_eq_handler(uint16_t rsp_seq, uint8_t *p_buff, uint16_t length);
 void app_ibrt_sync_tota_button_settings_control(uint8_t *p_buff, uint16_t length);

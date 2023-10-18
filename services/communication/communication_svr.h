@@ -22,6 +22,7 @@ void uart_audio_init();
 void uart_audio_deinit();
 #endif
 
+uint8_t get_box_in_out_status(void);
 
 #ifdef __cplusplus
 }

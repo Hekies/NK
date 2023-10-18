@@ -55,7 +55,7 @@
 #if defined(SPA_AUDIO_ENABLE)
 #include "spa_ext_tws_handler.h"
 #endif
-
+#include "user_box.h"
 /*********************external function declaration*************************/
 #if defined(ANC_APP)
 extern "C" int32_t app_anc_tws_sync_change(uint8_t *buf, uint32_t len);
@@ -367,12 +367,15 @@ void app_ibrt_sync_tota_button_settings_control_handler(uint16_t rsp_seq, uint8_
 {
     app_tota_general_button_event_info_set(p_buff, length);
 }
+
 #endif
 
 #if defined(CUSTOM_BITRATE) && !defined(FREEMAN_ENABLED_STERO)
 static void app_ibrt_codec_user_info_sync(uint8_t *p_buff, uint16_t length);
 static void app_ibrt_codec_user_info_sync_handler(uint16_t rsp_seq, uint8_t *p_buff, uint16_t length);
 #endif
+
+void app_ibrt_customif_action_status_send_hander(uint16_t rsp_seq, uint8_t *p_buff, uint16_t length);
 
 static const app_tws_cmd_instance_t g_ibrt_custom_cmd_handler_table[]=
 {
@@ -556,7 +559,38 @@ static const app_tws_cmd_instance_t g_ibrt_custom_cmd_handler_table[]=
         app_ibrt_cmd_rsp_timeout_handler_null,                  app_ibrt_cmd_rsp_handler_null
     },
 #endif
+	{
+		APP_IBRT_CUSTOM_CMD_OTHER,							"TWS_CMD_PARAME",
+		app_ibrt_customif_action_status_send,
+		app_ibrt_customif_action_status_send_hander,			   0,
+		app_ibrt_custom_cmd_rsp_timeout_handler_null,	app_ibrt_custom_cmd_rsp_handler_null
+	},
 };
+
+void app_ibrt_customif_action_status_send(uint8_t *p_buff, uint16_t cmd)
+{
+    uint8_t action_cmd = cmd;
+    uint8_t send_buff[11] = {0};
+    if (app_tws_ibrt_tws_link_connected()){
+		if(action_cmd == IN_OUT_BOX_STATUS)
+		{
+			send_buff[0] = IN_OUT_BOX_STATUS;
+			send_buff[1] = is_bt_in_box();
+			TRACE(1, "IN_OUT_BOX_STATUS box_status[%d]",send_buff[1]);
+			app_ibrt_send_cmd_without_rsp(APP_IBRT_CUSTOM_CMD_OTHER,send_buff, sizeof(send_buff));
+		}
+    }
+}
+
+void app_ibrt_customif_action_status_send_hander(uint16_t rsp_seq, uint8_t *p_buff, uint16_t length)
+{
+    switch(p_buff[0]){
+        case IN_OUT_BOX_STATUS:
+        TRACE(0,"IN_OUT_BOX_STATUS peer_box_status:%d",p_buff[1]);
+        set_peer_bt_in_box(p_buff[1]);
+        TRACE(0,"is local bt in box:%d", is_bt_in_box());
+    }
+}
 
 int app_ibrt_customif_cmd_table_get(void **cmd_tbl, uint16_t *cmd_size)
 {

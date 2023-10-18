@@ -614,6 +614,11 @@ static const struct HAL_IOMUX_PIN_FUNCTION_MAP pinmux_gpio[] = {
 #endif
 };
 
+uint8_t get_box_in_out_status(void)
+{
+    return hal_gpio_pin_get_val((enum HAL_GPIO_PIN_T)pinmux_gpio[0].pin);
+}
+
 void communication_enable_irq(void (* irq_cb)(enum HAL_GPIO_PIN_T pin))
 {
     struct HAL_GPIO_IRQ_CFG_T gpiocfg = {0};
