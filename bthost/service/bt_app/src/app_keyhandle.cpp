@@ -894,6 +894,22 @@ void bt_key_handle_func_tripleclick(void)
 
 void bt_key_handle_customer_volume(void)
 {
+#ifdef JX_29506_KEY_FUNC
+    if(app_ibrt_if_is_left_side() == true && user_ibrt_struct.is_peer_key == true)
+    {
+        app_audio_control_streaming_volume_down();
+    }
+    else if(app_ibrt_if_is_left_side() == true && user_ibrt_struct.is_peer_key == false)
+    {
+        app_audio_control_streaming_volume_up();
+    }else if(app_ibrt_if_is_right_side() == true && user_ibrt_struct.is_peer_key == true)
+    {
+        app_audio_control_streaming_volume_up();
+    }else if(app_ibrt_if_is_right_side() == true && user_ibrt_struct.is_peer_key == false)
+    {
+        app_audio_control_streaming_volume_down();
+    }
+#else
 #if defined(IBRT)
     if(app_ibrt_if_is_nv_master())
         {
@@ -904,6 +920,7 @@ void bt_key_handle_customer_volume(void)
             app_audio_control_streaming_volume_down();
             }
 #endif
+#endif //JX_29506_KEY_FUNC
 }
 
 void bt_key_handle_func_repeat(void)
@@ -931,10 +948,11 @@ void bt_key_handle_func_longpress(void)
 #ifdef SUPPORT_SIRI
     open_siri_flag=0;
 #endif
+#ifndef JX_29506_PROMPT
 #ifndef FPGA
     media_PlayAudio(AUD_ID_BT_WARNING, 0);
 #endif
-
+#endif //JX_29506_PROMPT
     switch(hfcall_machine)
     {
         case HFCALL_MACHINE_CURRENT_IDLE:
@@ -987,9 +1005,11 @@ void bt_key_handle_func_longpress(void)
 #endif
         case HFCALL_MACHINE_CURRENT_3WAY_INCOMMING:
         {
+#ifndef JX_29506_PROMPT
 #ifndef FPGA
             media_PlayAudio(AUD_ID_BT_WARNING, 0);
 #endif
+#endif //JX_29506_PROMPT
 #ifdef JX_29506_KEY_FUNC
             hfp_handle_key(HFP_KEY_HANGUP_CALL);
 #else

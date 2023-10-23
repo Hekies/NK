@@ -1303,6 +1303,11 @@ static const char * const aud_id_str[] =
     "[BT_CALL_ANSWER]",
     "[BT_CALL_HUNG_UP]",
     "[BT_CALL_INCOMING_CALL]",
+#ifdef JX_29506_PROMPT
+    "[BT_VOL_MAX]",
+    "[BT_VOL_MIN]",
+    "[BT_BAT_LOW]",
+#endif //JX_29506_PROMPT
     "[BT_CALL_INCOMING_NUMBER]",
     "[BT_CHARGE_PLEASE]",
     "[BT_CHARGE_FINISH]",

@@ -119,6 +119,9 @@ void usr_ntc_init(void);
 void usr_ntc_capture_open(void);
 void usr_ntc_capture_start(void);
 #endif
+
+APP_BATTERY_MV_T user_get_battery_currvolt(void);
+
 #ifdef __cplusplus
 }
 #endif

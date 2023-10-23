@@ -20,7 +20,7 @@
 #include "cmsis_os.h"
 #include "tgt_hardware.h"
 #include "list.h"
-
+#include "user_box.h"
 #ifdef MEDIA_PLAYER_SUPPORT
 #if defined(USE_BASIC_THREADS)
 #include "app_thread.h"
@@ -254,6 +254,11 @@ enum sound_id {
     BT_ANSWER,
     BT_HUNG_UP,
     BT_INCOMING_CALL,
+#ifdef JX_29506_PROMPT
+    BT_VOL_MAX,
+    BT_VOL_MIN,
+    BT_BAT_LOW,
+#endif //JX_29506_PROMPT
     CHARGE_PLEASE,
     CHARGE_FINISH,
     BT_CONNECTED,
@@ -371,6 +376,11 @@ static const media_sound_map_t media_sound_map_en[] =
     SOUND_ITEM_DEF(EN_, BT_ANSWER),
     SOUND_ITEM_DEF(EN_, BT_HUNG_UP),
     SOUND_ITEM_DEF(EN_, BT_INCOMING_CALL),
+#ifdef JX_29506_PROMPT
+    SOUND_ITEM_DEF(EN_, BT_VOL_MAX),
+    SOUND_ITEM_DEF(EN_, BT_VOL_MIN),
+    SOUND_ITEM_DEF(EN_, BT_BAT_LOW),
+#endif //JX_29506_PROMPT
     SOUND_ITEM_DEF(EN_, CHARGE_PLEASE),
     SOUND_ITEM_DEF(EN_, CHARGE_FINISH),
     SOUND_ITEM_DEF(EN_, BT_CONNECTED),
@@ -652,6 +662,8 @@ static bool is_prompt_playing_handling_locally(AUD_ID_ENUM promptId)
     {
         case AUDIO_ID_FIND_MY_BUDS:
         case AUD_ID_POWER_OFF:
+        case AUD_ID_BT_BAT_LOW:
+        case AUD_ID_BT_WARNING:
             return true;
         default:
             return false;
@@ -817,6 +829,8 @@ void media_PlayAudio(AUD_ID_ENUM id,uint8_t device_id)
     {
         return;
     }
+    if(is_bt_in_box())
+        return;
 
     bool isLocalPlaying = true;
 
@@ -1313,6 +1327,19 @@ void media_runtime_audio_prompt_update(uint16_t id, uint8_t** ptr, uint32_t* len
 #endif
         get_sound_id_info(BT_INCOMING_CALL, &sound_data, &length);
         break;
+#ifdef JX_29506_PROMPT
+    case AUD_ID_BT_VOL_MAX:
+        get_sound_id_info(BT_VOL_MAX, &sound_data, &length);
+        break;
+
+    case AUD_ID_BT_VOL_MIN:
+        get_sound_id_info(BT_VOL_MIN, &sound_data, &length);
+        break;
+    
+    case AUD_ID_BT_BAT_LOW:
+        get_sound_id_info(BT_BAT_LOW, &sound_data, &length);
+        break;
+#endif //JX_29506_PROMPT
     case AUD_ID_BT_CHARGE_PLEASE:
         get_sound_id_info(CHARGE_PLEASE, &sound_data, &length);
         break;

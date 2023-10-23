@@ -7708,7 +7708,7 @@ static uint8_t app_bt_stream_volumeup_generic(bool isToUpdateLocalVolumeLevel)
             if (hfp_local_vol > TGT_VOLUME_LEVEL_MAX)
             {
                 hfp_local_vol = TGT_VOLUME_LEVEL_MAX;
-                prompt_id = AUD_ID_BT_WARNING;
+                prompt_id = AUD_ID_BT_VOL_MAX;
             }
         }
         else
@@ -7720,7 +7720,7 @@ static uint8_t app_bt_stream_volumeup_generic(bool isToUpdateLocalVolumeLevel)
             if (currentBtVol >= MAX_HFP_VOL)
             {
                 currentBtVol = MAX_HFP_VOL;
-                prompt_id = AUD_ID_BT_WARNING;
+                prompt_id = AUD_ID_BT_VOL_MAX;
             }
             else
             {
@@ -7775,7 +7775,7 @@ static uint8_t app_bt_stream_volumeup_generic(bool isToUpdateLocalVolumeLevel)
             if (a2dp_local_vol > TGT_VOLUME_LEVEL_MAX)
             {
                 a2dp_local_vol = TGT_VOLUME_LEVEL_MAX;
-                prompt_id = AUD_ID_BT_WARNING;
+                prompt_id = AUD_ID_BT_VOL_MAX;
             }
             a2dp_volume_set_local_vol(curr_device->device_id, a2dp_local_vol);
         }
@@ -7788,7 +7788,7 @@ static uint8_t app_bt_stream_volumeup_generic(bool isToUpdateLocalVolumeLevel)
             if (currentBtVol >= MAX_A2DP_VOL)
             {
                 currentBtVol = MAX_A2DP_VOL;
-                prompt_id = AUD_ID_BT_WARNING;
+                prompt_id = AUD_ID_BT_VOL_MAX;
 
             }
             else
@@ -7895,7 +7895,8 @@ void app_bt_set_volume(uint16_t type,uint8_t level)
             if (!app_ibrt_if_is_ui_slave())
         #endif
             {
-                media_PlayAudio(AUD_ID_BT_WARNING,0);
+                media_PlayAudio(AUD_ID_BT_VOL_MIN, 0);
+                // media_PlayAudio(AUD_ID_BT_WARNING,0);
             }
 #endif
         }
@@ -7917,7 +7918,8 @@ void app_bt_set_volume(uint16_t type,uint8_t level)
             if (!app_ibrt_if_is_ui_slave())
         #endif
             {
-                media_PlayAudio(AUD_ID_BT_WARNING,0);
+                media_PlayAudio(AUD_ID_BT_VOL_MIN, 0);
+                // media_PlayAudio(AUD_ID_BT_WARNING,0);
             }
 #endif
         }
@@ -7975,7 +7977,7 @@ static uint8_t app_bt_stream_volumedown_generic(bool isToUpdateLocalVolumeLevel)
             if (hfp_local_vol <= TGT_VOLUME_LEVEL_MUTE)
             {
                 hfp_local_vol = TGT_VOLUME_LEVEL_MUTE;
-                prompt_id = AUD_ID_BT_WARNING;
+                prompt_id = AUD_ID_BT_VOL_MIN;
             }
         }
         else
@@ -7986,7 +7988,7 @@ static uint8_t app_bt_stream_volumedown_generic(bool isToUpdateLocalVolumeLevel)
             if (currentBtVol <= 0)
             {
                 currentBtVol = 0;
-                prompt_id = AUD_ID_BT_WARNING;
+                prompt_id = AUD_ID_BT_VOL_MIN;
             }
             else
             {
@@ -8044,7 +8046,7 @@ static uint8_t app_bt_stream_volumedown_generic(bool isToUpdateLocalVolumeLevel)
             if (a2dp_local_vol <= TGT_VOLUME_LEVEL_MUTE)
             {
                 a2dp_local_vol = TGT_VOLUME_LEVEL_MUTE;
-                prompt_id = AUD_ID_BT_WARNING;
+                prompt_id = AUD_ID_BT_VOL_MIN;
             }
 
             a2dp_volume_set_local_vol(curr_device->device_id, a2dp_local_vol);
@@ -8057,7 +8059,7 @@ static uint8_t app_bt_stream_volumedown_generic(bool isToUpdateLocalVolumeLevel)
             if (currentBtVol <= 0)
             {
                 currentBtVol = 0;
-                prompt_id = AUD_ID_BT_WARNING;
+                prompt_id = AUD_ID_BT_VOL_MIN;
             }
             else
             {
@@ -8157,11 +8159,11 @@ void app_bt_stream_volume_edge_check(void)
     {
         if (TGT_VOLUME_LEVEL_MUTE == stream_local_volume)
         {
-            media_PlayAudio(AUD_ID_BT_WARNING, 0);
+            media_PlayAudio(AUD_ID_BT_VOL_MIN, 0);
         }
         else if (TGT_VOLUME_LEVEL_MAX == stream_local_volume)
         {
-            media_PlayAudio(AUD_ID_BT_WARNING, 0);
+            media_PlayAudio(AUD_ID_BT_VOL_MAX, 0);
         }
     }
 #endif

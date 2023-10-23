@@ -20,7 +20,7 @@
 #include "bt_if.h"
 #include "app_battery.h"
 #include "string.h"
-
+#include "app_media_player.h"
 #include "user_apps.h"
 //#include "user_battery.h"
 #include "app_ibrt_middleware.h"
@@ -240,6 +240,18 @@ void user_app_enter_shipmode(void)
 }
 /******************************************************************/
 
+void user_play_battery_low_tone(void)
+{
+	static uint32_t T300s_count = 0;
+	uint16_t currvolt = user_get_battery_currvolt();
+	T300s_count++;
+	if(currvolt < 3400 && T300s_count % 1500 == 0)
+	{
+		media_PlayAudio(AUD_ID_BT_BAT_LOW, 0);
+		T300s_count = 0;
+	}
+}
+
 static osTimerId app_process_timer = NULL;
 static void user_app_time_process(void const *param);
 osTimerDef (APP_PROCESS_TIMER_ID, user_app_time_process);
@@ -250,6 +262,7 @@ static void user_app_time_process(void const *param)
     // add ...
     user_box_in_out_check();
     user_box_check_tws_switch_handle();
+	user_play_battery_low_tone();
 	if(app_process_timer != NULL)
 	{
 		osTimerStart(app_process_timer, LED_REFRESH_TIME_MS);

@@ -562,7 +562,7 @@ uint8_t app_bt_a2dp_adjust_volume(uint8_t device_id, bool up, bool adjust_local_
             if (a2dp_local_vol > TGT_VOLUME_LEVEL_MAX)
             {
                 a2dp_local_vol = TGT_VOLUME_LEVEL_MAX;
-                prompt_id = AUD_ID_BT_WARNING;
+                prompt_id = AUD_ID_BT_VOL_MAX;
             }
         }
         else
@@ -574,7 +574,7 @@ uint8_t app_bt_a2dp_adjust_volume(uint8_t device_id, bool up, bool adjust_local_
             if (currentBtVol >= MAX_A2DP_VOL)
             {
                 currentBtVol = MAX_A2DP_VOL;
-                prompt_id = AUD_ID_BT_WARNING;
+                prompt_id = AUD_ID_BT_VOL_MAX;
 
             }
             else
@@ -600,7 +600,7 @@ uint8_t app_bt_a2dp_adjust_volume(uint8_t device_id, bool up, bool adjust_local_
             if (a2dp_local_vol <= TGT_VOLUME_LEVEL_MUTE)
             {
                 a2dp_local_vol = TGT_VOLUME_LEVEL_MUTE;
-                prompt_id = AUD_ID_BT_WARNING;
+                prompt_id = AUD_ID_BT_VOL_MIN;
             }
         }
         else
@@ -611,7 +611,7 @@ uint8_t app_bt_a2dp_adjust_volume(uint8_t device_id, bool up, bool adjust_local_
             if (currentBtVol <= 0)
             {
                 currentBtVol = 0;
-                prompt_id = AUD_ID_BT_WARNING;
+                prompt_id = AUD_ID_BT_VOL_MIN;
             }
             else
             {
@@ -665,7 +665,7 @@ uint8_t app_bt_hfp_adjust_volume(uint8_t device_id, bool up, bool adjust_local_v
             if (hfp_local_vol > TGT_VOLUME_LEVEL_MAX)
             {
                 hfp_local_vol = TGT_VOLUME_LEVEL_MAX;
-                prompt_id = AUD_ID_BT_WARNING;
+                prompt_id = AUD_ID_BT_VOL_MAX;
             }
         }
         else
@@ -677,7 +677,7 @@ uint8_t app_bt_hfp_adjust_volume(uint8_t device_id, bool up, bool adjust_local_v
             if (currentBtVol >= MAX_HFP_VOL)
             {
                 currentBtVol = MAX_HFP_VOL;
-                prompt_id = AUD_ID_BT_WARNING;
+                prompt_id = AUD_ID_BT_VOL_MAX;
             }
             else
             {
@@ -700,7 +700,7 @@ uint8_t app_bt_hfp_adjust_volume(uint8_t device_id, bool up, bool adjust_local_v
             if (hfp_local_vol <= TGT_VOLUME_LEVEL_MUTE)
             {
                 hfp_local_vol = TGT_VOLUME_LEVEL_MUTE;
-                prompt_id = AUD_ID_BT_WARNING;
+                prompt_id = AUD_ID_BT_VOL_MIN;
             }
         }
         else
@@ -711,7 +711,7 @@ uint8_t app_bt_hfp_adjust_volume(uint8_t device_id, bool up, bool adjust_local_v
             if (currentBtVol <= 0)
             {
                 currentBtVol = 0;
-                prompt_id = AUD_ID_BT_WARNING;
+                prompt_id = AUD_ID_BT_VOL_MIN;
             }
             else
             {

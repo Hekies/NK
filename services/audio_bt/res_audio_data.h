@@ -107,11 +107,13 @@ const uint8_t EN_BT_HUNG_UP[] = {
 };
 
 const uint8_t EN_BT_CONNECTED [] = {
-#include "res/en/SOUND_CONNECTED.txt"
+#include "res/en/Connected_16000_16000.txt"
+// #include "res/en/SOUND_CONNECTED.txt"
 };
 
 const uint8_t EN_BT_DIS_CONNECT [] = {
-#include "res/en/SOUND_DIS_CONNECT.txt"
+#include "res/en/Disconnected_16000_16000.txt"
+// #include "res/en/SOUND_DIS_CONNECT.txt"
 };
 
 const uint8_t EN_BT_INCOMING_CALL [] = {
@@ -131,7 +133,8 @@ const uint8_t EN_LANGUAGE_SWITCH[] = {
 };
 
 const uint8_t EN_BT_WARNING[] = {
-#include "res/en/SOUND_WARNING.txt"
+#include "res/en/JBL_touch_16000.txt"
+// #include "res/en/SOUND_WARNING.txt"
 };
 
 const uint8_t EN_BT_ALEXA_START[] = {
@@ -163,6 +166,20 @@ const uint8_t EN_BT_FINDME[] = {
 const uint8_t EN_BT_MUTE[] = {
 #include "res/SOUND_MUTE.txt"
 };
+
+#ifdef JX_29506_PROMPT
+const uint8_t EN_BT_VOL_MAX[] = {
+#include "res/en/MaximumVolume_16000_16000.txt"
+};
+
+const uint8_t EN_BT_VOL_MIN[] = {
+#include "res/en/MinimumVolume_16000_16000.txt"
+};
+
+const uint8_t EN_BT_BAT_LOW[] = {
+#include "res/en/BatteryLow_16000_16000.txt"
+};
+#endif //JX_29506_PROMPT
 
 #endif
 

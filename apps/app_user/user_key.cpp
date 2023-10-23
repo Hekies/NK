@@ -6,16 +6,23 @@
 #include "app_ibrt_keyboard.h"
 #include "audio_policy.h"
 #include "app_ibrt_internal.h"
-
+#include "app_media_player.h"
 void app_tws_ibrt_key_search_ui(APP_KEY_STATUS *status, void *param);
+void app_play_touch_tone(APP_KEY_STATUS *status, void *param);
 
 const APP_KEY_HANDLE user_ibrt_key_cfg[] = {
+    {{APP_KEY_CODE_FN1,APP_KEY_EVENT_DOWN},"app_ibrt_service_test_key", app_play_touch_tone, NULL},
     {{APP_KEY_CODE_FN1,APP_KEY_EVENT_CLICK},"app_ibrt_service_test_key", app_tws_ibrt_key_search_ui, NULL},
     {{APP_KEY_CODE_FN1,APP_KEY_EVENT_DOUBLECLICK},"app_ibrt_service_test_key", app_tws_ibrt_key_search_ui, NULL},
     {{APP_KEY_CODE_FN1,APP_KEY_EVENT_TRIPLECLICK},"app_ibrt_service_test_key", app_tws_ibrt_key_search_ui, NULL},
     {{APP_KEY_CODE_FN1,APP_KEY_EVENT_LONGPRESS},"app_ibrt_service_test_key", app_tws_ibrt_key_search_ui, NULL},
     {{APP_KEY_CODE_FN1,APP_KEY_EVENT_REPEAT},"app_ibrt_service_test_key", app_tws_ibrt_key_search_ui, NULL},
 };
+
+void app_play_touch_tone(APP_KEY_STATUS *status, void *param)
+{
+    media_PlayAudio(AUD_ID_BT_WARNING, 0);
+}
 
 void app_tws_ibrt_key_search_ui(APP_KEY_STATUS *status, void *param)
 {

@@ -606,7 +606,14 @@ typedef enum {
     AUD_ID_TONE_1K = 0x2D,
 #endif
     AUD_ID_CUSTOM_LEAK_DETECT = 0x2E,
+#ifdef JX_29506_PROMPT
+    AUD_ID_BT_VOL_MAX = 0x2F,
+    AUD_ID_BT_VOL_MIN = 0x30,
+    AUD_ID_BT_BAT_LOW = 0x31,
+    MAX_RECORD_NUM = 0x32,
+#else
     MAX_RECORD_NUM = 0x2F,
+#endif
     AUD_ID_ENUM_BOTTOM = 0x10000000,    // AUD_ID_ENUM is uint32_t
 } AUD_ID_ENUM;
 

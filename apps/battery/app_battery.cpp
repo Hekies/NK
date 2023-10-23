@@ -361,6 +361,11 @@ int app_status_battery_report(uint8_t level)
 }
 #endif
 
+APP_BATTERY_MV_T user_get_battery_currvolt(void)
+{
+    return app_battery_measure.currvolt;
+}
+
 int app_battery_handle_process_normal(uint32_t status,  union APP_BATTERY_MSG_PRAMS prams)
 {
     int8_t level = 0;

@@ -1536,9 +1536,11 @@ int app_deinit(int deinit_case)
 #endif
         osDelay(500);
         app_status_indication_set(APP_STATUS_INDICATION_POWEROFF);
+#ifndef JX_29506_PROMPT
 #ifdef MEDIA_PLAYER_SUPPORT
         media_PlayAudio_standalone_locally(AUD_ID_POWER_OFF, 0);
 #endif
+#endif //JX_29506_PROMPT
         osDelay(1000);
 #endif
         af_close();
@@ -2552,10 +2554,11 @@ osPriority formerPriority = osThreadGetPriority(app_thread_id);
     if (pwron_case == APP_POWERON_CASE_REBOOT){
 
         app_status_indication_set(APP_STATUS_INDICATION_POWERON);
+#ifndef JX_29506_PROMPT
 #ifdef MEDIA_PLAYER_SUPPORT
         media_PlayAudio(AUD_ID_POWER_ON, 0);
 #endif
-
+#endif //JX_29506_PROMPT
 #ifndef BT_BUILD_WITH_CUSTOMER_HOST
         app_bt_sleep_init();
 
@@ -2659,9 +2662,11 @@ osPriority formerPriority = osThreadGetPriority(app_thread_id);
 #endif
     else{
         app_status_indication_set(APP_STATUS_INDICATION_POWERON);
+#ifndef JX_29506_PROMPT
 #ifdef MEDIA_PLAYER_SUPPORT
         media_PlayAudio(AUD_ID_POWER_ON, 0);
 #endif
+#endif //JX_29506_PROMPT
         if (need_check_key){
             pwron_case = app_poweron_wait_case();
         }
