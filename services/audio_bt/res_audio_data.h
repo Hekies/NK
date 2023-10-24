@@ -79,7 +79,8 @@ const uint8_t EN_BT_PAIR_ENABLE[] = {
 };
 
 const uint8_t EN_BT_PAIRING[] = {
-#include "res/en/SOUND_PAIRING.txt"
+#include "res/en/Pairingmode_16000_16000.txt"
+// #include "res/en/SOUND_PAIRING.txt"
 };
 
 const uint8_t EN_BT_PAIRING_FAIL[] = {

@@ -252,6 +252,19 @@ void user_play_battery_low_tone(void)
 	}
 }
 
+#ifdef JX_29506_PAIR_HANDLE
+void user_check_pairing_timeout_handle(void)
+{
+	static uint32_t T10s_count = 0;
+	T10s_count++;
+	if(T10s_count % 50 == 0)
+	{
+		app_10_second_timer_check();
+		T10s_count = 0;
+	}
+}
+#endif //JX_29506_PAIR_HANDLE
+
 static osTimerId app_process_timer = NULL;
 static void user_app_time_process(void const *param);
 osTimerDef (APP_PROCESS_TIMER_ID, user_app_time_process);
@@ -263,6 +276,9 @@ static void user_app_time_process(void const *param)
     user_box_in_out_check();
     user_box_check_tws_switch_handle();
 	user_play_battery_low_tone();
+#ifdef JX_29506_PAIR_HANDLE
+	user_check_pairing_timeout_handle();
+#endif //JX_29506_PAIR_HANDLE
 	if(app_process_timer != NULL)
 	{
 		osTimerStart(app_process_timer, LED_REFRESH_TIME_MS);

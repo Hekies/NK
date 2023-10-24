@@ -38,6 +38,7 @@ export JX_CHARGER_CURRENT ?= 1
 export JX_29506_NTC ?= 1
 export JX_29506_PROMPT ?= 1
 export JX_29506_BATTERY_MANAGER ?= 1
+export JX_29506_PAIR_HANDLE ?= 1
 
 export USE_TRACE_ID ?= 0
 export BLE ?= 1
@@ -79,6 +80,10 @@ endif
 
 ifeq ($(JX_29506_BATTERY_MANAGER),1)
 KBUILD_CPPFLAGS += -DJX_29506_BATTERY_MANAGER
+endif
+
+ifeq ($(JX_29506_PAIR_HANDLE),1)
+KBUILD_CPPFLAGS += -DJX_29506_PAIR_HANDLE
 endif
 
 # Malleus

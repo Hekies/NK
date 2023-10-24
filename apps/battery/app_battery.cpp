@@ -335,7 +335,9 @@ int app_status_battery_report(uint8_t level)
 int app_status_battery_report(uint8_t level)
 {
 #if defined(__BTIF_EARPHONE__)
+#ifndef JX_29506_PAIR_HANDLE
     app_10_second_timer_check();
+#endif //JX_29506_PAIR_HANDLE
 #endif
 
     if (app_is_stack_ready())

@@ -426,6 +426,9 @@ APP_10_SECOND_TIMER_STRUCT app_10_second_array[] =
     INIT_APP_TIMER(APP_FASTPAIR_LASTING_TIMER_ID, 0, 0, APP_FAST_PAIRING_TIMEOUT_IN_SECOND/10,
         app_fast_pairing_timeout_timehandler),
 #endif
+#ifdef JX_29506_PAIR_HANDLE
+    INIT_APP_TIMER(APP_PAIRING_TIMEOUT_TIMER_ID, 0, 0, 30, app_excute_poweroff),
+#endif //JX_29506_PAIR_HANDLE
 };
 
 void app_stop_10_second_timer(uint8_t timer_id)
@@ -460,6 +463,8 @@ void app_10_second_timer_check(void)
     for(i = 0; i < ARRAY_SIZE(app_10_second_array); i++) {
         if (timer->timer_en) {
             timer->timer_count++;
+            TRACE(3, "[app_10_second_timer_check]%d, %d, %d", \
+                    timer->timer_id, timer->timer_period, timer->timer_count);
             if (timer->timer_count >= timer->timer_period) {
                 timer->timer_en = 0;
                 if (timer->cb)
@@ -469,6 +474,21 @@ void app_10_second_timer_check(void)
         timer++;
     }
 }
+
+#ifdef JX_29506_PAIR_HANDLE
+void user_app_sync_shutdown(void)
+{
+    if(app_tws_ibrt_tws_link_connected())
+        app_ibrt_customif_shutdown_send((uint8_t *)NULL, 0);
+    app_battery_pd_open();
+}
+
+void app_excute_poweroff(void)
+{
+    user_app_sync_shutdown();
+}
+
+#endif //JX_29506_PAIR_HANDLE
 
 void CloseEarphone(void)
 {

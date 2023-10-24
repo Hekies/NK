@@ -14,6 +14,7 @@
  *
  ****************************************************************************/
 /*****************************header include********************************/
+#include "apps.h"
 #include "string.h"
 #include "hal_trace.h"
 #include "app_tws_ctrl_thread.h"
@@ -376,7 +377,9 @@ static void app_ibrt_codec_user_info_sync_handler(uint16_t rsp_seq, uint8_t *p_b
 #endif
 
 void app_ibrt_customif_action_status_send_hander(uint16_t rsp_seq, uint8_t *p_buff, uint16_t length);
-
+#ifdef JX_29506_PAIR_HANDLE
+void app_ibrt_customif_shutdown_send_handler(uint16_t rsp_seq, uint8_t *p_buff, uint16_t length);
+#endif //JX_29506_PAIR_HANDLE
 static const app_tws_cmd_instance_t g_ibrt_custom_cmd_handler_table[]=
 {
 #ifdef GFPS_ENABLED
@@ -565,6 +568,14 @@ static const app_tws_cmd_instance_t g_ibrt_custom_cmd_handler_table[]=
 		app_ibrt_customif_action_status_send_hander,			   0,
 		app_ibrt_custom_cmd_rsp_timeout_handler_null,	app_ibrt_custom_cmd_rsp_handler_null
 	},
+#ifdef JX_29506_PAIR_HANDLE
+    {
+        APP_IBRT_CUSTOM_CMD_SYNC_SHUTDOWN,              "TWS_CMD_SYNC_SHUTDOWN",
+        app_ibrt_customif_shutdown_send,
+        app_ibrt_customif_shutdown_send_handler,                0,
+        app_ibrt_custom_cmd_rsp_timeout_handler_null,   app_ibrt_custom_cmd_rsp_handler_null
+    },
+#endif //JX_29506_PAIR_HANDLE
 };
 
 void app_ibrt_customif_action_status_send(uint8_t *p_buff, uint16_t cmd)
@@ -591,6 +602,19 @@ void app_ibrt_customif_action_status_send_hander(uint16_t rsp_seq, uint8_t *p_bu
         TRACE(0,"is local bt in box:%d", is_bt_in_box());
     }
 }
+
+#ifdef JX_29506_PAIR_HANDLE
+void app_ibrt_customif_shutdown_send(uint8_t *p_buff, uint16_t length)
+{
+    app_ibrt_send_cmd_without_rsp(APP_IBRT_CUSTOM_CMD_SYNC_SHUTDOWN, p_buff, length);
+}
+
+void app_ibrt_customif_shutdown_send_handler(uint16_t rsp_seq, uint8_t *p_buff, uint16_t length)
+{
+    if (app_tws_ibrt_tws_link_connected())
+        app_shutdown();
+}
+#endif //JX_29506_PAIR_HANDLE
 
 int app_ibrt_customif_cmd_table_get(void **cmd_tbl, uint16_t *cmd_size)
 {

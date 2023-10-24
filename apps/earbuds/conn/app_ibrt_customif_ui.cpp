@@ -700,7 +700,8 @@ void app_ibrt_customif_on_access_mode_changed(btif_accessible_mode_t newAccessib
     }
     if(BTIF_BAM_GENERAL_ACCESSIBLE == newAccessibleMode)
     {
-        media_PlayAudio(AUD_ID_BT_PAIR_ENABLE, 0);
+        media_PlayAudio(AUD_ID_BT_PAIRING, 0);
+        app_start_10_second_timer(APP_PAIRING_TIMEOUT_TIMER_ID);
     }
     
 }
@@ -1257,7 +1258,7 @@ int app_ibrt_customif_ui_start(void)
 #ifdef FREEMAN_ENABLED_STERO
     config.enter_pairing_on_reconnect_mobile_failed = true;
 #else
-    config.enter_pairing_on_reconnect_mobile_failed = false;
+    config.enter_pairing_on_reconnect_mobile_failed = true;
 #endif
 
     //passive enter pairing when mobile disconnect, the default should be false
@@ -1273,7 +1274,7 @@ int app_ibrt_customif_ui_start(void)
     config.exit_pairing_on_streaming                = true;
 
     //disconnect remote devices when entering pairing mode actively
-    config.paring_with_disc_mob_num                 = IBRT_PAIRING_DISC_ALL_MOB;
+    config.paring_with_disc_mob_num                 = IBRT_PAIRING_DISC_ONE_MOB;
 
     //disconnect SCO or not when accepting phone connection in pairing mode
     config.pairing_with_disc_sco                    = true;
