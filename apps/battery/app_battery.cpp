@@ -28,7 +28,7 @@
 #include "app_bt.h"
 #include "apps.h"
 #include "app_hfp.h"
-
+#include "user_box.h"
 #ifdef APP_BATTERY_ENABLE
 #include "app_status_ind.h"
 #include "bluetooth_bt_api.h"
@@ -366,6 +366,30 @@ APP_BATTERY_MV_T user_get_battery_currvolt(void)
     return app_battery_measure.currvolt;
 }
 
+#ifdef JX_29506_BATTERY_MANAGER
+static void app_battery_pd_handler(void const *param);
+osTimerDef(APP_BATTERY_PD, app_battery_pd_handler);
+static osTimerId app_battery_pd_timer = NULL;
+
+void app_battery_pd_open(void)
+{
+    if(app_battery_pd_timer == NULL)
+    {
+        app_battery_pd_timer = osTimerCreate (osTimer(APP_BATTERY_PD), osTimerOnce, NULL);
+        if(app_battery_pd_timer != NULL)
+        {
+            osTimerStop(app_battery_pd_timer);
+            osTimerStart(app_battery_pd_timer, 100);
+        }
+    }
+}
+
+static void app_battery_pd_handler(void const *param)
+{
+    app_shutdown();
+}
+#endif //JX_29506_BATTERY_MANAGER
+
 int app_battery_handle_process_normal(uint32_t status,  union APP_BATTERY_MSG_PRAMS prams)
 {
     int8_t level = 0;
@@ -413,7 +437,12 @@ int app_battery_handle_process_normal(uint32_t status,  union APP_BATTERY_MSG_PR
 #ifndef BT_USB_AUDIO_DUAL_MODE
             TRACE(1,"PDVOLT-->POWEROFF:%d", prams.volt);
             osTimerStop(app_battery_timer);
+#ifdef JX_29506_BATTERY_MANAGER
+            user_app_role_switch_before_shutdown();
+            app_battery_pd_open();
+#else
             app_shutdown();
+#endif //JX_29506_BATTERY_MANAGER
 #endif
             break;
         case APP_BATTERY_STATUS_CHARGING:
@@ -1040,7 +1069,6 @@ void battery_capacity_receive_temperature(int16_t temperature)
     {
         TRACE(0, "temperature over rang 0~45, disable charger");
         charger_charge_disable();
-        TRACE(1, "charge_en:%d", charger_charge_get_enstatus());
     }
     else if(temperature < NTC_CHARGER_TEMP_CHANGE_CURRENT_POINT)
     {

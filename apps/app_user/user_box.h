@@ -179,5 +179,8 @@ uint8_t user_close_box_check_get_cnt(void);
 void user_box_power_off_timer_start(void);
 void user_box_power_off_timer_stop(void);
 
+void user_app_role_switch_before_shutdown(void);
+
+
 #endif
 

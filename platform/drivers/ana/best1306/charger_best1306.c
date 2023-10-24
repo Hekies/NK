@@ -1088,35 +1088,29 @@ int8_t charger_charge_get_enstatus(void)
 
 void charger_charge_set_0P2C_current(void)
 {
-    TRACE(0, "[charger_charge_set_0P2C_current]");
-    int ret = 0;
+    charger_charge_enable();
     charger_charge_module_cfg_get(&best1306_charger_cfg);
-    TRACE(1, "[before]current:%d", best1306_charger_cfg.cc_current);
 
     if(best1306_charger_cfg.cc_current != CHARGER_CHARGE_CONSTANT_CURRENT_20MA)
     {
         charger_charge_disable();
         best1306_charger_cfg.cc_current = CHARGER_CHARGE_CONSTANT_CURRENT_20MA;
-        ret = charger_charge_module_cfg_set(&best1306_charger_cfg);
-        TRACE(1, "[ret]:%d", ret);
-        TRACE(1, "[after]current:%d", best1306_charger_cfg.cc_current);
+        best1306_charger_cfg.stop_current = CHARGER_CHARGE_STOP_CURRENT_4MA;
+        charger_charge_module_cfg_set(&best1306_charger_cfg);
     }
 }
 
 void charger_charge_set_0P6C_current(void)
 {
-    TRACE(0, "[charger_charge_set_0P6C_current]");
-    int ret = 0;
+    charger_charge_enable();
     charger_charge_module_cfg_get(&best1306_charger_cfg);
-    TRACE(1, "[before]current:%d", best1306_charger_cfg.cc_current);
 
     if(best1306_charger_cfg.cc_current != CHARGER_CHARGE_CONSTANT_CURRENT_40MA)
     {
         charger_charge_disable();
         best1306_charger_cfg.cc_current = CHARGER_CHARGE_CONSTANT_CURRENT_40MA;
-        ret = charger_charge_module_cfg_set(&best1306_charger_cfg);
-        TRACE(1, "[ret]:%d", ret);
-        TRACE(1, "[after]current:%d", best1306_charger_cfg.cc_current);
+        best1306_charger_cfg.stop_current = CHARGER_CHARGE_STOP_CURRENT_4MA;
+        charger_charge_module_cfg_set(&best1306_charger_cfg);
     }
 }
 #endif //JX_CHARGER_CURRENT
