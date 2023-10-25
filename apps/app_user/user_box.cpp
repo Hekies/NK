@@ -173,6 +173,7 @@ void user_box_close_box_event(APP_KEY_STATUS *status, void *param)
 		TRACE(1,"[USER][BOX] %s ---->CLOSE_BOX_ACTION return!",__func__);
 		return;
 	}
+    app_stop_10_second_timer(APP_PAIRING_TIMEOUT_TIMER_ID);
 	//app_stop_10_second_timer_all();
     app_status_indication_set(APP_STATUS_INDICATION_POWEROFF);
 	app_ibrt_if_event_entry(APP_UI_EV_CASE_CLOSE);
