@@ -27,7 +27,9 @@
 //#include "ibrt_mgr.h"
 #include "hal_norflash.h"
 #include "cmsis.h"
-
+#include "app_tws_ibrt_cmd_handler.h"
+#include "btapp.h"
+#include "earbud_ux_api.h"
 #ifdef JX_29506_BOX_FUNC
 #include "user_box.h"
 #endif
@@ -245,8 +247,9 @@ void user_play_battery_low_tone(void)
 	static uint32_t T300s_count = 0;
 	uint16_t currvolt = user_get_battery_currvolt();
 	T300s_count++;
-	if(currvolt < 3400 && T300s_count % 1500 == 0)
+	if(currvolt < 3400 && T300s_count % 1500 == 0 && app_battery_is_charging() != 1)
 	{
+		app_status_indication_set(APP_STATUS_INDICATION_CHARGENEED);
 		media_PlayAudio(AUD_ID_BT_BAT_LOW, 0);
 		T300s_count = 0;
 	}
@@ -265,6 +268,135 @@ void user_check_pairing_timeout_handle(void)
 }
 #endif //JX_29506_PAIR_HANDLE
 
+int app_ibrt_nvrecord_get_mobile_record(void)
+{
+	btif_device_record_t record = {0};
+    int paired_dev_count = nv_record_get_paired_dev_count();
+	int mobile_record_cnt = 0;
+	
+	TRACE(0,"%s-->paired_dev_count[%d]!!!", __func__, paired_dev_count);
+    for(int i = paired_dev_count - 1; i >= 0; --i)
+    {
+        nv_record_enum_dev_records(i, &record);
+		DUMP8("%02x ",record.bdAddr.address, 6);
+        if(MOBILE_LINK == app_tws_ibrt_get_link_type_by_addr(&record.bdAddr))
+        {
+        	mobile_record_cnt++;
+        }
+    }
+	return mobile_record_cnt;
+}
+
+void user_check_led_status(void)
+{
+	static uint32_t T600ms_count = 0;
+	T600ms_count++;
+	if(T600ms_count % 3 == 0)
+	{
+		T600ms_count = 0;
+		ibrt_mobile_info_t *p_mobile_info = app_ibrt_conn_get_mobile_info_ext();
+		ibrt_ctrl_t *p_ibrt_ctrl = app_tws_ibrt_get_bt_ctrl_ctx();
+		HFCALL_MACHINE_ENUM hfcall_machine = app_get_hfcall_machine();
+
+		TRACE(0, "user_check_led_status TWS IS:%d", app_tws_ibrt_tws_link_connected());
+		TRACE(0, "user_check_led_status role:%d", app_ibrt_if_is_ui_master());
+		TRACE(0, "user_check_led_status app_tws_ibrt_mobile_link_connected:%d", app_tws_ibrt_mobile_link_connected(&p_mobile_info->mobile_addr));
+		TRACE(0, "user_check_led_status [access_mode]:%d", p_ibrt_ctrl->access_mode);
+		TRACE(0, "user_check_led_status %d", app_status_indication_get());
+		TRACE(0, "user_check_led_status [hfcall_machine]%d", hfcall_machine);
+		TRACE(0, "user_check_led_status [open_box_recconnect_flag]%d", user_ibrt_struct.open_box_recconnect_flag);
+
+		if(app_tws_ibrt_tws_link_connected())
+		{
+			if(app_ibrt_if_is_ui_master())
+			{
+				if(app_tws_ibrt_mobile_link_connected(&p_mobile_info->mobile_addr))
+				{
+					if(app_status_indication_get() != APP_STATUS_INDICATION_CONNECTED 
+						&& hfcall_machine == HFCALL_MACHINE_CURRENT_IDLE_ANOTHER_IDLE)
+					{
+						app_status_indication_set(APP_STATUS_INDICATION_CONNECTED);
+						user_ibrt_struct.current_led_status = APP_STATUS_INDICATION_CONNECTED;
+						app_ibrt_customif_led_status_send(NULL, 0);
+					}
+					if(hfcall_machine == HFCALL_MACHINE_CURRENT_INCOMMING 
+						|| hfcall_machine == HFCALL_MACHINE_CURRENT_INCOMMING_ANOTHER_IDLE)
+					{
+						if(app_status_indication_get() != APP_STATUS_INDICATION_INCOMINGCALL)
+						{
+							app_status_indication_set(APP_STATUS_INDICATION_INCOMINGCALL);
+							user_ibrt_struct.current_led_status = APP_STATUS_INDICATION_INCOMINGCALL;
+							app_ibrt_customif_led_status_send(NULL, 0);
+						}
+					}
+				}
+				else if(p_ibrt_ctrl->access_mode == BTIF_BAM_GENERAL_ACCESSIBLE)
+				{
+					if(app_status_indication_get() != APP_STATUS_INDICATION_BOTHSCAN)
+					{
+						app_status_indication_set(APP_STATUS_INDICATION_BOTHSCAN);
+						user_ibrt_struct.current_led_status = APP_STATUS_INDICATION_BOTHSCAN;
+						app_ibrt_customif_led_status_send(NULL, 0);
+					}
+				}
+				else if(p_ibrt_ctrl->access_mode != BTIF_BAM_GENERAL_ACCESSIBLE
+						&& user_ibrt_struct.open_box_recconnect_flag == true)
+				{
+					if(app_status_indication_get() != APP_STATUS_INDICATION_CONNECTING)
+					{
+						app_status_indication_set(APP_STATUS_INDICATION_CONNECTING);
+						user_ibrt_struct.current_led_status = APP_STATUS_INDICATION_CONNECTING;
+						app_ibrt_customif_led_status_send(NULL, 0);
+					}
+				}
+				else if(p_ibrt_ctrl->access_mode == BTIF_BAM_NOT_ACCESSIBLE )
+				{
+					if(app_status_indication_get() != APP_STATUS_INDICATION_POWEROFF)
+					{
+						app_status_indication_set(APP_STATUS_INDICATION_POWEROFF);
+						// user_ibrt_struct.current_led_status = APP_STATUS_INDICATION_POWEROFF;
+						// app_ibrt_customif_led_status_send(NULL, 0);
+					}
+				}
+			}
+			else if(app_ibrt_if_is_ui_slave())
+			{
+				if((p_ibrt_ctrl->access_mode == BTIF_BAM_GENERAL_ACCESSIBLE))
+					TRACE(0, "SLAVE IN PAIRING------>");
+			}
+		}
+		else
+		{
+			if(app_tws_ibrt_mobile_link_connected(&p_mobile_info->mobile_addr))
+			{
+				if(app_status_indication_get() != APP_STATUS_INDICATION_CONNECTED
+					&& hfcall_machine == HFCALL_MACHINE_CURRENT_IDLE_ANOTHER_IDLE)
+				{
+					app_status_indication_set(APP_STATUS_INDICATION_CONNECTED);
+				}
+				if(hfcall_machine == HFCALL_MACHINE_CURRENT_INCOMMING
+					|| hfcall_machine == HFCALL_MACHINE_CURRENT_INCOMMING_ANOTHER_IDLE)
+				{
+					if(app_status_indication_get() != APP_STATUS_INDICATION_INCOMINGCALL)
+					{
+						app_status_indication_set(APP_STATUS_INDICATION_INCOMINGCALL);
+					}
+				}
+			}
+			else if(p_ibrt_ctrl->access_mode == BTIF_BAM_GENERAL_ACCESSIBLE)
+			{
+				app_status_indication_set(APP_STATUS_INDICATION_BOTHSCAN);
+			}
+			else if(app_tws_ibrt_mobile_link_connected(&p_mobile_info->mobile_addr) == 0
+					&& (p_ibrt_ctrl->access_mode != BTIF_BAM_GENERAL_ACCESSIBLE))
+			{
+				if(app_status_indication_get() != APP_STATUS_INDICATION_POWEROFF)
+					app_status_indication_set(APP_STATUS_INDICATION_POWEROFF);
+			}
+		}
+	}
+}
+
 static osTimerId app_process_timer = NULL;
 static void user_app_time_process(void const *param);
 osTimerDef (APP_PROCESS_TIMER_ID, user_app_time_process);
@@ -279,6 +411,7 @@ static void user_app_time_process(void const *param)
 #ifdef JX_29506_PAIR_HANDLE
 	user_check_pairing_timeout_handle();
 #endif //JX_29506_PAIR_HANDLE
+	user_check_led_status();
 	if(app_process_timer != NULL)
 	{
 		osTimerStart(app_process_timer, LED_REFRESH_TIME_MS);

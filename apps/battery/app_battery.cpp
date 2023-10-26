@@ -400,7 +400,7 @@ int app_battery_handle_process_normal(uint32_t status,  union APP_BATTERY_MSG_PR
     {
         case APP_BATTERY_STATUS_UNDERVOLT:
             TRACE(1,"UNDERVOLT:%d", prams.volt);
-            app_status_indication_set(APP_STATUS_INDICATION_CHARGENEED);
+            // app_status_indication_set(APP_STATUS_INDICATION_CHARGENEED);
 #ifdef MEDIA_PLAYER_SUPPORT
 #if defined(IBRT)
 

@@ -50,6 +50,7 @@ typedef enum
     APP_IBRT_CUSTOM_CMD_OTHER = APP_IBRT_CMD_BASE | APP_IBRT_CUSTOM_CMD_PREFIX | 0x21,
     //new customer cmd add here
     APP_IBRT_CUSTOM_CMD_SYNC_SHUTDOWN = APP_IBRT_CMD_BASE | APP_IBRT_CUSTOM_CMD_PREFIX | 0x22,
+    APP_IBRT_CUSTOM_CMD_LED = APP_IBRT_CMD_BASE | APP_IBRT_CUSTOM_CMD_PREFIX | 0x23,
 } app_ibrt_custom_cmd_code_e;
 
 typedef enum{

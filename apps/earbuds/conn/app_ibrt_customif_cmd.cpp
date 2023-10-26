@@ -380,6 +380,7 @@ void app_ibrt_customif_action_status_send_hander(uint16_t rsp_seq, uint8_t *p_bu
 #ifdef JX_29506_PAIR_HANDLE
 void app_ibrt_customif_shutdown_send_handler(uint16_t rsp_seq, uint8_t *p_buff, uint16_t length);
 #endif //JX_29506_PAIR_HANDLE
+void app_ibrt_customif_led_status_send_handler(uint16_t rsp_seq, uint8_t *p_buff, uint16_t length);
 static const app_tws_cmd_instance_t g_ibrt_custom_cmd_handler_table[]=
 {
 #ifdef GFPS_ENABLED
@@ -576,6 +577,12 @@ static const app_tws_cmd_instance_t g_ibrt_custom_cmd_handler_table[]=
         app_ibrt_custom_cmd_rsp_timeout_handler_null,   app_ibrt_custom_cmd_rsp_handler_null
     },
 #endif //JX_29506_PAIR_HANDLE
+    {
+        APP_IBRT_CUSTOM_CMD_LED,                            "TWS_CMD_LED",
+        app_ibrt_customif_led_status_send,
+        app_ibrt_customif_led_status_send_handler,             0,
+        app_ibrt_custom_cmd_rsp_timeout_handler_null,   app_ibrt_custom_cmd_rsp_handler_null
+    },
 };
 
 void app_ibrt_customif_action_status_send(uint8_t *p_buff, uint16_t cmd)
@@ -621,6 +628,24 @@ int app_ibrt_customif_cmd_table_get(void **cmd_tbl, uint16_t *cmd_size)
     *cmd_tbl = (void *)&g_ibrt_custom_cmd_handler_table;
     *cmd_size = ARRAY_SIZE(g_ibrt_custom_cmd_handler_table);
     return 0;
+}
+
+void app_ibrt_customif_led_status_send(uint8_t *p_buff, uint16_t length)
+{
+    if(app_tws_ibrt_tws_link_connected())
+    {
+        TRACE(1, "%s syn led_status[%d]", __func__, user_ibrt_struct.current_led_status);
+        app_ibrt_send_cmd_without_rsp(APP_IBRT_CUSTOM_CMD_LED, &user_ibrt_struct.current_led_status, 1);
+    }
+    else
+        TRACE(0, "TWS_NOT_LINK----------->ERROR!!!");
+}
+
+void app_ibrt_customif_led_status_send_handler(uint16_t rsp_seq, uint8_t *p_buff, uint16_t length)
+{
+    TRACE(0, "app_ibrt_customif_led_status_send_handler");
+	user_ibrt_struct.partner_led_status = *p_buff;
+    app_status_indication_set((APP_STATUS_INDICATION_T) user_ibrt_struct.partner_led_status);
 }
 
 #if defined(CUSTOM_BITRATE) && !defined(FREEMAN_ENABLED_STERO)

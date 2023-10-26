@@ -16,6 +16,7 @@ void user_apps_process_timer_start(void);
 void user_apps_process_timer_close(void);
 void set_bt_drv_init_status(bool status);
 bool get_bt_drv_init_status(void);
+int app_ibrt_nvrecord_get_mobile_record(void);
 
 
 /******************************************************************************/

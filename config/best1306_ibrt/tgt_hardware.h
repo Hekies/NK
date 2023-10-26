@@ -152,6 +152,11 @@ typedef struct
     bool power_on_is_right;
     bool is_peer_key;
 
+    uint8_t current_led_status;
+    uint8_t partner_led_status;
+
+    bool open_box_recconnect_flag;
+
 } APP_COMMON_VALUE; 
 
 extern APP_COMMON_VALUE user_ibrt_struct;

@@ -1347,7 +1347,7 @@ void media_runtime_audio_prompt_update(uint16_t id, uint8_t** ptr, uint32_t* len
         get_sound_id_info(CHARGE_FINISH, &sound_data, &length);
         break;
     case AUD_ID_BT_CONNECTED:
-        app_status_indication_set(APP_STATUS_INDICATION_CONNECTED);
+        // app_status_indication_set(APP_STATUS_INDICATION_CONNECTED);
         get_sound_id_info(BT_CONNECTED, &sound_data, &length);
         break;
     case AUD_ID_BT_DIS_CONNECT:

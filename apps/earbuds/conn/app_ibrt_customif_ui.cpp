@@ -731,7 +731,14 @@ bool app_ibrt_customif_extra_incoming_conn_req_callback(const bt_bdaddr_t* incom
 
 bool app_ibrt_customif_custom_disallow_reconnect_callback(const bt_bdaddr_t* addr, const uint16_t active_event)
 {
-    app_status_indication_set(APP_STATUS_INDICATION_CONNECTING);
+    if(app_status_indication_get() != APP_STATUS_INDICATION_CONNECTING
+        && app_tws_ibrt_tws_link_connected()
+        && app_ibrt_if_is_ui_master())
+    {
+        app_status_indication_set(APP_STATUS_INDICATION_CONNECTING);
+        user_ibrt_struct.current_led_status = APP_STATUS_INDICATION_CONNECTING;
+        app_ibrt_customif_led_status_send(NULL, 0);
+    }
     LOG_I("tzx custom_ui reconnect dev addr: %02x:%02x:*:*:*:%02x, event:0x%02x",
         addr->address[0], addr->address[1], addr->address[5], active_event);
     return false;

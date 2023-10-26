@@ -647,6 +647,7 @@ void app_audio_dynamic_update_dest_packet_mtu_set(uint8_t codec_index, uint8_t p
 void bt_tws_key_handle_func_doubleclick(void);
 void bt_freeman_key_handle_func_doubleclick(void);
 #endif //JX_29506_KEY_FUNC
+HFCALL_MACHINE_ENUM app_get_hfcall_machine(void);
 
 #ifdef __cplusplus
 }
