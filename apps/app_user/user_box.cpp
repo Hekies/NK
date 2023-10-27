@@ -447,6 +447,7 @@ POSSIBLY_UNUSED static void user_box_uart_data_handle(uint8_t *buf, uint8_t len)
 
                 break;
             case BOX_UART_AG_PAIR:
+                user_disconnected_all_mobile_link();
                 user_box_enter_bt_pair_event(NULL,NULL);
                 break;
             case BOX_UART_CLEAR_RESET:

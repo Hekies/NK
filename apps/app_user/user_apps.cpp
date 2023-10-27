@@ -287,6 +287,19 @@ int app_ibrt_nvrecord_get_mobile_record(void)
 	return mobile_record_cnt;
 }
 
+void user_disconnected_all_mobile_link(void)
+{
+	struct BT_DEVICE_T *curr_device = NULL;
+	for (int i = 0; i < BT_DEVICE_NUM; ++i)
+	{
+		curr_device = app_bt_get_device(i);
+		if (curr_device->acl_is_connected)
+		{
+			app_tws_ibrt_disconnect_connection(btif_me_get_remote_device_by_handle(curr_device->acl_conn_hdl));
+		}
+	}
+}
+
 void user_check_led_status(void)
 {
 	static uint32_t T600ms_count = 0;
