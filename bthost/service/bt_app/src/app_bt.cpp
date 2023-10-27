@@ -4054,7 +4054,9 @@ void app_bt_profile_connect_manager_hf(int id, btif_hf_channel_t* Chan, struct h
             gfps_enter_connectable_mode_req_handler(NULL);
         }
 #endif
-        media_PlayAudio(AUD_ID_BT_DIS_CONNECT, id);
+		ibrt_ctrl_t *p_ibrt_ctrl = app_tws_ibrt_get_bt_ctrl_ctx();
+		if (p_ibrt_ctrl->nv_role == IBRT_MASTER)
+			media_PlayAudio(AUD_ID_BT_DIS_CONNECT, id);
 #ifdef __INTERCONNECTION__
         app_interconnection_disconnected_callback();
 #endif
@@ -4326,7 +4328,9 @@ void app_bt_profile_connect_manager_a2dp(int id, a2dp_stream_t *Stream, const   
             gfps_enter_connectable_mode_req_handler(NULL);
         }
 #endif
-        media_PlayAudio(AUD_ID_BT_DIS_CONNECT, id);
+		ibrt_ctrl_t *p_ibrt_ctrl = app_tws_ibrt_get_bt_ctrl_ctx();
+		if (p_ibrt_ctrl->nv_role == IBRT_MASTER)
+			media_PlayAudio(AUD_ID_BT_DIS_CONNECT, id);
 #ifdef __INTERCONNECTION__
         app_interconnection_disconnected_callback();
 #endif
