@@ -784,6 +784,13 @@ void bt_freeman_key_handle_func_doubleclick(void)
         case HFCALL_MACHINE_CURRENT_INCOMMING:
            hfp_handle_key(HFP_KEY_HANGUP_CALL);
            break;
+		
+		case HFCALL_MACHINE_CURRENT_3WAY_INCOMMING:
+#if BT_DEVICE_NUM > 1
+        case HFCALL_MACHINE_CURRENT_3WAY_INCOMMING_ANOTHER_IDLE:
+#endif
+            hfp_handle_key(HFP_KEY_THREEWAY_HANGUP_AND_ANSWER);
+        break;
 
         default:
             break;
