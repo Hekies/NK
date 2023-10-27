@@ -1016,22 +1016,17 @@ void bt_key_handle_func_longpress(void)
         break;
 #endif
         case HFCALL_MACHINE_CURRENT_3WAY_INCOMMING:
-        {
-#ifndef JX_29506_PROMPT
-#ifndef FPGA
-            media_PlayAudio(AUD_ID_BT_WARNING, 0);
-#endif
-#endif //JX_29506_PROMPT
-#ifdef JX_29506_KEY_FUNC
-            hfp_handle_key(HFP_KEY_HANGUP_CALL);
-#else
-            hfp_handle_key(HFP_KEY_THREEWAY_HOLD_AND_ANSWER);
-#endif
-        }
-        break;
+
         case HFCALL_MACHINE_CURRENT_3WAY_HOLD_CALLING:
-            hfp_handle_key(HFP_KEY_THREEWAY_HANGUP_AND_ANSWER);
-        break;
+#ifdef JX_29506_KEY_FUNC
+#else
+		case HFCALL_MACHINE_CURRENT_3WAY_HOLD_CALLING_ANOTHER_IDLE:
+		
+#endif
+
+		case HFCALL_MACHINE_CURRENT_3WAY_INCOMMING_ANOTHER_IDLE:
+            hfp_handle_key(HFP_KEY_THREEWAY_HOLD_REL_INCOMING);
+		break;
 #if BT_DEVICE_NUM > 1
         case HFCALL_MACHINE_CURRENT_IDLE_ANOTHER_IDLE:
 #ifdef JX_29506_KEY_FUNC
@@ -1065,15 +1060,7 @@ void bt_key_handle_func_longpress(void)
         }
         break;
 #endif
-        case HFCALL_MACHINE_CURRENT_3WAY_INCOMMING_ANOTHER_IDLE:
-            hfp_handle_key(HFP_KEY_THREEWAY_HOLD_AND_ANSWER);
-        break;
-#ifdef JX_29506_KEY_FUNC
-#else
-        case HFCALL_MACHINE_CURRENT_3WAY_HOLD_CALLING_ANOTHER_IDLE:
-            hfp_handle_key(HFP_KEY_THREEWAY_HANGUP_AND_ANSWER);
-        break;
-#endif
+        
         case HFCALL_MACHINE_CURRENT_INCOMMING_ANOTHER_INCOMMING:
         break;
         case HFCALL_MACHINE_CURRENT_INCOMMING_ANOTHER_OUTGOING:
