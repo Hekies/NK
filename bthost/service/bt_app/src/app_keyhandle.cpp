@@ -791,6 +791,11 @@ void bt_freeman_key_handle_func_doubleclick(void)
 #endif
             hfp_handle_key(HFP_KEY_THREEWAY_HANGUP_AND_ANSWER);
         break;
+		case HFCALL_MACHINE_CURRENT_IDLE_ANOTHER_IDLE:
+        {
+            bes_bt_a2dp_key_handler(AVRCP_KEY_FORWARD);
+        }
+        break;
 
         default:
             break;
