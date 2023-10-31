@@ -274,7 +274,7 @@ void user_box_clear_all_pair_event(APP_KEY_STATUS *status, void *param)
 {
 	TRACE(1,"%s ---->",__func__);
 
-	//app_clear_all_device_record();
+	user_clear_all_device_record();
 }
 
 void user_box_enter_dut_event(APP_KEY_STATUS *status, void *param)
@@ -470,6 +470,7 @@ POSSIBLY_UNUSED static void user_box_uart_data_handle(uint8_t *buf, uint8_t len)
             case BOX_UART_TWS_PAIR:
                // user_box_enter_bt_pair_event(NULL,NULL);
                 //app_ibrt_start_power_on_tws_pairing();
+                user_box_clear_all_pair_event(NULL, NULL);
                 hal_sw_bootmode_set(HAL_SW_BOOTMODE_REBOOT_TWS_ON);
                 app_reset();
                 break;

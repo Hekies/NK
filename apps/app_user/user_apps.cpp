@@ -30,6 +30,7 @@
 #include "app_tws_ibrt_cmd_handler.h"
 #include "btapp.h"
 #include "earbud_ux_api.h"
+#include "app_ibrt_nvrecord.h"
 #ifdef JX_29506_BOX_FUNC
 #include "user_box.h"
 #endif
@@ -298,6 +299,14 @@ void user_disconnected_all_mobile_link(void)
 			app_tws_ibrt_disconnect_connection(btif_me_get_remote_device_by_handle(curr_device->acl_conn_hdl));
 		}
 	}
+}
+
+void user_clear_all_device_record(void)
+{
+	user_disconnected_all_mobile_link();
+	nv_record_flash_flush();
+	app_ibrt_nvrecord_delete_all_bt_pairing_record();
+	app_reset();
 }
 
 void user_check_led_status(void)
