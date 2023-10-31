@@ -157,6 +157,7 @@ typedef struct
 
     bool open_box_recconnect_flag;
 
+    bool disconnect_mobile_flag; 
 } APP_COMMON_VALUE; 
 
 extern APP_COMMON_VALUE user_ibrt_struct;

@@ -419,6 +419,59 @@ void user_check_led_status(void)
 	}
 }
 
+void user_do_poweroff_after_disconnect(void)
+{
+	static uint32_t T1s_count = 0;
+	static uint32_t disconnect_time = 0;
+	ibrt_mobile_info_t *p_mobile_info = app_ibrt_conn_get_mobile_info_ext();
+	T1s_count++;
+	if(T1s_count % 5 == 0)
+	{
+		if(app_tws_ibrt_tws_link_connected())
+		{
+			if(app_ibrt_if_is_ui_master())
+			{
+				if(app_tws_ibrt_mobile_link_connected(&p_mobile_info->mobile_addr) == 0)
+				{
+					user_ibrt_struct.disconnect_mobile_flag = true;
+                                  	disconnect_time++;
+					if(user_ibrt_struct.disconnect_mobile_flag && disconnect_time >= 300)
+					{                            
+						disconnect_time = 0;
+						app_excute_poweroff();
+					}
+				}
+				else
+				{
+					user_ibrt_struct.disconnect_mobile_flag = false;
+					disconnect_time = 0;
+				}
+			}
+                	else
+                        	disconnect_time = 0;
+		}
+		else
+		{
+			if(app_tws_ibrt_mobile_link_connected(&p_mobile_info->mobile_addr) == 0 && app_battery_is_charging() == 0)
+			{
+				user_ibrt_struct.disconnect_mobile_flag = true;
+                        	disconnect_time++;
+				if(user_ibrt_struct.disconnect_mobile_flag && disconnect_time >= 300)
+				{
+					disconnect_time = 0;
+					app_shutdown();
+				}
+			}
+			else
+			{
+				user_ibrt_struct.disconnect_mobile_flag = false;
+				disconnect_time = 0;
+			}
+		}
+		T1s_count = 0;
+	}
+}
+
 static osTimerId app_process_timer = NULL;
 static void user_app_time_process(void const *param);
 osTimerDef (APP_PROCESS_TIMER_ID, user_app_time_process);
@@ -434,6 +487,7 @@ static void user_app_time_process(void const *param)
 	user_check_pairing_timeout_handle();
 #endif //JX_29506_PAIR_HANDLE
 	user_check_led_status();
+	user_do_poweroff_after_disconnect();
 	if(app_process_timer != NULL)
 	{
 		osTimerStart(app_process_timer, LED_REFRESH_TIME_MS);
