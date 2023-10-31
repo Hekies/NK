@@ -14,6 +14,7 @@
  *
  ****************************************************************************/
 /*****************************header include********************************/
+#include "user_apps.h"
 #include "app_battery.h"
 #include "apps.h"
 #include "string.h"
@@ -612,6 +613,14 @@ void app_ibrt_customif_action_status_send(uint8_t *p_buff, uint16_t cmd)
             }
         }
 #endif //JX_29506_BATTERY_MANAGER
+        else if(action_cmd == SYNC_ENTER_SHIP_MODE)
+        {
+            TRACE(0, "SYNC_ENTER_SHIP_MODE");
+
+            send_buff[0] = SYNC_ENTER_SHIP_MODE;
+            send_buff[1] = false;
+            app_ibrt_send_cmd_without_rsp(APP_IBRT_CUSTOM_CMD_OTHER, send_buff, sizeof(send_buff));
+        }
     }
 }
 
@@ -636,6 +645,13 @@ void app_ibrt_customif_action_status_send_hander(uint16_t rsp_seq, uint8_t *p_bu
             }
             break;
 #endif //JX_29506_BATTERY_MANAGER
+        case SYNC_ENTER_SHIP_MODE:
+            TRACE(0, "SYNC_ENTER_SHIP_MODE -:%d", p_buff[2]);
+            user_app_enter_shipmode();
+            break;
+
+        default:
+            break;
     }
 }
 

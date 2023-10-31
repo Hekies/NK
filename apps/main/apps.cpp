@@ -281,6 +281,8 @@
 #include "gfps.h"
 #endif
 
+#include "app_ibrt_customif_cmd.h"
+
 #ifdef AUDIO_DEBUG
 extern "C" int speech_tuning_init(void);
 #endif
@@ -766,6 +768,10 @@ extern "C" int system_reset(void);
 
 int app_shutdown(void)
 {
+    if(app_tws_ibrt_tws_link_connected())
+        app_ibrt_customif_action_status_send(NULL, SYNC_ENTER_SHIP_MODE);
+        
+    user_app_enter_shipmode();
 #ifndef IGNORE_APP_SHUTDOWN
     system_shutdown();
 #endif
