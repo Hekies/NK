@@ -122,7 +122,10 @@ void usr_ntc_capture_start(void);
 
 APP_BATTERY_MV_T user_get_battery_currvolt(void);
 void app_battery_pd_open(void);
-
+#ifdef JX_29506_BATTERY_MANAGER
+uint8_t app_battery_get_peer_battery_percent(void);
+uint8_t app_battery_get_local_battery_percent(void);
+#endif //JX_29506_BATTERY_MANAGER
 #ifdef __cplusplus
 }
 #endif

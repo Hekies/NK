@@ -13,6 +13,11 @@
  * trademark and other intellectual property rights.
  *
  ****************************************************************************/
+#include "app_tws_ibrt_conn_api.h"
+#include "earbud_ux_api.h"
+#include "user_battery.h"
+#include "app_tws_ibrt_cmd_handler.h"
+#include "app_ibrt_customif_cmd.h"
 #include "cmsis_os.h"
 #include "tgt_hardware.h"
 #include "pmu.h"
@@ -122,6 +127,8 @@ extern "C" bool app_usbaudio_mode_on(void);
 #define APP_BATTERY_GET_STATUS(appevt, status) (status = (appevt>>16)&0xffff)
 #define APP_BATTERY_GET_VOLT(appevt, volt) (volt = appevt&0xffff)
 #define APP_BATTERY_GET_PRAMS(appevt, prams) ((prams) = appevt&0xffff)
+
+#define APP_BATTERY_DIFF_PRECENT (15)
 
 enum APP_BATTERY_MEASURE_PERIODIC_T
 {
@@ -339,7 +346,12 @@ int app_status_battery_report(uint8_t level)
     app_10_second_timer_check();
 #endif //JX_29506_PAIR_HANDLE
 #endif
-
+#ifdef JX_29506_BATTERY_MANAGER
+    if(app_tws_ibrt_tws_link_connected())
+    {
+        app_ibrt_customif_action_status_send(NULL, SYNC_BATTERY_PERCENT);
+    }
+#endif //JX_29506_BATTERY_MANAGER
     if (app_is_stack_ready())
     {
 // #if (HF_CUSTOM_FEATURE_SUPPORT & HF_CUSTOM_FEATURE_BATTERY_REPORT) || (HF_SDK_FEATURES & HF_FEATURE_HF_INDICATORS)
@@ -390,12 +402,39 @@ static void app_battery_pd_handler(void const *param)
 {
     app_shutdown();
 }
+
+uint8_t app_battery_get_peer_battery_percent(void)
+{
+    user_ibrt_struct.app_peer_battery_percent /= 5;
+    user_ibrt_struct.app_peer_battery_percent *= 5;
+ 
+    if(user_ibrt_struct.app_peer_battery_percent > 100)
+        user_ibrt_struct.app_peer_battery_percent = 100;
+    else if(user_ibrt_struct.app_peer_battery_percent < 1)
+        user_ibrt_struct.app_peer_battery_percent = 0;
+
+    return user_ibrt_struct.app_peer_battery_percent;
+}
+
+uint8_t app_battery_get_local_battery_percent(void)
+{
+    user_ibrt_struct.app_local_battery_percent /= 5;
+    user_ibrt_struct.app_local_battery_percent *= 5;
+    user_ibrt_struct.app_local_battery_percent = (user_ibrt_struct.app_local_battery_percent > 100) ? 100 : user_ibrt_struct.app_local_battery_percent;
+    user_ibrt_struct.app_local_battery_percent = (user_ibrt_struct.app_local_battery_percent < 5) ? 5 : user_ibrt_struct.app_local_battery_percent;
+
+    return user_ibrt_struct.app_local_battery_percent;
+}
 #endif //JX_29506_BATTERY_MANAGER
 
 int app_battery_handle_process_normal(uint32_t status,  union APP_BATTERY_MSG_PRAMS prams)
 {
     int8_t level = 0;
-
+#ifdef JX_29506_BATTERY_MANAGER
+    uint8_t volt_diff = 0;
+    uint8_t device_id = app_bt_audio_get_device_for_user_action();
+    struct BT_DEVICE_T *curr_device = app_bt_get_device(device_id);
+#endif //JX_29506_BATTERY_MANAGER
     switch (status)
     {
         case APP_BATTERY_STATUS_UNDERVOLT:
@@ -412,6 +451,42 @@ int app_battery_handle_process_normal(uint32_t status,  union APP_BATTERY_MSG_PR
         case APP_BATTERY_STATUS_NORMAL:
         case APP_BATTERY_STATUS_OVERVOLT:
             app_battery_measure.currvolt = prams.volt;
+#ifdef JX_29506_BATTERY_MANAGER
+            if(app_battery_is_charging() == 0)
+            {
+                user_ibrt_struct.app_local_battery_percent = user_battery_get_volt_level_percent(app_battery_measure.currvolt);               
+                if(app_tws_ibrt_tws_link_connected())
+                {
+                    if(app_battery_get_local_battery_percent() <= app_battery_get_peer_battery_percent())
+                        level = (app_battery_get_local_battery_percent() - 1) / 10;
+                    else
+                        level = (app_battery_get_local_battery_percent() - 1) / 10;
+                }
+                else
+                {
+                    user_ibrt_struct.app_peer_battery_percent = 0;
+                    level = (app_battery_get_local_battery_percent() - 1) / 10;
+                }
+                app_battery_measure.currlevel = (user_battery_get_volt_level_percent(app_battery_measure.currvolt) - 1) / 10;
+
+                volt_diff = app_battery_get_local_battery_percent() - app_battery_get_peer_battery_percent();
+                if((volt_diff >= APP_BATTERY_DIFF_PRECENT || (0 - volt_diff) >= APP_BATTERY_DIFF_PRECENT) 
+                    && app_battery_get_local_battery_percent() < app_battery_get_peer_battery_percent() 
+                    && app_battery_get_local_battery_percent() > 20
+                    && app_battery_get_peer_battery_percent() > 20)
+                {
+                    if(is_bt_in_box() || is_bt_peer_in_box())
+                    {
+                        TRACE(0, "local or peer in box");
+                    }
+                    else if(app_tws_ibrt_tws_link_connected() && (IBRT_MASTER == app_tws_get_ibrt_role(&curr_device->remote)))
+                    {
+                        TRACE(0, "volt diff 15, app_ui_user_role_switch");
+                        app_ui_user_role_switch(false);
+                    }
+                }
+            }
+#else
             level = (prams.volt-APP_BATTERY_PD_MV)/APP_BATTERY_MV_BASE;
 
             if (level<APP_BATTERY_LEVEL_MIN)
@@ -433,6 +508,7 @@ int app_battery_handle_process_normal(uint32_t status,  union APP_BATTERY_MSG_PR
 #else
             app_battery_measure.currlevel = level;
 #endif
+#endif //JX_29506_BATTERY_MANAGER
             app_status_battery_report(level);
             break;
         case APP_BATTERY_STATUS_PDVOLT:

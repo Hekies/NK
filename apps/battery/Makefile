@@ -44,6 +44,30 @@ subdir-ccflags-y += \
     -Iutils/cqueue \
     -Iapps/app_user \
     -Iplatform/drivers/ana/best1306 \
+    -Iservices/nv_section/userdata_section \
+    -Iplatform/drivers/bt \
+    -Iapps/earbuds/conn \
     -Iservices/audio_bt
 
-
+subdir-ccflags-y += -Iservices/ux/common/ibrt/ibrt_middleware/inc \
+					-Iservices/ux/product/earbud_tws/inc  \
+					-Iservices/communication \
+					-Iservices/norflash_api \
+					-Iservices/nv_section/factory_section \
+					-Iservices/ux/common/ibrt/app_ibrt/inc \
+					-Iservices/ux/common/ibrt/ibrt_ui/inc \
+					-Iservices/ux/common/ibrt/ibrt_core/inc \
+					-Iapps/factory \
+					-Ibthost/services/bt_app/inc \
+					-Ibthost/adapter/inc/bt/common \
+					-Iservices/multimedia/audio/codec/lc3/fixed_point/inc \
+					-Iplatform/hal \
+					-Iplatform/drivers/ana \
+					-Iservices/multimedia/rbcodec \
+                    -Iservices/multimedia/audio/process/resample/include \
+                    -Iservices/multimedia/audio/process/filters/include \
+                    -Iservices/multimedia/audio/process/drc/include \
+					-Ispps/audioplayers \
+					-Iservices/audio_manager \
+					-Iplatform/hal/best1306 \
+					-Iutils/hsm

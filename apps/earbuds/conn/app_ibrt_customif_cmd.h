@@ -55,6 +55,9 @@ typedef enum
 
 typedef enum{
 	IN_OUT_BOX_STATUS = 0,
+#ifdef JX_29506_BATTERY_MANAGER
+    SYNC_BATTERY_PERCENT,
+#endif //JX_29506_BATTERY_MANAGER
 }
 ACTION_CMD_E;
 

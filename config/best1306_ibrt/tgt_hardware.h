@@ -158,6 +158,8 @@ typedef struct
     bool open_box_recconnect_flag;
 
     bool disconnect_mobile_flag; 
+    uint8_t app_local_battery_percent;
+    uint8_t app_peer_battery_percent;
 } APP_COMMON_VALUE; 
 
 extern APP_COMMON_VALUE user_ibrt_struct;

@@ -14,6 +14,7 @@
  *
  ****************************************************************************/
 /*****************************header include********************************/
+#include "app_battery.h"
 #include "apps.h"
 #include "string.h"
 #include "hal_trace.h"
@@ -589,6 +590,7 @@ void app_ibrt_customif_action_status_send(uint8_t *p_buff, uint16_t cmd)
 {
     uint8_t action_cmd = cmd;
     uint8_t send_buff[11] = {0};
+    static uint8_t last_bat = 0;
     if (app_tws_ibrt_tws_link_connected()){
 		if(action_cmd == IN_OUT_BOX_STATUS)
 		{
@@ -597,16 +599,43 @@ void app_ibrt_customif_action_status_send(uint8_t *p_buff, uint16_t cmd)
 			TRACE(1, "IN_OUT_BOX_STATUS box_status[%d]",send_buff[1]);
 			app_ibrt_send_cmd_without_rsp(APP_IBRT_CUSTOM_CMD_OTHER,send_buff, sizeof(send_buff));
 		}
+#ifdef JX_29506_BATTERY_MANAGER
+        else if(action_cmd == SYNC_BATTERY_PERCENT)
+        {
+            if(last_bat != app_battery_get_local_battery_percent())
+            {
+                send_buff[0] = SYNC_BATTERY_PERCENT;
+                send_buff[1] = app_battery_get_local_battery_percent();
+                TRACE(0, "app_ibrt_customif_action_status_send,bat:[%d]", send_buff[1]);
+                app_ibrt_send_cmd_without_rsp(APP_IBRT_CUSTOM_CMD_OTHER, send_buff, sizeof(send_buff));
+                last_bat = app_battery_get_local_battery_percent();
+            }
+        }
+#endif //JX_29506_BATTERY_MANAGER
     }
 }
 
 void app_ibrt_customif_action_status_send_hander(uint16_t rsp_seq, uint8_t *p_buff, uint16_t length)
 {
+    static uint8_t last_bat = 0;
+    ibrt_ctrl_t *p_ibrt_ctrl = app_tws_ibrt_get_bt_ctrl_ctx();
     switch(p_buff[0]){
         case IN_OUT_BOX_STATUS:
         TRACE(0,"IN_OUT_BOX_STATUS peer_box_status:%d",p_buff[1]);
         set_peer_bt_in_box(p_buff[1]);
         TRACE(0,"is local bt in box:%d", is_bt_in_box());
+        break;
+#ifdef JX_29506_BATTERY_MANAGER
+        case SYNC_BATTERY_PERCENT:
+            TRACE(0,"[app_ibrt_customif_action_status_send_hander]peer battery percent%d", p_buff[1]);
+            user_ibrt_struct.app_peer_battery_percent = p_buff[1];
+            user_ibrt_struct.app_peer_battery_percent = (user_ibrt_struct.app_peer_battery_percent < 5) ? 5 : user_ibrt_struct.app_peer_battery_percent;
+            if(last_bat != user_ibrt_struct.app_peer_battery_percent && p_ibrt_ctrl->nv_role == IBRT_MASTER)
+            {
+                last_bat = user_ibrt_struct.app_peer_battery_percent;
+            }
+            break;
+#endif //JX_29506_BATTERY_MANAGER
     }
 }
 
