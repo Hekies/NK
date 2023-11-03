@@ -1515,6 +1515,20 @@ bool app_bt_checker_print_link_state(const char* tag, btif_remote_device_t *btm_
         {
             TRACE(3, "%s RSSI=%d,RX gain =%d,Piconet CLK=0x%x", tag ? tag : "",link_agc_info.rssi,
                 link_agc_info.rxgain,bt_syn_get_curr_ticks(conhdl));
+#ifdef MOD_USER_ROLE_SWITCH
+            if(strcmp(tag,"PEER TWS") == 0)
+            {
+                user_ibrt_struct.tws_rssi = link_agc_info.rssi;
+            }
+            if(strcmp(tag,"MASTER MOBILE") == 0)
+            {
+                user_ibrt_struct.mobile_rssi = link_agc_info.rssi;
+            }
+            if(strcmp(tag,"SNOOP MOBILE") == 0)
+            {
+                user_ibrt_struct.snoop_rssi = link_agc_info.rssi;
+            }
+#endif //MOD_USER_ROLE_SWITCH
 #if defined(__CONNECTIVITY_LOG_REPORT__)
             app_ibrt_if_update_rssi_info(tag, link_agc_info, btif_me_get_device_id_from_rdev(btm_conn));
             app_ibrt_if_save_bt_clkoffset(bt_syn_get_clkoffset(conhdl), btif_me_get_device_id_from_rdev(btm_conn));
@@ -1618,6 +1632,12 @@ void app_bt_ibrt_rssi_status_checker(void)
         {
             if (p_mobile_info->mobile_conhandle != 0 && p_mobile_info->mobile_conhandle != BT_INVALID_CONN_HANDLE)
             {
+#ifdef MOD_USER_ROLE_SWITCH
+                TRACE(0,"[user_role_switch_check] tws:%d,mobile:%d,snoop:%d,remote dev is:",
+                        user_ibrt_struct.tws_rssi,
+                        user_ibrt_struct.mobile_rssi,
+                        user_ibrt_struct.snoop_rssi);
+#endif //MOD_USER_ROLE_SWITCH
                 if((p_mobile_info->profile_exchanged))
                 {
                     is_need_get_peer_rssi = TRUE;
@@ -1632,6 +1652,13 @@ void app_bt_ibrt_rssi_status_checker(void)
     {
         tws_ctrl_send_cmd(APP_TWS_CMD_GET_PEER_MOBILE_RSSI, (uint8_t *)&mobile_addr, sizeof(bt_bdaddr_t)*BT_DEVICE_NUM);
     }
+#ifdef MOD_USER_ROLE_SWITCH
+    if(user_ibrt_struct.tws_rssi < -60 && user_ibrt_struct.mobile_rssi < -60 && app_tws_ibrt_tws_link_connected())
+    {
+        TRACE(0,"user_start_tws_role_switch,-------> RSSI");
+        app_ibrt_if_event_entry(APP_UI_EV_USER_SWITCH2SLAVE);
+    }
+#endif //MOD_USER_ROLE_SWITCH
 }
 #endif
 

@@ -1299,7 +1299,7 @@ int app_ibrt_customif_ui_start(void)
     config.bt_device_priority_reverse               = false;
 
     //do tws switch when RSII value change, default should be true
-    config.tws_switch_according_to_rssi_value       = false;
+    config.tws_switch_according_to_rssi_value       = true;
 
     //do tws switch when RSII value change, timer threshold
     config.role_switch_timer_threshold                    = IBRT_UI_ROLE_SWITCH_TIME_THRESHOLD;

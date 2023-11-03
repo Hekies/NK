@@ -39,11 +39,16 @@ export JX_29506_NTC ?= 1
 export JX_29506_PROMPT ?= 1
 export JX_29506_BATTERY_MANAGER ?= 1
 export JX_29506_PAIR_HANDLE ?= 1
+export MOD_USER_ROLE_SWITCH ?= 1
 
 export USE_TRACE_ID ?= 0
 export BLE ?= 1
 export BLE_V2 ?= 1
 export OTA_CODE_OFFSET = 0x10000
+endif
+
+ifeq ($(MOD_USER_ROLE_SWITCH),1)
+KBUILD_CPPFLAGS += -DMOD_USER_ROLE_SWITCH
 endif
 
 ifeq ($(JX_29506_KEY_FUNC),1)
@@ -355,7 +360,7 @@ ifeq ($(TOTA_v2),1)
 export TOTA := 0
 endif
 
-export APP_RSSI ?=0
+export APP_RSSI ?=1
 ifeq ($(APP_RSSI),1)
 export TOTA_v2 := 1
 KBUILD_CPPFLAGS += -DGET_PEER_RSSI_ENABLE

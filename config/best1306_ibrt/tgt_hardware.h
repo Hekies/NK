@@ -160,6 +160,11 @@ typedef struct
     bool disconnect_mobile_flag; 
     uint8_t app_local_battery_percent;
     uint8_t app_peer_battery_percent;
+#ifdef MOD_USER_ROLE_SWITCH
+    int8_t tws_rssi;
+    int8_t mobile_rssi;
+    int8_t snoop_rssi;
+#endif //MOD_USER_ROLE_SWITCH
 } APP_COMMON_VALUE; 
 
 extern APP_COMMON_VALUE user_ibrt_struct;
