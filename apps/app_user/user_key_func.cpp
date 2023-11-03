@@ -42,7 +42,7 @@ void usr_key_handle_func_longpress(uint32_t key_code)
 
 void usr_key_handle_func_repeat(uint32_t key_code)
 {
-    if(key_code == APP_KEY_CODE_FN1)
+    if(key_code == APP_KEY_CODE_FN1 && app_tws_ibrt_tws_link_connected())
         bt_key_handle_func_repeat();
 }
 #endif //JX_29506_KEY_FUNC
