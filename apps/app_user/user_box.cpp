@@ -676,6 +676,9 @@ void user_box_init(void)
 	communication_init();
 
 	communication_receive_register_callback(user_box_uart_receive_handle);
+
+	set_bt_in_box(IN_BOX);
+	set_peer_bt_in_box(IN_BOX);
 }
 
 void user_box_exit(void)
@@ -696,6 +699,14 @@ void user_box_exit(void)
 #define INOUTBOX_DEBOUNCE 3
 void user_box_in_out_check(void){
 
+	if(is_bt_in_box() && is_bt_peer_in_box())
+	{
+		if(app_bt_is_a2dp_streaming(0) || app_bt_is_a2dp_streaming(1))
+			a2dp_handleKey(AVRCP_KEY_PAUSE);
+		if(app_get_hfcall_machine() == HFCALL_MACHINE_CURRENT_OUTGOING_ANOTHER_IDLE || app_get_hfcall_machine() == HFCALL_MACHINE_CURRENT_CALLING_ANOTHER_IDLE)
+			hfp_handle_key(HFP_KEY_CHANGE_TO_PHONE);
+	}
+	
 	if(!get_bt_drv_init_status()){
 		TRACE(2,"[USER][BOX] %s ------------------->bt_drv_not_has_inited",__func__);
 		return;
