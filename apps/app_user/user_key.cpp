@@ -7,6 +7,9 @@
 #include "audio_policy.h"
 #include "app_ibrt_internal.h"
 #include "app_media_player.h"
+
+bool user_key_en=0;
+
 void app_tws_ibrt_key_search_ui(APP_KEY_STATUS *status, void *param);
 void app_play_touch_tone(APP_KEY_STATUS *status, void *param);
 
@@ -27,6 +30,8 @@ void app_play_touch_tone(APP_KEY_STATUS *status, void *param)
 void app_tws_ibrt_key_search_ui(APP_KEY_STATUS *status, void *param)
 {
     TRACE(0, "app_tws_ibrt_key_search_ui");
+	if(!user_key_en)
+		return;
     uint8_t device_id = app_bt_audio_get_device_for_user_action();
     struct BT_DEVICE_T *curr_device = app_bt_get_device(device_id);
     if (IBRT_SLAVE == app_tws_get_ibrt_role(&curr_device->remote))

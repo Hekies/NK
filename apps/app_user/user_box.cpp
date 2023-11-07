@@ -695,6 +695,15 @@ void user_box_exit(void)
 	}
 	
 }
+extern bool user_key_en;
+static osTimerId box_out_timer = NULL;
+static void box_out_timer_handle(void const *param);
+osTimerDef (APP_PROCESS_TIMER_ID, box_out_timer_handle);
+static void box_out_timer_handle(void const *param)
+{
+	TRACE(2,"%s",__func__);
+	user_key_en = 1;
+}
 
 #define INOUTBOX_DEBOUNCE 3
 void user_box_in_out_check(void){
@@ -724,6 +733,8 @@ void user_box_in_out_check(void){
                 app_ibrt_customif_action_status_send(NULL,IN_OUT_BOX_STATUS);
                 TRACE(2,"put out!!! ");
                 user_box_in_out_event(BOX_UART_PUT_OUT);
+				box_out_timer = osTimerCreate(osTimer(APP_PROCESS_TIMER_ID), osTimerOnce, NULL);
+				osTimerStart(box_out_timer, 3000);
             }
         }
     }
@@ -737,6 +748,7 @@ void user_box_in_out_check(void){
                 set_bt_in_box(IN_BOX);
                 app_ibrt_customif_action_status_send(NULL,IN_OUT_BOX_STATUS);
                 user_box_in_out_event(BOX_UART_PUT_IN);
+				user_key_en = 0;
             }
         }
     }
