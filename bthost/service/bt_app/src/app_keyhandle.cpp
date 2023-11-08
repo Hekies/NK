@@ -699,6 +699,7 @@ void bt_key_handle_bt_func_click(void)
             hfp_handle_key(HFP_KEY_THREEWAY_HOLD_AND_ANSWER);
         break;
         case HFCALL_MACHINE_CURRENT_INCOMMING_ANOTHER_INCOMMING:
+            hfp_handle_key(HFP_KEY_ANSWER_CALL);
         break;
         case HFCALL_MACHINE_CURRENT_INCOMMING_ANOTHER_OUTGOING:
         break;
@@ -768,6 +769,10 @@ void bt_tws_key_handle_func_doubleclick(void)
 #endif
             hfp_handle_key(HFP_KEY_THREEWAY_HANGUP_AND_ANSWER);
         break;
+
+        case HFCALL_MACHINE_CURRENT_INCOMMING_ANOTHER_INCOMMING:
+            hfp_handle_key(HFP_KEY_DUAL_HF_HANGUP_ANOTHER);
+            break;
 
         default:
             break;
