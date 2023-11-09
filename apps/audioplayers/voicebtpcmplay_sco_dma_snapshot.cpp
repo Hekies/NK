@@ -310,6 +310,21 @@ int process_uplink_bt_voice_frames(uint8_t *in_buf, uint32_t in_len, uint8_t *re
 #ifdef IBRT
     if (app_ibrt_conn_get_ui_role() != TWS_UI_UNKNOWN)
     {
+        static uint8_t speech_flag = 0xff;
+        if(speech_flag != app_ibrt_conn_get_ui_role())
+        {
+            speech_flag = app_ibrt_conn_get_ui_role();
+            if(speech_flag == TWS_UI_SLAVE)
+            {
+                g_tx_chain_bypass_flag = true;
+                app_sysfreq_req(APP_SYSFREQ_USER_BT_SCO, APP_SYSFREQ_USER_BT_SCO_SLAVE);
+            }
+            else
+            {
+                app_sysfreq_req(APP_SYSFREQ_USER_BT_SCO, APP_SYSFREQ_USER_BT_SCO_MASTER);
+                g_tx_chain_bypass_flag = false;
+            }
+        }
         if (bt_sco_chain_get_bypass_flag()) {
             if (g_tx_chain_bypass_log_cnt++ >= TX_CHAIN_BYPASS_LOG_THD) {
                 g_tx_chain_bypass_log_cnt = 0;
