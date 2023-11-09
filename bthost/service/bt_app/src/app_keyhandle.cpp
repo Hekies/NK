@@ -899,8 +899,8 @@ void bt_key_handle_func_tripleclick(void)
                 break;
             case PLAYING:
                 {
-                    app_audio_control_media_pause();
-                    app_ibrt_if_enable_hfp_voice_assistant(true);
+                    // app_audio_control_media_pause();
+                    // app_ibrt_if_enable_hfp_voice_assistant(true);
                 }
                 break;
             default:
