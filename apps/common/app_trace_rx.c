@@ -19,7 +19,7 @@
 #include "string.h"
 #include "cmsis_os.h"
 #include "stdlib.h"
-
+#include "app_audio.h"
 // Some target don't support heap_api module
 #if defined(APP_TRACE_RX_ENABLE)
 #define APP_TRACE_RX_HEAPx
@@ -510,8 +510,20 @@ static unsigned int app_test_callback(unsigned char *buf, uint32_t len)
     int num_float = 0.0;
     TRACE(2,"[%s] %s", __func__, buf);
     sscanf((char*)buf, "%d,%d", &num_int, &num_float);
-
+    
     TRACE(3,"[%s] %d:%d", __func__, num_int, num_float);
+    if(num_int == 0)
+    {
+        app_audio_sendrequest(APP_FACTORYMODE_AUDIO_LOOP, (uint8_t)APP_BT_SETTING_CLOSE, 0);
+        TRACE(1,"JX295_06_AUDIO_LOOP_CLOSE"); 
+        return 0;
+    }else if(num_int == 1)
+    {
+        app_audio_sendrequest(APP_BT_STREAM_INVALID, (uint8_t)APP_BT_SETTING_CLOSEALL, 0);
+        app_audio_sendrequest(APP_FACTORYMODE_AUDIO_LOOP, (uint8_t)APP_BT_SETTING_OPEN, 0);
+        TRACE(1,"JX295_06_AUDIO_LOOP_OPEN"); 
+        return 0;
+    }
 
     return 0;
 }
@@ -519,7 +531,7 @@ static unsigned int app_test_callback(unsigned char *buf, uint32_t len)
 void app_trace_rx_open(void)
 {
     HAL_TRACE_RX_CALLBACK_T rx_proc;
-
+    TRACE(0,"app_trace_rx_open");
 #if defined(_AUTO_TEST_)
     rx_proc = auto_test_prase;
 #else

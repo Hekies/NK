@@ -8,6 +8,8 @@ obj-y := $(obj-y:.S=.o)
 subdir-ccflags-y += \
     -Iplatform/drivers/ana \
     -Iutils/cqueue \
+	-Iapps/audioplayers \
+	-Iservices/audio_bt \
     -Iinclude
 
 ifeq ($(IBRT),1)

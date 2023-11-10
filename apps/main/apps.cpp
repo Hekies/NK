@@ -2177,7 +2177,7 @@ osPriority formerPriority = osThreadGetPriority(app_thread_id);
 #endif
 
 #ifdef APP_TRACE_RX_ENABLE
-    app_trace_rx_open();
+    //app_trace_rx_open();
 #ifndef BT_BUILD_WITH_CUSTOMER_HOST
     app_bt_cmd_init();
 #endif
@@ -2665,6 +2665,10 @@ osPriority formerPriority = osThreadGetPriority(app_thread_id);
 #ifdef __ENGINEER_MODE_SUPPORT__
     else if(pwron_case == APP_POWERON_CASE_TEST){
         app_factorymode_set(true);
+#ifdef APP_TRACE_RX_ENABLE
+        app_trace_rx_open();
+#endif
+
         app_status_indication_set(APP_STATUS_INDICATION_POWERON);
 #ifdef MEDIA_PLAYER_SUPPORT
         media_PlayAudio(AUD_ID_POWER_ON, 0);
