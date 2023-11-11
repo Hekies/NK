@@ -289,10 +289,12 @@ void user_box_enter_dut_event(APP_KEY_STATUS *status, void *param)
 
 static void user_box_uart_data_send_rsp(user_box_uart_head box_head, user_box_uart_cmd box_cmd)
 {
-   // ibrt_mobile_info_t *p_mobile_info = app_ibrt_conn_get_mobile_info_ext();
-	//ibrt_ctrl_t *p_ibrt_ctrl = app_tws_ibrt_get_bt_ctrl_ctx();
+    ibrt_mobile_info_t *p_mobile_info = app_ibrt_conn_get_mobile_info_ext();
+    ibrt_ctrl_t *p_ibrt_ctrl = app_tws_ibrt_get_bt_ctrl_ctx();
 	user_box_cmd_rsp_s cmd_rsp;
 	//static bool old_status_is_pairing = false;
+    uint8_t valid_data[4] = {0};
+    uint8_t bt_status_rsp = 0x0f;
 	
 	if(app_ibrt_if_is_right_side()){
 		cmd_rsp.box_head = RIGHT_REPLY_BOX;
@@ -306,20 +308,75 @@ static void user_box_uart_data_send_rsp(user_box_uart_head box_head, user_box_ua
 	cmd_rsp.box_data = 0xff;
 	cmd_rsp.box_tail = 0x5A;
 
-	if(box_head == BOX_SEND_RIGHT_LEFT){
-		if(box_cmd == BOX_UART_BT_STATUS){
+    switch(box_cmd)
+    {
+        case BOX_UART_BT_STATUS:
+            TRACE(0, "[rsp bt status]");
+            if(app_tws_ibrt_tws_link_connected())
+            {
+                bt_status_rsp &= 0x04;
+                if(app_tws_ibrt_mobile_link_connected(&p_mobile_info->mobile_addr))
+                {
+                    bt_status_rsp |= 0x01;
+                    cmd_rsp.box_data = bt_status_rsp;
+                }
+                else
+                {
+                    bt_status_rsp |= 0x02;
+                    if(p_ibrt_ctrl->access_mode == BTIF_BAM_GENERAL_ACCESSIBLE)
+                    {
+                        bt_status_rsp |= 0x00;
+                        cmd_rsp.box_data = bt_status_rsp;
+                    }
+                    else
+                    {
+                        bt_status_rsp |= 0x01;
+                        cmd_rsp.box_data = bt_status_rsp;
+                    }
+                }
+            }
+            else
+            {
+                bt_status_rsp &= 0x0c;
+                if(app_tws_ibrt_mobile_link_connected(&p_mobile_info->mobile_addr))
+                {
+                    bt_status_rsp |= 0x01;
+                    cmd_rsp.box_data = bt_status_rsp;
+                }
+                else
+                {
+                    bt_status_rsp |= 0x02;
+                    if(p_ibrt_ctrl->access_mode == BTIF_BAM_GENERAL_ACCESSIBLE)
+                    {
+                        bt_status_rsp |= 0x00;
+                        cmd_rsp.box_data = bt_status_rsp;
+                    }
+                    else
+                    {
+                        bt_status_rsp |= 0x01;
+                        cmd_rsp.box_data = bt_status_rsp;
+                    }
+                }
+            }
+            break;
+        
+        default: break;
+    }
 
-        }
-	}
-	else{
-		if(box_cmd == BOX_UART_BT_STATUS){
+    valid_data[0] = cmd_rsp.box_head;
+    valid_data[1] = cmd_rsp.box_cmd;
+    valid_data[2] = cmd_rsp.box_data;
+    valid_data[3] = cmd_rsp.box_tail;
 
-        }
-        TRACE(0,"user_box_uart_data_send_rsp");
-		//DUMP8("%02x ", (uint8_t *)&cmd_rsp, sizeof(user_box_cmd_rsp_s));
-		communication_send_buf((uint8_t *)&cmd_rsp,sizeof(user_box_cmd_rsp_s));
-	}
+    uint16_t rsp_crc = CRC16(valid_data, 4);
+
+    cmd_rsp.box_crc_l = 0xFF & rsp_crc;
+    cmd_rsp.box_crc_h = (uint8_t)(0xFF & (rsp_crc >> 8));
+
+    DUMP8("%02x ", &cmd_rsp, sizeof(user_box_cmd_rsp_s));
+    communication_send_buf((uint8_t *)&cmd_rsp,sizeof(user_box_cmd_rsp_s));
 }
+
 void app_ibrt_start_power_on_tws_pairing(void);
 
 static void user_box_uart_data_send_mac_rsp(user_box_uart_head box_head, user_box_uart_cmd box_cmd)

@@ -96,6 +96,8 @@ typedef struct
 	//uint8_t box_data_len;
 	uint8_t box_data;//ÆÕÍ¨ÃüÁî³¤¶È¹Ì¶¨
 	uint8_t box_tail;
+    uint8_t box_crc_l;
+    uint8_t box_crc_h;
 }user_box_cmd_rsp_s;
 
 typedef struct
