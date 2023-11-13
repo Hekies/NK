@@ -429,7 +429,7 @@ APP_10_SECOND_TIMER_STRUCT app_10_second_array[] =
         app_fast_pairing_timeout_timehandler),
 #endif
 #ifdef JX_29506_PAIR_HANDLE
-    INIT_APP_TIMER(APP_PAIRING_TIMEOUT_TIMER_ID, 0, 0, 30, app_excute_poweroff),
+    // INIT_APP_TIMER(APP_PAIRING_TIMEOUT_TIMER_ID, 0, 0, 30, app_excute_poweroff),
 #endif //JX_29506_PAIR_HANDLE
 };
 

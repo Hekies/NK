@@ -31,6 +31,7 @@
 #include "btapp.h"
 #include "earbud_ux_api.h"
 #include "app_ibrt_nvrecord.h"
+#include "app_ibrt_customif_cmd.h"
 #ifdef JX_29506_BOX_FUNC
 #include "user_box.h"
 #endif
@@ -45,6 +46,11 @@
 
 #define ADDR_GPIO_CTRL_SIDE 1
 #define FIRMWARE_REV		1
+
+static void app_shipmode_handler(void const *param);
+osTimerDef(APP_SHIP_MODE, app_shipmode_handler);
+static osTimerId app_ship_mode_timer = NULL;
+
 const struct HAL_IOMUX_PIN_FUNCTION_MAP app_left_right_recog = {
 	HAL_IOMUX_PIN_P1_6, HAL_IOMUX_FUNC_AS_GPIO, HAL_IOMUX_PIN_VOLTAGE_VIO, HAL_IOMUX_PIN_PULLUP_ENABLE
 };
@@ -241,6 +247,35 @@ void user_app_enter_shipmode(void)
 		osDelay(250);
 	}
 }
+
+void user_app_sync_enter_shipmode(void)
+{
+	if(app_tws_ibrt_tws_link_connected())
+	{
+		TRACE(0, "user_app_sync_enter_shipmode");
+		uint8_t p_buff[1] = {0x0};
+		p_buff[0] = 0x01;
+		app_ibrt_customif_action_status_send(p_buff, SYNC_ENTER_SHIP_MODE);
+	}
+}
+
+static void app_shipmode_handler(void const *param)
+{
+	user_app_enter_shipmode();
+}
+
+void app_ship_mode_timer_init(void)
+{
+	if(app_ship_mode_timer == NULL)
+	{
+		app_ship_mode_timer = osTimerCreate(osTimer(APP_SHIP_MODE), osTimerOnce, NULL);
+		if(app_ship_mode_timer != NULL)
+		{
+			osTimerStop(app_ship_mode_timer);
+			osTimerStart(app_ship_mode_timer, 500);
+		}
+	}
+}
 /******************************************************************/
 
 void user_play_battery_low_tone(void)
@@ -434,11 +469,13 @@ void user_do_poweroff_after_disconnect(void)
 				if(app_tws_ibrt_mobile_link_connected(&p_mobile_info->mobile_addr) == 0)
 				{
 					user_ibrt_struct.disconnect_mobile_flag = true;
-                                  	disconnect_time++;
-					if(user_ibrt_struct.disconnect_mobile_flag && disconnect_time >= 300)
+					disconnect_time++;
+					TRACE(0, "[0]disconnect_time:%d", disconnect_time);
+					if(user_ibrt_struct.disconnect_mobile_flag && disconnect_time >= 330)
 					{                            
 						disconnect_time = 0;
-						app_excute_poweroff();
+						user_app_sync_enter_shipmode();
+						app_ship_mode_timer_init();
 					}
 				}
 				else
@@ -447,19 +484,20 @@ void user_do_poweroff_after_disconnect(void)
 					disconnect_time = 0;
 				}
 			}
-                	else
-                        	disconnect_time = 0;
+			else
+				disconnect_time = 0;
 		}
 		else
 		{
 			if(app_tws_ibrt_mobile_link_connected(&p_mobile_info->mobile_addr) == 0 && app_battery_is_charging() == 0)
 			{
 				user_ibrt_struct.disconnect_mobile_flag = true;
-                        	disconnect_time++;
-				if(user_ibrt_struct.disconnect_mobile_flag && disconnect_time >= 300)
+				disconnect_time++;
+				TRACE(0, "[1]disconnect_time:%d", disconnect_time);
+				if(user_ibrt_struct.disconnect_mobile_flag && disconnect_time >= 330)
 				{
 					disconnect_time = 0;
-					app_shutdown();
+					user_app_enter_shipmode();
 				}
 			}
 			else
@@ -484,7 +522,7 @@ static void user_app_time_process(void const *param)
     user_box_check_tws_switch_handle();
 	user_play_battery_low_tone();
 #ifdef JX_29506_PAIR_HANDLE
-	user_check_pairing_timeout_handle();
+	// user_check_pairing_timeout_handle();
 #endif //JX_29506_PAIR_HANDLE
 	user_check_led_status();
 	user_do_poweroff_after_disconnect();

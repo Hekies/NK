@@ -38,7 +38,7 @@ export JX_CHARGER_CURRENT ?= 1
 export JX_29506_NTC ?= 1
 export JX_29506_PROMPT ?= 1
 export JX_29506_BATTERY_MANAGER ?= 1
-export JX_29506_PAIR_HANDLE ?= 1
+export JX_29506_PAIR_HANDLE ?= 0
 export MOD_USER_ROLE_SWITCH ?= 1
 
 export USE_TRACE_ID ?= 0

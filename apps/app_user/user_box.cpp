@@ -180,7 +180,7 @@ void user_box_close_box_event(APP_KEY_STATUS *status, void *param)
 		TRACE(1,"[USER][BOX] %s ---->CLOSE_BOX_ACTION return!",__func__);
 		return;
 	}
-    app_stop_10_second_timer(APP_PAIRING_TIMEOUT_TIMER_ID);
+    // app_stop_10_second_timer(APP_PAIRING_TIMEOUT_TIMER_ID);
 	//app_stop_10_second_timer_all();
     user_ibrt_struct.open_box_recconnect_flag = false;
 	app_ibrt_if_event_entry(APP_UI_EV_CASE_CLOSE);
@@ -447,7 +447,7 @@ POSSIBLY_UNUSED static void user_box_uart_data_handle(uint8_t *buf, uint8_t len)
                 user_box_close_box_event(NULL,NULL);
                 break;
             case BOX_UART_POWEROFF:
-                app_shutdown();
+                user_app_enter_shipmode();
                 break;
             case BOX_UART_AG_PAIR:
                 user_disconnected_all_mobile_link();

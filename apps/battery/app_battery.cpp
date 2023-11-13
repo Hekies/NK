@@ -34,6 +34,7 @@
 #include "apps.h"
 #include "app_hfp.h"
 #include "user_box.h"
+#include "user_apps.h"
 #ifdef APP_BATTERY_ENABLE
 #include "app_status_ind.h"
 #include "bluetooth_bt_api.h"
@@ -517,7 +518,7 @@ int app_battery_handle_process_normal(uint32_t status,  union APP_BATTERY_MSG_PR
             osTimerStop(app_battery_timer);
 #ifdef JX_29506_BATTERY_MANAGER
             user_app_role_switch_before_shutdown();
-            app_battery_pd_open();
+            user_app_enter_shipmode();
 #else
             app_shutdown();
 #endif //JX_29506_BATTERY_MANAGER

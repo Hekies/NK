@@ -701,7 +701,7 @@ void app_ibrt_customif_on_access_mode_changed(btif_accessible_mode_t newAccessib
     if(BTIF_BAM_GENERAL_ACCESSIBLE == newAccessibleMode)
     {
         media_PlayAudio(AUD_ID_BT_PAIRING, 0);
-        app_start_10_second_timer(APP_PAIRING_TIMEOUT_TIMER_ID);
+        // app_start_10_second_timer(APP_PAIRING_TIMEOUT_TIMER_ID);
     }
     
 }
