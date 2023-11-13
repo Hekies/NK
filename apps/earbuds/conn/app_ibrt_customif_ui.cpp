@@ -1269,7 +1269,7 @@ int app_ibrt_customif_ui_start(void)
 #endif
 
     //passive enter pairing when mobile disconnect, the default should be false
-    config.enter_pairing_on_mobile_disconnect       = false;
+    config.enter_pairing_on_mobile_disconnect       = true;
 
     //enter pairing mode when auth fail(ssp fail)
     config.enter_pairing_on_ssp_fail                = false;
