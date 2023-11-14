@@ -113,7 +113,7 @@ void user_app_init(void)
 {
 	memset(&user_ibrt_struct, 0, sizeof(user_ibrt_struct));
     user_ibrt_struct.is_peer_key = false;
-
+	user_ibrt_struct.full_charger_flag = false;
 
 	//user_battery_charge_init();
 	

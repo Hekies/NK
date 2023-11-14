@@ -216,6 +216,7 @@ void user_box_put_out_event(APP_KEY_STATUS *status, void *param)
     {
         if(user_ibrt_struct.full_charger_flag)
         {
+            user_ibrt_struct.full_charger_flag = false;
             return;
         }
         else
