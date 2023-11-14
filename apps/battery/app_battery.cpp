@@ -56,8 +56,7 @@ extern "C" bool app_usbaudio_mode_on(void);
 #include CHIP_SPECIFIC_HDR(charger)
 #endif
 
-#define APP_BATTERY_TRACE(s,...)
-// TRACE(s, ##__VA_ARGS__)
+#define APP_BATTERY_TRACE(s,...) TRACE(s, ##__VA_ARGS__)
 
 #ifndef APP_BATTERY_GPADC_CH_NUM
 #define APP_BATTERY_GPADC_CH_NUM (HAL_GPADC_CHAN_BATTERY)
@@ -414,6 +413,7 @@ uint8_t app_battery_get_peer_battery_percent(void)
     else if(user_ibrt_struct.app_peer_battery_percent < 1)
         user_ibrt_struct.app_peer_battery_percent = 0;
 
+    TRACE(0, "app_peer_battery_percent:%d", user_ibrt_struct.app_peer_battery_percent);
     return user_ibrt_struct.app_peer_battery_percent;
 }
 
@@ -424,6 +424,7 @@ uint8_t app_battery_get_local_battery_percent(void)
     user_ibrt_struct.app_local_battery_percent = (user_ibrt_struct.app_local_battery_percent > 100) ? 100 : user_ibrt_struct.app_local_battery_percent;
     user_ibrt_struct.app_local_battery_percent = (user_ibrt_struct.app_local_battery_percent < 5) ? 5 : user_ibrt_struct.app_local_battery_percent;
 
+    TRACE(0, "app_local_battery_percent:%d", user_ibrt_struct.app_local_battery_percent);
     return user_ibrt_struct.app_local_battery_percent;
 }
 #endif //JX_29506_BATTERY_MANAGER
