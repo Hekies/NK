@@ -56,6 +56,14 @@ typedef void (*USER_BOX_UART_FUNC_MAIN)(uint32_t ptr, uint32_t param0, uint32_t 
 
 static USER_BOX_UART_FUNC_MAIN user_box_uart_periph_run = NULL;
 
+static void app_open_box_handler(void const *param);
+osTimerDef(APP_OPEN_BOX, app_open_box_handler);
+static osTimerId app_open_box_timer = NULL;
+
+static void app_close_box_handler(void const *param);
+osTimerDef(APP_CLOSE_BOX, app_close_box_handler);
+static osTimerId app_close_box_timer = NULL;
+
 POSSIBLY_UNUSED static void user_box_uart_main_func_init(USER_BOX_UART_FUNC_MAIN handler)
 {
 	user_box_uart_periph_run = handler;
@@ -193,6 +201,8 @@ void user_box_close_box_event(APP_KEY_STATUS *status, void *param)
 
 void user_box_put_out_event(APP_KEY_STATUS *status, void *param)
 {
+    TRACE(0, "[USER][BOX] %d ---->what action", user_box_get_box_action());
+    TRACE(0, "[USER][BOX] %d ---->flag", user_ibrt_struct.full_charger_flag);
 	if(user_box_get_box_action() == FETCHOUT_BOX_ACTION) {
 		TRACE(1,"[USER][BOX] %s ---->FETCHOUT_BOX_ACTION return!",__func__);
 		return;
@@ -201,6 +211,19 @@ void user_box_put_out_event(APP_KEY_STATUS *status, void *param)
 	if(user_box_get_box_action() == OPEN_BOX_ACTION ){
 		goto exit;
 	}
+
+    if(user_box_get_box_action() == UNKNOWN_ACTION_ACTION || user_box_get_box_action() == CLOSE_BOX_ACTION)
+    {
+        if(user_ibrt_struct.full_charger_flag)
+        {
+            return;
+        }
+        else
+        {
+            TRACE(0, "[USER][BOX] ---->resend");
+            user_box_open_box_event(NULL, NULL);
+        }
+    }
 	
 	app_ibrt_if_event_entry(APP_UI_EV_UNDOCK);
 
@@ -475,6 +498,42 @@ static void user_box_uart_data_set_mac_rsp(user_box_uart_head box_head, user_box
     communication_send_buf((uint8_t *)&cmd_rsp,sizeof(user_box_cmd_rsp_set_mac_s));
 }
 
+void app_open_box_open(void)
+{
+    if(app_open_box_timer == NULL)
+    {
+        app_open_box_timer = osTimerCreate(osTimer(APP_OPEN_BOX), osTimerOnce, NULL);
+        if(app_open_box_timer != NULL)
+        {
+            osTimerStop(app_open_box_timer);
+            osTimerStart(app_open_box_timer, 3000);
+        }
+    }
+}
+
+static void app_open_box_handler(void const *param)
+{
+    user_box_open_box_event(NULL, NULL);
+}
+
+void app_close_box_open(void)
+{
+    if(app_close_box_timer == NULL)
+    {
+        app_close_box_timer = osTimerCreate(osTimer(APP_CLOSE_BOX), osTimerOnce, NULL);
+        if(app_close_box_timer != NULL)
+        {
+            osTimerStop(app_close_box_timer);
+            osTimerStart(app_close_box_timer, 3000);
+        }
+    }
+}
+
+static void app_close_box_handler(void const *param)
+{
+    user_box_close_box_event(NULL, NULL);
+}
+
 POSSIBLY_UNUSED static void user_box_uart_data_handle(uint8_t *buf, uint8_t len)
 {
     TRACE(1,"user_box_uart_data_handle");
@@ -496,19 +555,41 @@ POSSIBLY_UNUSED static void user_box_uart_data_handle(uint8_t *buf, uint8_t len)
         box_cmd_receive.box_head == BOX_SEND_RIGHT_LEFT) {
         switch(box_cmd_receive.box_cmd) {
             case BOX_UART_OPEN:
-
-                user_box_open_box_event(NULL,NULL);
+                if(get_bt_drv_init_status())
+                {
+                    TRACE(0, "excute user_box_open_box_event(NULL,NULL)");
+                    user_box_open_box_event(NULL, NULL);
+                }
+                else
+                {
+                    TRACE(0, "delay 3s excute user_box_open_box_event(NULL,NULL)");
+                    app_open_box_open();
+                }
                 break;
                 case BOX_UART_CLOSE:
-
-                user_box_close_box_event(NULL,NULL);
+                if(get_bt_drv_init_status())
+                {
+                    user_box_close_box_event(NULL, NULL);
+                }
+                else
+                {
+                    TRACE(0, "delay 3s excute user_box_close_box_event(NULL,NULL)");
+                    app_close_box_open();
+                }
                 break;
             case BOX_UART_POWEROFF:
+                if(get_bt_drv_init_status())
+                {
+                    user_ibrt_struct.full_charger_flag = true;
                 user_app_enter_shipmode();
+                }
                 break;
             case BOX_UART_AG_PAIR:
+                if(get_bt_drv_init_status())
+                {
                 user_disconnected_all_mobile_link();
                 user_box_enter_bt_pair_event(NULL,NULL);
+                }
                 break;
             case BOX_UART_CLEAR_RESET:
                 TRACE(1, "user_set_factory_reset directly");
@@ -619,9 +700,9 @@ uint8_t user_box_uart_receive_decode_onecmd(uint8_t *buf, uint8_t len)
 #ifdef UART_OPEN_BOX_NO_CHARGE
 void user_box_uart_receive_handle(uint8_t *buf, uint8_t len)
 {
-    if(!get_bt_drv_init_status()){
-        return;
-    }
+    // if(!get_bt_drv_init_status()){
+    //     return;
+    // }
 #if BOX_DEBUG_OPEN
     DUMP8("%02x ", buf, len);
     TRACE(1,"%s len:%d",__func__,len);
@@ -734,6 +815,7 @@ void user_box_init(void)
 
 	communication_receive_register_callback(user_box_uart_receive_handle);
 
+    user_box_action_init();
 	set_bt_in_box(IN_BOX);
 	set_peer_bt_in_box(IN_BOX);
 }

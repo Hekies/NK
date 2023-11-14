@@ -165,6 +165,7 @@ typedef struct
     int8_t mobile_rssi;
     int8_t snoop_rssi;
 #endif //MOD_USER_ROLE_SWITCH
+    bool full_charger_flag;
 } APP_COMMON_VALUE; 
 
 extern APP_COMMON_VALUE user_ibrt_struct;
