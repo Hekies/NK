@@ -1307,6 +1307,11 @@ static void inline a2dp_audio_channel_select(A2DP_AUDIO_CHANNEL_SELECT_E chnl_se
     // TRACE(3, "[%s] nv_role: %d, chnl_sel: %d", __FUNCTION__, p_ibrt_ctrl->nv_role, chnl_sel);
 #endif
 
+    if(!app_tws_ibrt_tws_link_connected())
+    {
+        chnl_sel = A2DP_AUDIO_CHANNEL_SELECT_LRMERGE;
+    }
+
     if (stream_info->bits_depth == 24){
         int32_t *buf_l_p = (int32_t *)buffer;
         int32_t *buf_r_p = (int32_t *)buffer + 1;
