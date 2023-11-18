@@ -510,6 +510,28 @@ void user_do_poweroff_after_disconnect(void)
 	}
 }
 
+void user_check_hfp_status(void)
+{
+	HFCALL_MACHINE_ENUM hfcall_machine = app_get_hfcall_machine();
+
+	switch(hfcall_machine)
+	{
+		case HFCALL_MACHINE_CURRENT_OUTGOING:
+		case HFCALL_MACHINE_CURRENT_CALLING:
+		case HFCALL_MACHINE_CURRENT_3WAY_INCOMMING:
+		case HFCALL_MACHINE_CURRENT_3WAY_HOLD_CALLING:
+		case HFCALL_MACHINE_CURRENT_OUTGOING_ANOTHER_IDLE:
+		case HFCALL_MACHINE_CURRENT_CALLING_ANOTHER_IDLE:
+			if(is_bt_in_box() && is_bt_peer_in_box())
+			{
+				hfp_handle_key(HFP_KEY_CHANGE_TO_PHONE);
+			}
+		break;
+
+		default: break;
+	}
+}
+
 static osTimerId app_process_timer = NULL;
 static void user_app_time_process(void const *param);
 osTimerDef (APP_PROCESS_TIMER_ID, user_app_time_process);
@@ -526,6 +548,7 @@ static void user_app_time_process(void const *param)
 #endif //JX_29506_PAIR_HANDLE
 	user_check_led_status();
 	user_do_poweroff_after_disconnect();
+	user_check_hfp_status();
 	if(app_process_timer != NULL)
 	{
 		osTimerStart(app_process_timer, LED_REFRESH_TIME_MS);
