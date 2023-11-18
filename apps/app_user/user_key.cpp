@@ -1,4 +1,6 @@
 #ifdef JX_29506_KEY_FUNC
+#include <stdint.h>
+#include <stdlib.h>
 #include "user_key.h"
 #include "hal_trace.h"
 #include "app_key.h"
@@ -8,7 +10,7 @@
 #include "app_ibrt_internal.h"
 #include "app_media_player.h"
 
-bool user_key_en=0;
+uint16_t keyval_first_outbox_giveup = 0;
 
 void app_tws_ibrt_key_search_ui(APP_KEY_STATUS *status, void *param);
 void app_play_touch_tone(APP_KEY_STATUS *status, void *param);
@@ -30,10 +32,14 @@ void app_play_touch_tone(APP_KEY_STATUS *status, void *param)
 void app_tws_ibrt_key_search_ui(APP_KEY_STATUS *status, void *param)
 {
     TRACE(0, "app_tws_ibrt_key_search_ui");
-	if(!user_key_en)
-		return;
     uint8_t device_id = app_bt_audio_get_device_for_user_action();
     struct BT_DEVICE_T *curr_device = app_bt_get_device(device_id);
+
+    if(keyval_first_outbox_giveup)
+    {
+        return;
+    }
+
     if (IBRT_SLAVE == app_tws_get_ibrt_role(&curr_device->remote))
     {
         app_ibrt_if_keyboard_notify_v2(&curr_device->remote, status, param);

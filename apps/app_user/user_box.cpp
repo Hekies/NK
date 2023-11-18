@@ -23,6 +23,7 @@
 #include "app_hfp.h"
 #include "app_ibrt_customif_cmd.h"
 #include "app_tws_ibrt_cmd_handler.h"
+#include "user_key.h"
 //#include "app_ibrt_customif_ui.h"
 #if defined(IBRT_CORE_V2_ENABLE)
 #include "app_tws_ibrt_conn_api.h"
@@ -121,7 +122,11 @@ extern "C" bool is_bt_in_box(void){
 }
 
 void set_bt_in_box(bool in){
-	box_status.bt_is_in_box = in; 
+	box_status.bt_is_in_box = in;
+    if(box_status.bt_is_in_box == IN_BOX)
+    {
+        keyval_first_outbox_giveup = 3*1000/200;
+    }
 }
 
 extern "C" bool is_bt_peer_in_box(void){
@@ -835,15 +840,6 @@ void user_box_exit(void)
 	}
 	
 }
-extern bool user_key_en;
-static osTimerId box_out_timer = NULL;
-static void box_out_timer_handle(void const *param);
-osTimerDef (APP_PROCESS_TIMER_ID, box_out_timer_handle);
-static void box_out_timer_handle(void const *param)
-{
-	TRACE(2,"%s",__func__);
-	user_key_en = 1;
-}
 
 #define INOUTBOX_DEBOUNCE 3
 void user_box_in_out_check(void){
@@ -864,8 +860,6 @@ void user_box_in_out_check(void){
                 app_ibrt_customif_action_status_send(NULL,IN_OUT_BOX_STATUS);
                 TRACE(2,"put out!!! ");
                 user_box_in_out_event(BOX_UART_PUT_OUT);
-				box_out_timer = osTimerCreate(osTimer(APP_PROCESS_TIMER_ID), osTimerOnce, NULL);
-				osTimerStart(box_out_timer, 3000);
             }
         }
     }
@@ -879,7 +873,6 @@ void user_box_in_out_check(void){
                 set_bt_in_box(IN_BOX);
                 app_ibrt_customif_action_status_send(NULL,IN_OUT_BOX_STATUS);
                 user_box_in_out_event(BOX_UART_PUT_IN);
-				user_key_en = 0;
             }
         }
     }
@@ -892,6 +885,14 @@ void user_box_check_tws_switch_handle(void)
 {
     static bool tws_switch_run = false;
     static uint8_t tws_switch_debounce_cnt = 0;
+
+    if(keyval_first_outbox_giveup)
+    {
+        if(!is_bt_in_box())
+        {
+            keyval_first_outbox_giveup--;
+        }
+    }
 
     if(!app_tws_ibrt_tws_link_connected()){
         tws_switch_run = false;
