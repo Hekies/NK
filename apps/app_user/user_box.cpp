@@ -196,6 +196,11 @@ void user_box_close_box_event(APP_KEY_STATUS *status, void *param)
     // app_stop_10_second_timer(APP_PAIRING_TIMEOUT_TIMER_ID);
 	//app_stop_10_second_timer_all();
     user_ibrt_struct.open_box_recconnect_flag = false;
+    if(app_status_indication_get() != APP_STATUS_INDICATION_POWEROFF)
+    {
+        TRACE(0, "[led]box close, led off");
+        app_status_indication_set(APP_STATUS_INDICATION_POWEROFF);
+    }
 	app_ibrt_if_event_entry(APP_UI_EV_CASE_CLOSE);
 
 	TRACE(1,"[USER][BOX] %s ---->CLOSE_BOX_ACTION delay_ms[%d]",__func__,delay_ms);

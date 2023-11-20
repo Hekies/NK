@@ -4053,7 +4053,27 @@ void app_bt_profile_connect_manager_hf(int id, btif_hf_channel_t* Chan, struct h
     {
 
         profile_mgr->profile_connected = true;
-        TRACE(0,"BT connected!!!");
+        TRACE(0,"[0]BT connected!!!");
+
+        if(app_tws_ibrt_tws_link_connected())
+        {
+            if(app_ibrt_if_is_ui_master())
+            {
+                if(app_status_indication_get() != APP_STATUS_INDICATION_CONNECTED)
+                {
+                    user_ibrt_struct.current_led_status = APP_STATUS_INDICATION_CONNECTED;
+                    app_ibrt_customif_led_status_send(NULL, 0);
+                    app_status_indication_set(APP_STATUS_INDICATION_CONNECTED);
+                }
+            }
+        }
+        else
+        {
+            if(app_status_indication_get() != APP_STATUS_INDICATION_CONNECTED)
+            {
+                app_status_indication_set(APP_STATUS_INDICATION_CONNECTED);
+            }
+        }
 
 #ifndef IBRT
         app_bt_get_remote_device_name(&curr_device->remote);
@@ -4328,6 +4348,26 @@ void app_bt_profile_connect_manager_a2dp(int id, a2dp_stream_t *Stream, const   
 
         profile_mgr->profile_connected = true;
         TRACE(0,"BT connected!!!");
+
+        if(app_tws_ibrt_tws_link_connected())
+        {
+            if(app_ibrt_if_is_ui_master())
+            {
+                if(app_status_indication_get() != APP_STATUS_INDICATION_CONNECTED)
+                {
+                    user_ibrt_struct.current_led_status = APP_STATUS_INDICATION_CONNECTED;
+                    app_ibrt_customif_led_status_send(NULL, 0);
+                    app_status_indication_set(APP_STATUS_INDICATION_CONNECTED);
+                }
+            }
+        }
+        else
+        {
+            if(app_status_indication_get() != APP_STATUS_INDICATION_CONNECTED)
+            {
+                app_status_indication_set(APP_STATUS_INDICATION_CONNECTED);
+            }
+        }
 
 #ifndef IBRT
         app_bt_get_remote_device_name(&curr_device->remote);
