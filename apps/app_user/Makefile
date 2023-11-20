@@ -23,6 +23,7 @@ subdir-ccflags-y += -Iservices/ux/common/ibrt/ibrt_middleware/inc \
 					-Iservices/ux/common/ibrt/ibrt_core/inc \
 					-Iapps/earbuds/conn \
 					-Iapps/factory \
+					-Iapps/battery \
 					-Iutils/cqueue \
 					-Ibthost/services/bt_app/inc \
 					-Ibthost/adapter/inc/bt/common \

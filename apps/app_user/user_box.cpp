@@ -24,6 +24,7 @@
 #include "app_ibrt_customif_cmd.h"
 #include "app_tws_ibrt_cmd_handler.h"
 #include "user_key.h"
+#include "app_battery.h"
 //#include "app_ibrt_customif_ui.h"
 #if defined(IBRT_CORE_V2_ENABLE)
 #include "app_tws_ibrt_conn_api.h"
@@ -329,6 +330,7 @@ static void user_box_uart_data_send_rsp(user_box_uart_head box_head, user_box_ua
 	//static bool old_status_is_pairing = false;
     uint8_t valid_data[4] = {0};
     uint8_t bt_status_rsp = 0x0f;
+    uint8_t local_bat = 0;
 	
 	if(app_ibrt_if_is_right_side()){
 		cmd_rsp.box_head = RIGHT_REPLY_BOX;
@@ -392,8 +394,14 @@ static void user_box_uart_data_send_rsp(user_box_uart_head box_head, user_box_ua
                     }
                 }
             }
-            break;
-        
+        break;
+
+        case BOX_UART_BATTERY_INFO:
+            local_bat = app_battery_get_local_battery_percent();
+            TRACE(0, "[rsp BOX_UART_BATTERY_INFO][%d]", local_bat);
+            cmd_rsp.box_data = local_bat;
+        break;
+
         default: break;
     }
 
@@ -592,7 +600,7 @@ POSSIBLY_UNUSED static void user_box_uart_data_handle(uint8_t *buf, uint8_t len)
                 if(get_bt_drv_init_status())
                 {
                     user_ibrt_struct.full_charger_flag = true;
-                user_app_enter_shipmode();
+                    user_app_enter_shipmode();
                 }
                 break;
             case BOX_UART_AG_PAIR:
@@ -635,7 +643,7 @@ POSSIBLY_UNUSED static void user_box_uart_data_handle(uint8_t *buf, uint8_t len)
                 break;
             case BOX_UART_FREEMAN_MODE:
                 TRACE(1,"BOX_UART_FREEMAN_MODE");
-
+                app_ibrt_if_test_enter_freeman();
                 break;
             case BOX_UART_CHARGE_CONTROL:
 
