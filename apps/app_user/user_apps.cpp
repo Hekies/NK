@@ -284,9 +284,8 @@ void user_play_battery_low_tone(void)
 	static uint32_t T300s_count = 0;
 	uint16_t currvolt = user_get_battery_currvolt();
 	T300s_count++;
-	if(currvolt < 3400 && T300s_count % 1500 == 0 && app_battery_is_charging() != 1)
+	if(currvolt < 3400 && T300s_count % 1500 == 0)
 	{
-		app_status_indication_set(APP_STATUS_INDICATION_CHARGENEED);
 		media_PlayAudio(AUD_ID_BT_BAT_LOW, 0);
 		T300s_count = 0;
 	}
