@@ -1333,12 +1333,12 @@ int audio_process_open(enum AUD_SAMPRATE_T sample_rate, enum AUD_BITS_T sample_b
 	//Demo mode is default, for license mode, refer to the contact person
 	{
 		//Demo mode
-		ret = SECP_APP_Init(audio_process.sample_rate, effectIndex, (int)__secp_effect_start, 0);
+		// ret = SECP_APP_Init(audio_process.sample_rate, effectIndex, (int)__secp_effect_start, 0);
 	
 		//License mode
-		//int LicenseOffset;
-		//LicenseOffset = REFER_TO_CONTACT_PERSON;
-		//ret = SECP_APP_Init(audio_process.sample_rate, effectIndex, (int)__secp_effect_start, LicenseOffset + (int)__secp_license_start);
+		int LicenseOffset;
+		LicenseOffset = 0;//REFER_TO_CONTACT_PERSON;
+		ret = SECP_APP_Init(audio_process.sample_rate, effectIndex, (int)__secp_effect_start, LicenseOffset + (int)__secp_license_start);
 	}
 	TRACE(0, "[SECP] SECP Lic status = %d", ret);       
 #endif
