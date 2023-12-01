@@ -622,7 +622,7 @@ endif
 export FAST_TIMER_COMPENSATE ?= 1
 export BT_DONT_PLAY_MUTE_WHEN_A2DP_STUCK_PATCH ?= 1
 
-export TRACE_BUF_SIZE ?= 4*1024
+export TRACE_BUF_SIZE ?= 8*1024
 export TRACE_BAUD_RATE ?= 10*115200
 export BTM_MAX_LINK_NUMS ?= 3
 export BT_DEVICE_NUM ?= 2
@@ -632,7 +632,7 @@ ifeq ($(SPEECH_TX_THIRDPARTY_XIAOMI),1)
 export RAMCP_SIZE := 0x2a400
 export RAMCPX_SIZE := 0x9c00
 else
-export RAMCP_SIZE :=  0x38000
+export RAMCP_SIZE :=  0x30000
 ifeq ($(AAC_BECO_FFT),1)
 export RAMCPX_SIZE := 0xA800
 else

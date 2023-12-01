@@ -477,6 +477,15 @@ void app_ibrt_customif_tws_on_acl_state_changed(ibrt_conn_tws_conn_state_event *
     }
 #endif
 
+    if(state->state.acl_state == IBRT_CONN_ACL_DISCONNECTED && reason_code == BTIF_BEC_CONNECTION_TIMEOUT)
+    {
+        ibrt_mobile_info_t *p_mobile_info = app_ibrt_conn_get_mobile_info_ext();
+        if(app_tws_ibrt_mobile_link_connected(&p_mobile_info->mobile_addr) == 0)
+        {
+            media_PlayAudio(AUD_ID_BT_DIS_CONNECT, 0);
+        }
+    }
+
     switch (state->state.acl_state)
     {
         case IBRT_CONN_ACL_CONNECTED:
