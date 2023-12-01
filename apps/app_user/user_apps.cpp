@@ -460,6 +460,14 @@ void user_check_led_status(void)
 			{
 				TRACE(0, "[unknown]tws discon, not ag pairing");
 			}
+			if(p_ibrt_ctrl->access_mode != BTIF_BAM_GENERAL_ACCESSIBLE && user_box_get_box_action() == FETCHOUT_BOX_ACTION)
+			{
+				if(app_status_indication_get() != APP_STATUS_INDICATION_POWEROFF)
+				{
+					TRACE(0, "[led_status]tws discon, not ag pairing, led off");
+					app_status_indication_set(APP_STATUS_INDICATION_POWEROFF);
+				}
+			}
 		}
 	}
 }
