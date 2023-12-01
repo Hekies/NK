@@ -539,6 +539,19 @@ extern unsigned int __secp_effect_start[];
 extern unsigned int __secp_license_start[];
 #endif
 
+int32_t third_audio_algo_init(void)
+{
+    int ret = 0;
+    int effectIndex = 0;
+    int LicenseOffset;
+    LicenseOffset = 0;//REFER_TO_CONTACT_PERSON;
+    ret = SECP_APP_Init(audio_process.sample_rate, effectIndex, (int)__secp_effect_start, LicenseOffset + (int)__secp_license_start);
+
+    TRACE(0, "[%s][SECP] SECP Lic status = %d", __func__, ret); 
+
+    return ret;
+}
+
 uint32_t audio_process_need_audio_buf_size(void)
 {
     return AUDIO_MEMORY_SIZE;

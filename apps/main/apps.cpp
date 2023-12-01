@@ -2116,6 +2116,7 @@ int app_init(void)
     app_sysfreq_req(APP_SYSFREQ_USER_APP_INIT, APP_SYSFREQ_208M);
 
     int nRet = 0;
+    int32_t secp_ret = 0;
     struct nvrecord_env_t *nvrecord_env;
 #if defined(IGNORE_POWER_ON_KEY_DURING_BOOT_UP)
     bool need_check_key = false;
@@ -2161,6 +2162,14 @@ osPriority formerPriority = osThreadGetPriority(app_thread_id);
 #ifdef JX_29506_USER_APP_FUNC
     user_app_init();
 #endif
+
+    secp_ret = third_audio_algo_init();
+    if(secp_ret > 0)
+    {
+        TRACE(0, "license valid");
+        user_ibrt_struct.secp_license_check_flag = true;
+    }
+
 #ifdef JX_29506_NTC
     usr_ntc_init();
 #endif

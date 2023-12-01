@@ -519,9 +519,9 @@ static unsigned int app_test_callback(unsigned char *buf, uint32_t len)
         return 0;
     }else if(num_int == 1)
     {
-        app_audio_sendrequest(APP_BT_STREAM_INVALID, (uint8_t)APP_BT_SETTING_CLOSEALL, 0);
-        app_audio_sendrequest(APP_FACTORYMODE_AUDIO_LOOP, (uint8_t)APP_BT_SETTING_OPEN, 0);
-        TRACE(1,"JX295_06_AUDIO_LOOP_OPEN"); 
+        TRACE(0, "check_secp_license_status %d", user_ibrt_struct.secp_license_check_flag);
+        TRACE(0, "check_secp_license_status %d", user_ibrt_struct.secp_license_check_flag);
+        TRACE(0, "check_secp_license_status %d", user_ibrt_struct.secp_license_check_flag);
         return 0;
     }
 

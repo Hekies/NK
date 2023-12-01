@@ -48,6 +48,8 @@ int32_t audio_eq_set_onoff(int32_t onoff, AUDIO_EQ_TYPE_T audio_eq_type);
 void audio_eq_usb_eq_update (void);
 #endif
 
+int32_t third_audio_algo_init(void);
+
 #ifdef __cplusplus
 }
 #endif
