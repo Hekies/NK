@@ -837,7 +837,6 @@ void user_box_init(void)
 
     user_box_action_init();
 	set_bt_in_box(IN_BOX);
-	set_peer_bt_in_box(IN_BOX);
 }
 
 void user_box_exit(void)
