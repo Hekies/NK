@@ -722,38 +722,33 @@ void bt_key_handle_bt_func_click(void)
 #ifdef JX_29506_KEY_FUNC
 void bt_tws_key_handle_func_doubleclick(void)
 {
-    uint8_t device_id = 0;
     HFCALL_MACHINE_ENUM hfcall_machine = app_get_hfcall_machine();
     POSSIBLY_UNUSED struct BT_DEVICE_T* a2dp_device = app_bt_get_device(app_bt_audio_get_curr_a2dp_device());
-    device_id = app_bt_audio_get_curr_a2dp_device();
     switch(hfcall_machine)
     {
         case HFCALL_MACHINE_CURRENT_IDLE:
 #if BT_DEVICE_NUM > 1
         case HFCALL_MACHINE_CURRENT_IDLE_ANOTHER_IDLE:
 #endif
-            if (app_audio_manager_a2dp_is_active(device_id))
+            if(app_ibrt_if_is_left_side() == true && user_ibrt_struct.is_peer_key == true)
             {
-                if(app_ibrt_if_is_left_side() == true && user_ibrt_struct.is_peer_key == true)
-                {
-                    TRACE(0, "AVRCP_KEY_BACKWARD");
-                    bes_bt_a2dp_key_handler(AVRCP_KEY_BACKWARD);
-                }
-                else if(app_ibrt_if_is_left_side() == true && user_ibrt_struct.is_peer_key == false)
-                {
-                    TRACE(0, "AVRCP_KEY_FORWARD");
-                    bes_bt_a2dp_key_handler(AVRCP_KEY_FORWARD);
-                }else if(app_ibrt_if_is_right_side() == true && user_ibrt_struct.is_peer_key == true)
-                {
-                    TRACE(0, "AVRCP_KEY_FORWARD");
-                    bes_bt_a2dp_key_handler(AVRCP_KEY_FORWARD);
-                }else if(app_ibrt_if_is_right_side() == true && user_ibrt_struct.is_peer_key == false)
-                {
-                    TRACE(0, "AVRCP_KEY_BACKWARD");
-                    bes_bt_a2dp_key_handler(AVRCP_KEY_BACKWARD);
-                }
+                TRACE(0, "AVRCP_KEY_BACKWARD");
+                bes_bt_a2dp_key_handler(AVRCP_KEY_BACKWARD);
             }
-            break;
+            else if(app_ibrt_if_is_left_side() == true && user_ibrt_struct.is_peer_key == false)
+            {
+                TRACE(0, "AVRCP_KEY_FORWARD");
+                bes_bt_a2dp_key_handler(AVRCP_KEY_FORWARD);
+            }else if(app_ibrt_if_is_right_side() == true && user_ibrt_struct.is_peer_key == true)
+            {
+                TRACE(0, "AVRCP_KEY_FORWARD");
+                bes_bt_a2dp_key_handler(AVRCP_KEY_FORWARD);
+            }else if(app_ibrt_if_is_right_side() == true && user_ibrt_struct.is_peer_key == false)
+            {
+                TRACE(0, "AVRCP_KEY_BACKWARD");
+                bes_bt_a2dp_key_handler(AVRCP_KEY_BACKWARD);
+            }
+        break;
 
         case HFCALL_MACHINE_CURRENT_INCOMMING:
 #if BT_DEVICE_NUM > 1
