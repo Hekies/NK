@@ -4090,7 +4090,7 @@ void app_bt_profile_connect_manager_hf(int id, btif_hf_channel_t* Chan, struct h
     {
 
         profile_mgr->profile_connected = false;
-        TRACE(0,"BT disconnected!!!");
+        TRACE(0,"[0]BT disconnected!!!");
 
 #ifdef GFPS_ENABLED
         if (gfps_is_last_response_pending())
@@ -4098,9 +4098,17 @@ void app_bt_profile_connect_manager_hf(int id, btif_hf_channel_t* Chan, struct h
             gfps_enter_connectable_mode_req_handler(NULL);
         }
 #endif
-		ibrt_ctrl_t *p_ibrt_ctrl = app_tws_ibrt_get_bt_ctrl_ctx();
-		if (p_ibrt_ctrl->nv_role == IBRT_MASTER)
-			media_PlayAudio(AUD_ID_BT_DIS_CONNECT, id);
+        if(app_tws_ibrt_tws_link_connected())
+        {
+            if(app_ibrt_if_is_ui_master())
+            {
+                media_PlayAudio(AUD_ID_BT_DIS_CONNECT, id);
+            }
+        }
+        else
+        {
+            media_PlayAudio(AUD_ID_BT_DIS_CONNECT, id);
+        }
 #ifdef __INTERCONNECTION__
         app_interconnection_disconnected_callback();
 #endif
@@ -4389,9 +4397,17 @@ void app_bt_profile_connect_manager_a2dp(int id, a2dp_stream_t *Stream, const   
             gfps_enter_connectable_mode_req_handler(NULL);
         }
 #endif
-		ibrt_ctrl_t *p_ibrt_ctrl = app_tws_ibrt_get_bt_ctrl_ctx();
-		if (p_ibrt_ctrl->nv_role == IBRT_MASTER)
-			media_PlayAudio(AUD_ID_BT_DIS_CONNECT, id);
+        if(app_tws_ibrt_tws_link_connected())
+        {
+            if(app_ibrt_if_is_ui_master())
+            {
+                media_PlayAudio(AUD_ID_BT_DIS_CONNECT, id);
+            }
+        }
+        else
+        {
+            media_PlayAudio(AUD_ID_BT_DIS_CONNECT, id);
+        }
 #ifdef __INTERCONNECTION__
         app_interconnection_disconnected_callback();
 #endif
