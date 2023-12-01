@@ -274,7 +274,7 @@ void app_ship_mode_timer_init(void)
 		if(app_ship_mode_timer != NULL)
 		{
 			osTimerStop(app_ship_mode_timer);
-			osTimerStart(app_ship_mode_timer, 500);
+			osTimerStart(app_ship_mode_timer, 1000);
 		}
 	}
 }
@@ -289,6 +289,14 @@ void user_play_battery_low_tone(void)
 	{
 		media_PlayAudio(AUD_ID_BT_BAT_LOW, 0);
 		T300s_count = 0;
+	}
+}
+
+void user_set_poweroff_led_indication(void)
+{
+	if(app_status_indication_get() != APP_STATUS_INDICATION_POWEROFF)
+	{
+		app_status_indication_set(APP_STATUS_INDICATION_POWEROFF);
 	}
 }
 
@@ -476,6 +484,7 @@ void user_do_poweroff_after_disconnect(void)
 					if(user_ibrt_struct.disconnect_mobile_flag && disconnect_time >= 330)
 					{                            
 						disconnect_time = 0;
+						user_set_poweroff_led_indication();
 						user_app_sync_enter_shipmode();
 						app_ship_mode_timer_init();
 					}
@@ -499,7 +508,8 @@ void user_do_poweroff_after_disconnect(void)
 				if(user_ibrt_struct.disconnect_mobile_flag && disconnect_time >= 330)
 				{
 					disconnect_time = 0;
-					user_app_enter_shipmode();
+					user_set_poweroff_led_indication();
+					app_ship_mode_timer_init();
 				}
 			}
 			else

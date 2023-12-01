@@ -600,7 +600,8 @@ POSSIBLY_UNUSED static void user_box_uart_data_handle(uint8_t *buf, uint8_t len)
                 if(get_bt_drv_init_status())
                 {
                     user_ibrt_struct.full_charger_flag = true;
-                    user_app_enter_shipmode();
+                    user_set_poweroff_led_indication();
+                    app_ship_mode_timer_init();
                 }
                 break;
             case BOX_UART_AG_PAIR:

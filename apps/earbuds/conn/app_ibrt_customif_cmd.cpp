@@ -646,6 +646,7 @@ void app_ibrt_customif_action_status_send_hander(uint16_t rsp_seq, uint8_t *p_bu
             TRACE(0, "SYNC_ENTER_SHIP_MODE -:%d", p_buff[2]);
             if(p_buff[1] == true)
             {
+                user_set_poweroff_led_indication();
                 user_app_enter_shipmode();
             }
             else
@@ -654,6 +655,7 @@ void app_ibrt_customif_action_status_send_hander(uint16_t rsp_seq, uint8_t *p_bu
                 {
                     if(app_tws_ibrt_tws_link_connected())
                     {
+                        user_set_poweroff_led_indication();
                         user_app_enter_shipmode();
                     }
                 }

@@ -495,6 +495,7 @@ int app_battery_handle_process_normal(uint32_t status,  union APP_BATTERY_MSG_PR
             osTimerStop(app_battery_timer);
 #ifdef JX_29506_BATTERY_MANAGER
             user_app_role_switch_before_shutdown();
+            user_set_poweroff_led_indication();
             app_ship_mode_timer_init();
 #else
             app_shutdown();
