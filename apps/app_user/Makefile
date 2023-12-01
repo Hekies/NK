@@ -16,6 +16,7 @@ subdir-ccflags-y += -Iservices/ux/common/ibrt/ibrt_middleware/inc \
 					-Iservices/communication \
 					-Iservices/norflash_api \
 					-Iservices/nv_section/factory_section \
+					-Iservices/tota_v2 \
 					-Iplatform/drivers/bt \
 					-Iservices/ux/common/ibrt/ibrt_middleware/inc \
 					-Iservices/ux/common/ibrt/app_ibrt/inc \

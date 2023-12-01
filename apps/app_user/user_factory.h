@@ -1,0 +1,64 @@
+#ifndef USER_FACTORY_H
+#define USER_FACTORY_H
+
+typedef enum {
+    USER_MODE,
+    PRODUCT_TEST_MODE,
+}FACTORY_MODE_T;
+
+typedef enum {
+    EARBUD_COMMAND = 0x5A,
+    EARBUD_RESPONSE = 0x5B,
+    BOX_COMMAND = 0xAA,
+    BOX_RESPONSE = 0xAB,
+}COMMU_TYPE_T;
+
+typedef enum {
+    LEFT_DEVICE,
+    RIGHT_DEVICE,
+    BOX_DEVICE,
+    BOTH_DEVICE,
+}COMMU_DEVICE_ID_T;
+
+typedef enum
+{
+	MIC_TEST_NS9_OPEN,
+	MIC_TEST_NS9_CLOSE,
+} app_factory_mic_code_e;
+
+
+typedef enum  {
+    COMMU_SUCCESS = 0,
+    POINT_NULL_ERROR,
+    LENTH_ERROR,
+    HEARD_ERROR,
+    TYPE_ERROR,
+    TAIL_ERROR,
+    ID_ERROR,
+    SIDE_ERROR,
+    SEND_ERROR,
+    IN_PROGRESS_ERROR = 0xF9,
+    INCORRECT_STATE_ERROR,
+    INVALID_PARAMETER_ERROR,
+    INSUFFICIENT_RESOURCES_ERROR,
+    CHECKSUM_ERROR,
+    COMMAND_NOT_SUPPORTED_ERROR,
+}COMMU_ERROR_CODE_T;
+
+typedef enum {
+    RESERVED_0,
+    RESERVED_1,
+
+    SET_TALK_MIC_NS9_CMD = 0x20,
+    GET_TALK_MIC_CMD,
+
+    SET_FACTORY_MODE_CMD = 0x40,
+    GET_FACTORY_MODE_CMD,
+
+}COMMU_CMD_T;
+
+
+uint8_t user_commu_parse(uint8_t *buf, uint16_t len);
+
+
+#endif //USER_FACTORY_H

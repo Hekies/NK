@@ -37,6 +37,7 @@ subdir-ccflags-y += -Iplatform/drivers/ana \
                     -Iplatform/hal \
                     -Iservices/bluedroid/adapter/src \
                     -Iapps/key \
+                    -Iapps/app_user \
                     -Iservices/ux/common/ibrt/ibrt_middleware/inc  \
                     -Iservices/audio_bt \
                     -Iservices/audio_eq \

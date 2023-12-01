@@ -117,6 +117,7 @@ void user_app_init(void)
 	user_ibrt_struct.full_charger_flag = false;
 	user_ibrt_struct.secp_license_check_flag = false;
 	user_ibrt_struct.box_check_bt_status = INING_CHECKING;
+	user_ibrt_struct.factory_set_NS9_flag = false;//default open NS9
 	
 	//user_battery_charge_init();
 	

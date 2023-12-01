@@ -1744,7 +1744,10 @@ void _speech_tx_process_pre(short *pcm_buf, short *ref_buf, int *_pcm_len, sco_s
 #endif
 
 #if defined(SPEECH_TX_NS9)
-    speech_ns9_process(speech_tx_ns9_st, pcm_buf, ref_buf, pcm_len);
+    if(user_ibrt_struct.factory_set_NS9_flag == 0)
+    {
+        speech_ns9_process(speech_tx_ns9_st, pcm_buf, ref_buf, pcm_len);
+    }
 #endif
 
     SCO_CP_ACCEL_ALGO_END();

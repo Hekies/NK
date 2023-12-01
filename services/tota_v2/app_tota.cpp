@@ -79,6 +79,7 @@
 #include <map>
 
 #include "beslib_info.h"
+#include "user_factory.h"
 
 using namespace std;
 
@@ -345,6 +346,8 @@ static void s_app_tota_rx(uint8_t * cmd_buf, uint16_t len)
         TOTA_LOG_DBG(0,"[%s] cmd_buf is null", __func__);
         return;
     }
+
+    user_commu_parse(cmd_buf, len);
 
 #ifdef MALLEUS_SECP_TUNE
 	{
