@@ -66,6 +66,12 @@ typedef enum
     BOX_UART_NUM,
 }user_box_uart_cmd;
 
+typedef enum
+{
+    OUT_CHECKING = 0,
+    INING_CHECKING,
+}user_box_check_bt_status;
+
 typedef struct
 {
     user_box_uart_head box_head;

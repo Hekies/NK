@@ -1497,9 +1497,9 @@ FRAM_TEXT_LOC uint32_t bt_sbc_player_more_data(uint8_t *buf, uint32_t len)
 #endif
 #endif
     //入盒mute
-	if(is_bt_in_box())
+	if(is_bt_in_box() && user_ibrt_struct.box_check_bt_status == INING_CHECKING)
 	{
-	TRACE(0,"sbc mute....................");
+        TRACE(0,"sbc mute....................");
 		memset(buf, 0, len);
 	}
 

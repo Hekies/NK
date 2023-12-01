@@ -214,6 +214,7 @@ void user_box_put_out_event(APP_KEY_STATUS *status, void *param)
 {
     TRACE(0, "[USER][BOX] %d ---->what action", user_box_get_box_action());
     TRACE(0, "[USER][BOX] %d ---->flag", user_ibrt_struct.full_charger_flag);
+    user_ibrt_struct.box_check_bt_status = OUT_CHECKING;
 	if(user_box_get_box_action() == FETCHOUT_BOX_ACTION) {
 		TRACE(1,"[USER][BOX] %s ---->FETCHOUT_BOX_ACTION return!",__func__);
 		return;
@@ -557,6 +558,7 @@ POSSIBLY_UNUSED static void user_box_uart_data_handle(uint8_t *buf, uint8_t len)
 {
     TRACE(1,"user_box_uart_data_handle");
     static user_box_cmd_rcv_s box_cmd_receive;
+    static uint8_t check_bt_status_cnt = 0;
 	if(buf == NULL){
         TRACE(1,"BOX buf null return!");
 		return ;
@@ -616,6 +618,12 @@ POSSIBLY_UNUSED static void user_box_uart_data_handle(uint8_t *buf, uint8_t len)
 
                 break;
             case BOX_UART_BT_STATUS:
+                check_bt_status_cnt++;
+                if(check_bt_status_cnt > 3)
+                {
+                    user_ibrt_struct.box_check_bt_status = INING_CHECKING;
+                    check_bt_status_cnt = 0;
+                }
                 break;
             case BOX_UART_DUT_MODE:
                 TRACE(1,"BOX_UART_DUT_MODE");
@@ -877,19 +885,21 @@ void user_box_in_out_check(void){
         }
     }
     else{ //IN_BOX
-        put_in_cnt++;
-        put_out_cnt = 0;
-        if(put_in_cnt >= 1){ //750MS
-            put_in_cnt = 1;
-            if(!is_bt_in_box()){
-                TRACE(2,"put in!!! ");
-                set_bt_in_box(IN_BOX);
-                app_ibrt_customif_action_status_send(NULL,IN_OUT_BOX_STATUS);
-                user_box_in_out_event(BOX_UART_PUT_IN);
+        if(user_ibrt_struct.box_check_bt_status == INING_CHECKING)
+        {
+            put_in_cnt++;
+            put_out_cnt = 0;
+            if(put_in_cnt >= 1){ //750MS
+                put_in_cnt = 1;
+                if(!is_bt_in_box()){
+                    TRACE(2,"put in!!! ");
+                    set_bt_in_box(IN_BOX);
+                    app_ibrt_customif_action_status_send(NULL,IN_OUT_BOX_STATUS);
+                    user_box_in_out_event(BOX_UART_PUT_IN);
+                }
             }
         }
     }
-
 }
 
 #define TWSSWITCH_DEBOUNCE 3
