@@ -41,8 +41,8 @@ export JX_29506_BATTERY_MANAGER ?= 1
 export MOD_USER_ROLE_SWITCH ?= 1
 
 export USE_TRACE_ID ?= 0
-export BLE ?= 1
-export BLE_V2 ?= 1
+export BLE ?= 0
+export BLE_V2 ?= 0
 export OTA_CODE_OFFSET = 0x10000
 endif
 
