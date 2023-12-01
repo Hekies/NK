@@ -342,9 +342,7 @@ int app_status_battery_report(uint8_t level)
 int app_status_battery_report(uint8_t level)
 {
 #if defined(__BTIF_EARPHONE__)
-#ifndef JX_29506_PAIR_HANDLE
-    app_10_second_timer_check();
-#endif //JX_29506_PAIR_HANDLE
+    // app_10_second_timer_check();
 #endif
 #ifdef JX_29506_BATTERY_MANAGER
     if(app_tws_ibrt_tws_link_connected())
@@ -381,28 +379,6 @@ APP_BATTERY_MV_T user_get_battery_currvolt(void)
 }
 
 #ifdef JX_29506_BATTERY_MANAGER
-static void app_battery_pd_handler(void const *param);
-osTimerDef(APP_BATTERY_PD, app_battery_pd_handler);
-static osTimerId app_battery_pd_timer = NULL;
-
-void app_battery_pd_open(void)
-{
-    if(app_battery_pd_timer == NULL)
-    {
-        app_battery_pd_timer = osTimerCreate (osTimer(APP_BATTERY_PD), osTimerOnce, NULL);
-        if(app_battery_pd_timer != NULL)
-        {
-            osTimerStop(app_battery_pd_timer);
-            osTimerStart(app_battery_pd_timer, 100);
-        }
-    }
-}
-
-static void app_battery_pd_handler(void const *param)
-{
-    app_shutdown();
-}
-
 uint8_t app_battery_get_peer_battery_percent(void)
 {
     user_ibrt_struct.app_peer_battery_percent /= 5;

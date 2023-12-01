@@ -4082,9 +4082,6 @@ void app_bt_profile_connect_manager_hf(int id, btif_hf_channel_t* Chan, struct h
 #ifdef GFPS_ENABLED
         app_gfps_read_rpa_when_bt_connect(&curr_device->remote);
 #endif
-#ifdef JX_29506_PAIR_HANDLE
-        app_stop_10_second_timer(APP_PAIRING_TIMEOUT_TIMER_ID);
-#endif //JX_29506_PAIR_HANDLE
     }
 
     if (profile_mgr->profile_connected &&
@@ -4376,9 +4373,6 @@ void app_bt_profile_connect_manager_a2dp(int id, a2dp_stream_t *Stream, const   
 #ifdef GFPS_ENABLED
         app_gfps_read_rpa_when_bt_connect(&curr_device->remote);
 #endif
-#ifdef JX_29506_PAIR_HANDLE
-        app_stop_10_second_timer(APP_PAIRING_TIMEOUT_TIMER_ID);
-#endif //JX_29506_PAIR_HANDLE
     }
 
     if (profile_mgr->profile_connected &&
