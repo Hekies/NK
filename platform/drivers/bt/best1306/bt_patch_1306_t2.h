@@ -11,28 +11,28 @@ const uint32_t bt_patch_1306_t2[] = {
     0x23fa9307,
     0x00000001,
     0xa0027d4c,
-    0xc000b4c5,
+    0xc000b4f5,
     0x00000001,
     0xa004b7b9,
     0xc000b375,
     0x00000001,
     0xa006b050,
-    0xc000b4d9,
+    0xc000b509,
     0x00000001,
     0xa0035400,
-    0xc000b4ed,
+    0xc000b51d,
+    0x00000001,
+    0xa006f3a4,
+    0xc000b529,
+    0x00000002,
+    0xa0070370,
+    0xbf00e00a,
+    0x00000001,
+    0xa0072734,
+    0xc000b545,
     0x00000001,
     0xa0082eed,
     0xc000b3fd,
-    0x00000000,
-    0x00000000,
-    0x00000000,
-    0x00000000,
-    0x00000000,
-    0x00000000,
-    0x00000000,
-    0x00000000,
-    0x00000000,
     0x00000000,
     0x00000000,
     0x00000000,
@@ -205,11 +205,11 @@ const uint32_t bt_patch_1306_t2[] = {
     0x00000000,
     0xc000b370,
     0x00000334,
-    0x00000218,
-    0xc000b588,
-    0x0000054c,
+    0x00000278,
+    0xc000b5e8,
+    0x000005ac,
     0x00000004,
-    0xc000b58c,
+    0xc000b5ec,
     0x00000000,
     0x00004770,
     0x4606b470,
@@ -240,24 +240,24 @@ const uint32_t bt_patch_1306_t2[] = {
     0x462bd106,
     0x46314622,
     0xf0004638,
-    0xbdf8f8b1,
+    0xbdf8f8d9,
     0xf0002101,
-    0x280cf8c5,
+    0x280cf8dd,
     0x2002d1f3,
     0xbf00e7f7,
     0xc0008124,
     0x4c13b510,
     0x21002234,
     0xf0004620,
-    0xf44ff897,
+    0xf44ff8af,
     0x4a10539f,
     0xf1042100,
     0xf0000028,
-    0x2364f887,
+    0x2364f8df,
     0xf1044a0d,
     0x46200130,
-    0xf880f000,
-    0xf86ef000,
+    0xf8d8f000,
+    0xf8c6f000,
     0x22034b0a,
     0x4b0a61da,
     0xf8832201,
@@ -286,33 +286,77 @@ const uint32_t bt_patch_1306_t2[] = {
     0xf04122ff,
     0xf2400101,
     0xf0006067,
-    0x4605f82d,
+    0x4605f86d,
     0xf0004620,
-    0x702cf861,
+    0x702cf871,
     0x6802b128,
     0x2001f8c5,
     0xf8a58883,
     0x46283005,
-    0xf82ef000,
+    0xf886f000,
     0xbf00e7e3,
     0xc0001a0c,
+    0x30cdf890,
+    0x02c3ebc3,
+    0xeb036dc3,
+    0x7d190382,
+    0xf8524a06,
+    0x7dda1021,
+    0x0208f042,
+    0xf89175da,
+    0x3301303c,
+    0x303cf881,
+    0xbf004770,
+    0xc00087d0,
     0x2bbe08ab,
     0x086dd900,
     0xf894b2ad,
     0xf61c319b,
-    0xbf00bc3e,
+    0xbf00bc26,
     0xd8012a02,
-    0xbdbaf65f,
+    0xbda2f65f,
     0x800cf8d6,
     0x0858ea5f,
-    0xbdbcf65f,
+    0xbda4f65f,
     0xf7ff4628,
-    0xf629ffbf,
-    0xbf00bfa1,
+    0xf629ffa7,
+    0xbf00bf89,
+    0xf894d103,
+    0x2b0030ca,
+    0xf663d001,
+    0xb401bf3c,
+    0xf7ff4620,
+    0xbc01ffc3,
+    0xbee7f663,
+    0xd0032b06,
+    0xd0012b07,
+    0xb8f4f667,
+    0xb912f667,
+    0x00000000,
+    0x4802b401,
+    0xbc014684,
+    0xbf004760,
+    0xa003b109,
+    0x4802b401,
+    0xbc014684,
+    0xbf004760,
+    0xa0087caf,
     0x4802b401,
     0xbc014684,
     0xbf004760,
     0xa008098d,
+    0x4802b401,
+    0xbc014684,
+    0xbf004760,
+    0xa003b509,
+    0x4802b401,
+    0xbc014684,
+    0xbf004760,
+    0xa004e90d,
+    0x4802b401,
+    0xbc014684,
+    0xbf004760,
+    0xa004d759,
     0x4802b401,
     0xbc014684,
     0xbf004760,
@@ -325,67 +369,47 @@ const uint32_t bt_patch_1306_t2[] = {
     0xbc014684,
     0xbf004760,
     0xa00812ad,
-    0x4802b401,
-    0xbc014684,
-    0xbf004760,
-    0xa0087caf,
-    0x4802b401,
-    0xbc014684,
-    0xbf004760,
-    0xa004e90d,
-    0x4802b401,
-    0xbc014684,
-    0xbf004760,
-    0xa003b109,
-    0x4802b401,
-    0xbc014684,
-    0xbf004760,
-    0xa003b509,
-    0x4802b401,
-    0xbc014684,
-    0xbf004760,
-    0xa004d759,
-    0x23091800,
+    0x23102400,
 };
 
 
 
 
-#define PATCH_RWIP_PATCH_FUNCTION_TABLE_FLUSH_TABLE_T2_ADDR                     0X0000003C
-#define PATCH_TABLE_COM_T2_ADDR                                                 0X00000048
+#define PATCH_RWIP_PATCH_FUNCTION_TABLE_FLUSH_TABLE_T2_ADDR                     0X00000060
+#define PATCH_TABLE_COM_T2_ADDR                                                 0X0000006C
 #define PATCH_SECTION_INFO_T2_ADDR                                              0X00000300
 #define __PATCH_COPY_INFO_START___T2_ADDR                                       0X00000308
 #define PATCH_TEXT_INFO_COM_T2_ADDR                                             0X00000308
 #define __PATCH_COPY_INFO_END___T2_ADDR                                         0X0000032C
 #define PATCH_BSS_INFO_COM_T2_ADDR                                              0X0000032C
-#define WORKMODE_PATCH_VERSION_T2_ADDR                                          0XC000B588
+#define WORKMODE_PATCH_VERSION_T2_ADDR                                          0XC000B5E8
 
 
 
-//commit 36b4e7b2c9fdead161b7c72717201c2eedd3e47d
-//Author: zhihangwang <zhihangwang@bestechnic.com>
-//Date:   Mon Sep 18 14:18:09 2023 +0800
-//    fix start ibrt tws link equal to MAX_NB_ACTIVE_ACL
+//commit 739b4acf377270babd3b967aaaf28681b1668ee2
+//Author: TianxuWu <tianxuwu@bestechnic.com>
+//Date:   Tue Oct 24 20:21:50 2023 +0800
+//    Remove assert for EM_ET_STATUS_SKIPPED_WAITING_TIME
 //    
-//    Change-Id: I2c8e842401b5151c6c30b97ef2dde1818edd27e8
+//    Change-Id: If86f5a7bd092bc28c7bb11db13f6a96dc9986da3
 
 #ifndef  BT_PATCH_T2_COMMIT_ID
-#define  BT_PATCH_T2_COMMIT_ID                              "commit 36b4e7b2c9fdead161b7c72717201c2eedd3e47d"
+#define  BT_PATCH_T2_COMMIT_ID                              "commit 739b4acf377270babd3b967aaaf28681b1668ee2"
 #endif
 #ifndef  BT_PATCH_T2_COMMIT_AUTHOR
-#define  BT_PATCH_T2_COMMIT_AUTHOR                          "Author: zhihangwang <zhihangwang@bestechnic.com>"
+#define  BT_PATCH_T2_COMMIT_AUTHOR                          "Author: TianxuWu <tianxuwu@bestechnic.com>"
 #endif
 #ifndef  BT_PATCH_T2_COMMIT_DATE
-#define  BT_PATCH_T2_COMMIT_DATE                            "Date:   Mon Sep 18 14:18:09 2023 +0800"
+#define  BT_PATCH_T2_COMMIT_DATE                            "Date:   Tue Oct 24 20:21:50 2023 +0800"
 #endif
 #ifndef  BT_PATCH_T2_COMMIT_MESSAGE
-#define  BT_PATCH_T2_COMMIT_MESSAGE                         "fix start ibrt tws link equal to MAX_NB_ACTIVE_ACL  Change-Id: I2c8e842401b5151c6c30b97ef2dde1818edd27e8 "
+#define  BT_PATCH_T2_COMMIT_MESSAGE                         "Remove assert for EM_ET_STATUS_SKIPPED_WAITING_TIME  Change-Id: If86f5a7bd092bc28c7bb11db13f6a96dc9986da3 "
 #endif
 #ifndef  BT_PATCH_T2_BUILD_TIME
-#define  BT_PATCH_T2_BUILD_TIME                             "2023-09-18 14:43:53"
+#define  BT_PATCH_T2_BUILD_TIME                             "2023-10-24 20:23:10"
 #endif
 #ifndef  BT_PATCH_T2_BUILD_OWNER
-#define  BT_PATCH_T2_BUILD_OWNER                            "zhihangwang"
+#define  BT_PATCH_T2_BUILD_OWNER                            "TianxuWu"
 #endif
 
 #endif
