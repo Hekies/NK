@@ -276,7 +276,7 @@ void app_ship_mode_timer_init(void)
 		if(app_ship_mode_timer != NULL)
 		{
 			osTimerStop(app_ship_mode_timer);
-			osTimerStart(app_ship_mode_timer, 3000);
+			osTimerStart(app_ship_mode_timer, 1500);
 		}
 	}
 }
