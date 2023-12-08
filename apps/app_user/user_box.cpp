@@ -25,6 +25,7 @@
 #include "app_tws_ibrt_cmd_handler.h"
 #include "user_key.h"
 #include "app_battery.h"
+#include "pmu.h"
 //#include "app_ibrt_customif_ui.h"
 #if defined(IBRT_CORE_V2_ENABLE)
 #include "app_tws_ibrt_conn_api.h"
@@ -65,6 +66,10 @@ static osTimerId app_open_box_timer = NULL;
 static void app_close_box_handler(void const *param);
 osTimerDef(APP_CLOSE_BOX, app_close_box_handler);
 static osTimerId app_close_box_timer = NULL;
+
+static void app_enter_freeman_handler(void const *param);
+osTimerDef(APP_FREE_MAN, app_enter_freeman_handler);
+static osTimerId app_free_man_timer = NULL;
 
 POSSIBLY_UNUSED static void user_box_uart_main_func_init(USER_BOX_UART_FUNC_MAIN handler)
 {
@@ -314,6 +319,7 @@ void user_box_clear_all_pair_event(APP_KEY_STATUS *status, void *param)
 	TRACE(1,"%s ---->",__func__);
 
 	user_clear_all_device_record();
+    app_reset();
 }
 
 void user_box_enter_dut_event(APP_KEY_STATUS *status, void *param)
@@ -554,6 +560,27 @@ static void app_close_box_handler(void const *param)
     user_box_close_box_event(NULL, NULL);
 }
 
+void app_free_man_open(void)
+{
+    if(app_free_man_timer == NULL)
+    {
+        app_free_man_timer = osTimerCreate(osTimer(APP_FREE_MAN), osTimerOnce, NULL);
+        if(app_free_man_timer != NULL)
+        {
+            osTimerStop(app_free_man_timer);
+            osTimerStart(app_free_man_timer, 3000);
+        }
+    }
+}
+
+static void app_enter_freeman_handler(void const *param)
+{
+    TRACE(0, "app_enter_freeman_handler");
+    hal_sw_bootmode_clear(HAL_SW_BOOTMODE_REBOOT);
+    hal_sw_bootmode_set(HAL_SW_BOOTMODE_RESET_FREE_MAN);
+    pmu_reboot();
+}
+
 POSSIBLY_UNUSED static void user_box_uart_data_handle(uint8_t *buf, uint8_t len)
 {
     TRACE(1,"user_box_uart_data_handle");
@@ -609,8 +636,8 @@ POSSIBLY_UNUSED static void user_box_uart_data_handle(uint8_t *buf, uint8_t len)
             case BOX_UART_AG_PAIR:
                 if(get_bt_drv_init_status())
                 {
-                user_disconnected_all_mobile_link();
-                user_box_enter_bt_pair_event(NULL,NULL);
+                    user_disconnected_all_mobile_link();
+                    user_box_enter_bt_pair_event(NULL,NULL);
                 }
                 break;
             case BOX_UART_CLEAR_RESET:
@@ -652,7 +679,9 @@ POSSIBLY_UNUSED static void user_box_uart_data_handle(uint8_t *buf, uint8_t len)
                 break;
             case BOX_UART_FREEMAN_MODE:
                 TRACE(1,"BOX_UART_FREEMAN_MODE");
-                app_ibrt_if_test_enter_freeman();
+                user_clear_all_device_record();
+                nv_record_ddbrec_clear_all_bt_paired_list();
+                app_free_man_open();
                 break;
             case BOX_UART_CHARGE_CONTROL:
 

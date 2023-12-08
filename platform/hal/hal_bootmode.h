@@ -39,7 +39,8 @@ extern "C" {
 #define HAL_SW_BOOTMODE_RAM_BOOT                (1 << 14)
 #define HAL_SW_BOOTMODE_FLASH_BOOT              (1 << 15)
 #define HAL_SW_BOOTMODE_REBOOT                  (1 << 16)
-#define HAL_SW_BOOTMODE_ROM_RESERVED_17         (1 << 17)
+// #define HAL_SW_BOOTMODE_ROM_RESERVED_17         (1 << 17)
+#define HAL_SW_BOOTMODE_RESET_FREE_MAN          (1 << 17)
 #define HAL_SW_BOOTMODE_FORCE_USB_PLUG_IN       (1 << 18)
 #define HAL_SW_BOOTMODE_POWER_DOWN_WAKEUP       (1 << 19)
 

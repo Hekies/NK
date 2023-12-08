@@ -337,6 +337,7 @@ enum APP_POWERON_CASE_T {
     APP_POWERON_CASE_BOTHSCAN,
     APP_POWERON_CASE_CHARGING,
     APP_POWERON_CASE_FACTORY,
+    APP_POWERON_CASE_FREEMAN,
     APP_POWERON_CASE_TEST,
     APP_POWERON_CASE_INVALID,
 
@@ -2095,6 +2096,7 @@ int app_init(void)
 
     int nRet = 0;
     int32_t secp_ret = 0;
+    uint8_t is_poweron_reboot = 0;
     struct nvrecord_env_t *nvrecord_env;
 #if defined(IGNORE_POWER_ON_KEY_DURING_BOOT_UP)
     bool need_check_key = false;
@@ -2276,6 +2278,14 @@ osPriority formerPriority = osThreadGetPriority(app_thread_id);
         TRACE(0,"To enter TOTA mode!!!");
     }
 #endif
+
+    if(hal_sw_bootmode_get() & HAL_SW_BOOTMODE_RESET_FREE_MAN)
+    {
+        hal_sw_bootmode_clear(HAL_SW_BOOTMODE_RESET_FREE_MAN);
+        pwron_case = APP_POWERON_CASE_FREEMAN;
+        need_check_key = false;
+        is_poweron_reboot = 1;
+    }
 
 #if !defined(IS_CUSTOM_UART_APPLICATION_ENABLED)
 #ifdef APP_UART_MODULE
@@ -2689,7 +2699,14 @@ osPriority formerPriority = osThreadGetPriority(app_thread_id);
         }
         else
         {
-            pwron_case = APP_POWERON_CASE_NORMAL;
+            if(is_poweron_reboot == 1)
+            {
+                pwron_case = APP_POWERON_CASE_FREEMAN;
+            }
+            else
+            {
+                pwron_case = APP_POWERON_CASE_NORMAL;
+            }
         }
         if (pwron_case != APP_POWERON_CASE_INVALID && pwron_case != APP_POWERON_CASE_DITHERING){
             TRACE(1,"power on case:%d\n", pwron_case);
@@ -2730,6 +2747,12 @@ osPriority formerPriority = osThreadGetPriority(app_thread_id);
 #endif
             switch (pwron_case) {
                 case APP_POWERON_CASE_CALIB:
+                    break;
+                case APP_POWERON_CASE_FREEMAN:
+                    TRACE(0,"APP_POWERON_CASE_FREEMAN");
+                    nv_record_ddbrec_clear_all_bt_paired_list();
+                    app_ibrt_if_test_enter_freeman();
+                    user_ibrt_struct.freeman_flag = true;
                     break;
                 case APP_POWERON_CASE_BOTHSCAN:
                     app_status_indication_set(APP_STATUS_INDICATION_BOTHSCAN);

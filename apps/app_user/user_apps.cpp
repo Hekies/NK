@@ -118,7 +118,7 @@ void user_app_init(void)
 	user_ibrt_struct.secp_license_check_flag = false;
 	user_ibrt_struct.box_check_bt_status = INING_CHECKING;
 	user_ibrt_struct.factory_set_NS9_flag = false;//default open NS9
-	
+	user_ibrt_struct.freeman_flag = false;
 	//user_battery_charge_init();
 	
 	const struct HAL_IOMUX_PIN_FUNCTION_MAP PGIO_OUT_0 = {
@@ -339,7 +339,6 @@ void user_clear_all_device_record(void)
 	user_disconnected_all_mobile_link();
 	nv_record_flash_flush();
 	app_ibrt_nvrecord_delete_all_bt_pairing_record();
-	app_reset();
 }
 
 void user_check_led_status(void)
