@@ -469,6 +469,13 @@ void user_check_led_status(void)
 					app_status_indication_set(APP_STATUS_INDICATION_POWEROFF);
 				}
 			}
+			if(user_ibrt_struct.freeman_flag == true && p_ibrt_ctrl->access_mode == BTIF_BAM_GENERAL_ACCESSIBLE)
+			{
+				if(app_status_indication_get() != APP_STATUS_INDICATION_BOTHSCAN)
+				{
+					app_status_indication_set(APP_STATUS_INDICATION_BOTHSCAN);
+				}
+			}
 		}
 	}
 }
