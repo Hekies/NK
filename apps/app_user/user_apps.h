@@ -20,6 +20,7 @@ int app_ibrt_nvrecord_get_mobile_record(void);
 void user_disconnected_all_mobile_link(void);
 void user_clear_all_device_record(void);
 void user_set_poweroff_led_indication(void);
+void user_tws_connect_event(void);
 /******************************************************************************/
 
 #endif //_USER_APPS_H_

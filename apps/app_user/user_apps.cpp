@@ -560,6 +560,11 @@ void user_check_hfp_status(void)
 	}
 }
 
+void user_tws_connect_event(void)
+{
+	app_ibrt_customif_action_status_send(NULL, IN_OUT_BOX_STATUS);//TWS sync box status
+}
+
 static osTimerId app_process_timer = NULL;
 static void user_app_time_process(void const *param);
 osTimerDef (APP_PROCESS_TIMER_ID, user_app_time_process);

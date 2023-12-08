@@ -41,6 +41,7 @@
 #include "app_ibrt_debug.h"
 #include "earbud_profiles_api.h"
 #include "earbud_ux_api.h"
+#include "user_apps.h"
 #ifdef MEDIA_PLAYER_SUPPORT
 #include "app_media_player.h"
 #endif
@@ -489,6 +490,9 @@ void app_ibrt_customif_tws_on_acl_state_changed(ibrt_conn_tws_conn_state_event *
     switch (state->state.acl_state)
     {
         case IBRT_CONN_ACL_CONNECTED:
+            break;
+        case IBRT_CONN_ACL_PROFILES_CONNECTED:
+            user_tws_connect_event();
             break;
         case IBRT_CONN_ACL_DISCONNECTED:
             break;
