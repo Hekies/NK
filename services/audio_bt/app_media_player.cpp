@@ -829,8 +829,6 @@ void media_PlayAudio(AUD_ID_ENUM id,uint8_t device_id)
     {
         return;
     }
-    if(is_bt_in_box())
-        return;
 
     bool isLocalPlaying = true;
 
@@ -1287,6 +1285,12 @@ void media_runtime_audio_prompt_update(uint16_t id, uint8_t** ptr, uint32_t* len
 #else
     uint8_t *sound_data = NULL;
     uint32_t length = 0;
+    
+    if(is_bt_in_box())
+    {
+        return;
+    }
+
     TRACE(0,"media_runtime_audio_prompt_update %02x",id);
     switch (id) {
     case AUD_ID_POWER_ON:
