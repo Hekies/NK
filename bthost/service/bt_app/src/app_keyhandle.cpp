@@ -881,10 +881,11 @@ void bt_key_handle_func_doubleclick(void)
 void bt_key_handle_func_tripleclick(void)
 {
     TRACE(0,"%s enter",__func__);
-    CALL_STATE_E call_state = app_bt_get_call_state();
+    HFCALL_MACHINE_ENUM hfcall_machine = app_get_hfcall_machine();
     PLAYBACK_INFO_T* playback_info = app_bt_get_music_playback_info();
 
-    if(call_state == CALL_STATE_IDLE)
+    if(hfcall_machine == HFCALL_MACHINE_CURRENT_IDLE 
+        || hfcall_machine == HFCALL_MACHINE_CURRENT_IDLE_ANOTHER_IDLE)
     {
         switch(playback_info->playback_status)
         {
