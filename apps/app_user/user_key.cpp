@@ -26,7 +26,7 @@ const APP_KEY_HANDLE user_ibrt_key_cfg[] = {
 
 void app_play_touch_tone(APP_KEY_STATUS *status, void *param)
 {
-    media_PlayAudio(AUD_ID_BT_WARNING, 0);
+    media_PlayAudio(AUD_ID_BT_TOUCH, 0);
 }
 
 void app_tws_ibrt_key_search_ui(APP_KEY_STATUS *status, void *param)

@@ -258,6 +258,7 @@ enum sound_id {
     BT_VOL_MAX,
     BT_VOL_MIN,
     BT_BAT_LOW,
+    BT_TOUCH,
 #endif //JX_29506_PROMPT
     CHARGE_PLEASE,
     CHARGE_FINISH,
@@ -380,6 +381,7 @@ static const media_sound_map_t media_sound_map_en[] =
     SOUND_ITEM_DEF(EN_, BT_VOL_MAX),
     SOUND_ITEM_DEF(EN_, BT_VOL_MIN),
     SOUND_ITEM_DEF(EN_, BT_BAT_LOW),
+    SOUND_ITEM_DEF(EN_, BT_TOUCH),
 #endif //JX_29506_PROMPT
     SOUND_ITEM_DEF(EN_, CHARGE_PLEASE),
     SOUND_ITEM_DEF(EN_, CHARGE_FINISH),
@@ -664,6 +666,7 @@ static bool is_prompt_playing_handling_locally(AUD_ID_ENUM promptId)
         case AUD_ID_POWER_OFF:
         case AUD_ID_BT_BAT_LOW:
         case AUD_ID_BT_WARNING:
+        case AUD_ID_BT_TOUCH:
             return true;
         default:
             return false;
@@ -1343,6 +1346,11 @@ void media_runtime_audio_prompt_update(uint16_t id, uint8_t** ptr, uint32_t* len
     case AUD_ID_BT_BAT_LOW:
         get_sound_id_info(BT_BAT_LOW, &sound_data, &length);
         break;
+
+    case AUD_ID_BT_TOUCH:
+        get_sound_id_info(BT_TOUCH, &sound_data, &length);
+        break;
+
 #endif //JX_29506_PROMPT
     case AUD_ID_BT_CHARGE_PLEASE:
         get_sound_id_info(CHARGE_PLEASE, &sound_data, &length);

@@ -134,7 +134,7 @@ const uint8_t EN_LANGUAGE_SWITCH[] = {
 };
 
 const uint8_t EN_BT_WARNING[] = {
-#include "res/en/JBL_touch_16000.txt"
+// #include "res/en/JBL_touch_16000.txt"
 // #include "res/en/SOUND_WARNING.txt"
 };
 
@@ -179,6 +179,10 @@ const uint8_t EN_BT_VOL_MIN[] = {
 
 const uint8_t EN_BT_BAT_LOW[] = {
 #include "res/en/BatteryLow_16000_16000.txt"
+};
+
+const uint8_t EN_BT_TOUCH[] = {
+#include "res/en/JBL_touch_16000.txt"
 };
 #endif //JX_29506_PROMPT
 
