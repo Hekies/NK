@@ -763,16 +763,20 @@ bool app_ibrt_customif_extra_incoming_conn_req_callback(const bt_bdaddr_t* incom
 bool app_ibrt_customif_custom_disallow_reconnect_callback(const bt_bdaddr_t* addr, const uint16_t active_event)
 {
     ibrt_mobile_info_t *p_mobile_info = app_ibrt_conn_get_mobile_info_ext();
-    // TRACE(0, "[app_ibrt_customif_custom_disallow_reconnect_callback]:%d", app_tws_ibrt_mobile_link_connected(&p_mobile_info->mobile_addr));
+    ibrt_ctrl_t *p_ibrt_ctrl = app_tws_ibrt_get_bt_ctrl_ctx();
+
     if(app_tws_ibrt_mobile_link_connected(&p_mobile_info->mobile_addr) == 0)
     {
         if(app_status_indication_get() != APP_STATUS_INDICATION_CONNECTING
             && app_tws_ibrt_tws_link_connected()
             && app_ibrt_if_is_ui_master())
         {
-            user_ibrt_struct.current_led_status = APP_STATUS_INDICATION_CONNECTING;
-            app_ibrt_customif_led_status_send(NULL, 0);
-            app_status_indication_set(APP_STATUS_INDICATION_CONNECTING);
+            if(p_ibrt_ctrl->access_mode != BTIF_BAM_GENERAL_ACCESSIBLE)
+            {
+                user_ibrt_struct.current_led_status = APP_STATUS_INDICATION_CONNECTING;
+                app_ibrt_customif_led_status_send(NULL, 0);
+                app_status_indication_set(APP_STATUS_INDICATION_CONNECTING);
+            }
         }
     }
     LOG_I("tzx custom_ui reconnect dev addr: %02x:%02x:*:*:*:%02x, event:0x%02x",

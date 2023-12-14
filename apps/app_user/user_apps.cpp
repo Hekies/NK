@@ -357,7 +357,6 @@ void user_check_led_status(void)
 
 	app_battery_get_info(NULL, NULL, &app_battery_measure_status);
 
-	// TRACE(0, "user_check_led_status [app_battery_measure_status]%d", app_battery_measure_status);
 	TRACE(0, "user_check_led_status [user_box_get_box_action]:%d", user_box_get_box_action());
 
 	//低电且放电状态
@@ -370,6 +369,7 @@ void user_check_led_status(void)
 			{
 				TRACE(0, "[bat_low]led_blink");
 				app_status_indication_set(APP_STATUS_INDICATION_CHARGENEED);
+				goto exit;
 			}
 		}
 	}
@@ -381,7 +381,6 @@ void user_check_led_status(void)
 			//连接手机
 			if(app_tws_ibrt_mobile_link_connected(&p_mobile_info->mobile_addr))
 			{
-				// TRACE(0, "user_check_led_status [hfcall_machine]%d", hfcall_machine);
 				if(hfcall_machine == HFCALL_MACHINE_CURRENT_INCOMMING_ANOTHER_IDLE
 					|| hfcall_machine == HFCALL_MACHINE_CURRENT_3WAY_INCOMMING_ANOTHER_IDLE)
 				{
@@ -424,21 +423,27 @@ void user_check_led_status(void)
 				{
 					TRACE(0, "[master]tws con, ag pairing");
 					user_ibrt_struct.open_box_recconnect_flag = false;
-				}
-				else
-				{
-					TRACE(0, "[master]tws con, not ag pairing");
-					if(!user_ibrt_struct.open_box_recconnect_flag)
+					if(app_status_indication_get() != APP_STATUS_INDICATION_BOTHSCAN)
 					{
-						TRACE(0, "[master]open box, enter here???");
-						if(app_status_indication_get() != APP_STATUS_INDICATION_POWEROFF && user_get_battery_currvolt() > APP_BATTERY_LOW_VOLTAGE_MV)
-						{
-							user_ibrt_struct.current_led_status = APP_STATUS_INDICATION_POWEROFF;
-							app_ibrt_customif_led_status_send(NULL, 0);
-							app_status_indication_set(APP_STATUS_INDICATION_POWEROFF);
-						}
+						user_ibrt_struct.current_led_status = APP_STATUS_INDICATION_BOTHSCAN;
+						app_ibrt_customif_led_status_send(NULL, 0);
+						app_status_indication_set(APP_STATUS_INDICATION_BOTHSCAN);
 					}
 				}
+				// else
+				// {
+				// 	TRACE(0, "[master]tws con, not ag pairing");
+				// 	if(!user_ibrt_struct.open_box_recconnect_flag)
+				// 	{
+				// 		TRACE(0, "[master]open box, enter here???");
+				// 		if(app_status_indication_get() != APP_STATUS_INDICATION_POWEROFF && user_get_battery_currvolt() > APP_BATTERY_LOW_VOLTAGE_MV)
+				// 		{
+				// 			user_ibrt_struct.current_led_status = APP_STATUS_INDICATION_POWEROFF;
+				// 			app_ibrt_customif_led_status_send(NULL, 0);
+				// 			app_status_indication_set(APP_STATUS_INDICATION_POWEROFF);
+				// 		}
+				// 	}
+				// }
 			}
 		}
 		else
@@ -452,6 +457,33 @@ void user_check_led_status(void)
 		if(app_tws_ibrt_mobile_link_connected(&p_mobile_info->mobile_addr))
 		{
 			TRACE(0, "user_check_led_status [hfcall_machine]%d", hfcall_machine);
+			if(hfcall_machine == HFCALL_MACHINE_CURRENT_INCOMMING_ANOTHER_IDLE
+				|| hfcall_machine == HFCALL_MACHINE_CURRENT_3WAY_INCOMMING_ANOTHER_IDLE)
+			{
+				if(user_get_battery_currvolt() > APP_BATTERY_LOW_VOLTAGE_MV)
+				{
+					if(app_status_indication_get() != APP_STATUS_INDICATION_INCOMINGCALL)
+					{
+						app_status_indication_set(APP_STATUS_INDICATION_INCOMINGCALL);
+					}
+				}
+			}
+			else
+			{
+				if(user_get_battery_currvolt() > APP_BATTERY_LOW_VOLTAGE_MV)
+				{
+					if(hfcall_machine == HFCALL_MACHINE_CURRENT_CALLING_ANOTHER_IDLE
+						|| hfcall_machine == HFCALL_MACHINE_NUM
+						|| hfcall_machine == HFCALL_MACHINE_CURRENT_3WAY_HOLD_CALLING_ANOTHER_IDLE
+						|| hfcall_machine == HFCALL_MACHINE_CURRENT_IDLE_ANOTHER_IDLE)
+					{
+						if(app_status_indication_get() != APP_STATUS_INDICATION_CONNECTED)
+						{
+							app_status_indication_set(APP_STATUS_INDICATION_CONNECTED);
+						}
+					}
+				}
+			}
 		}
 		else
 		{
@@ -465,8 +497,11 @@ void user_check_led_status(void)
 			{
 				if(app_status_indication_get() != APP_STATUS_INDICATION_POWEROFF)
 				{
-					TRACE(0, "[led_status]tws discon, not ag pairing, led off");
-					app_status_indication_set(APP_STATUS_INDICATION_POWEROFF);
+					if(user_get_battery_currvolt() > APP_BATTERY_LOW_VOLTAGE_MV)
+					{
+						TRACE(0, "[led_status]tws discon, not ag pairing, led off");
+						app_status_indication_set(APP_STATUS_INDICATION_POWEROFF);
+					}
 				}
 			}
 			if(user_ibrt_struct.freeman_flag == true && p_ibrt_ctrl->access_mode == BTIF_BAM_GENERAL_ACCESSIBLE)
@@ -478,6 +513,8 @@ void user_check_led_status(void)
 			}
 		}
 	}
+exit:
+	TRACE(0, "[%s][end]", __func__);
 }
 
 void user_do_poweroff_after_disconnect(void)
