@@ -164,7 +164,6 @@ void user_box_put_in_event(APP_KEY_STATUS *status, void *param)
 		return;
 	}
 	app_ibrt_if_event_entry(APP_UI_EV_DOCK);
-	//user_app_role_switch_before_shutdown();
 	user_box_set_box_action(PUTIN_BOX_ACTION);
 
 	TRACE(1,"[USER][BOX] %s ---->IBRT_PUT_IN_EVENT",__func__);
@@ -199,8 +198,13 @@ void user_box_close_box_event(APP_KEY_STATUS *status, void *param)
 		TRACE(1,"[USER][BOX] %s ---->CLOSE_BOX_ACTION return!",__func__);
 		return;
 	}
-    // app_stop_10_second_timer(APP_PAIRING_TIMEOUT_TIMER_ID);
-	//app_stop_10_second_timer_all();
+    TRACE(0, "[user_box_close_box_event][is_bt_in_box]:%d", is_bt_in_box());
+    if(is_bt_in_box() == 0)
+    {
+        TRACE(0, "[bt not in box, resend]");
+        user_box_put_in_event(NULL, NULL);
+    }
+
     user_ibrt_struct.open_box_recconnect_flag = false;
     if(app_status_indication_get() != APP_STATUS_INDICATION_POWEROFF)
     {
@@ -646,7 +650,7 @@ POSSIBLY_UNUSED static void user_box_uart_data_handle(uint8_t *buf, uint8_t len)
                 break;
             case BOX_UART_BT_STATUS:
                 check_bt_status_cnt++;
-                if(check_bt_status_cnt > 3)
+                if(check_bt_status_cnt > 0)
                 {
                     user_ibrt_struct.box_check_bt_status = INING_CHECKING;
                     check_bt_status_cnt = 0;
@@ -977,7 +981,6 @@ void user_box_check_tws_switch_handle(void)
                     {
                         app_ui_user_role_switch(false);
                     }
-
                 }
             }
         }
