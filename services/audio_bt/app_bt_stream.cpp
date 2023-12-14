@@ -8013,7 +8013,7 @@ static uint8_t app_bt_stream_volumedown_generic(bool isToUpdateLocalVolumeLevel)
             if (prompt_id != AUD_ID_INVALID) {
                 TRACE(1, "AUD_ID=%d", prompt_id);
 #ifdef MEDIA_PLAYER_SUPPORT
-                media_PlayAudio(prompt_id, 0);
+                // media_PlayAudio(prompt_id, 0);
 #endif
             }
         }
@@ -8084,7 +8084,7 @@ static uint8_t app_bt_stream_volumedown_generic(bool isToUpdateLocalVolumeLevel)
             if (prompt_id != AUD_ID_INVALID) {
                 TRACE(1, "AUD_ID=%d", prompt_id);
 #ifdef MEDIA_PLAYER_SUPPORT
-                media_PlayAudio(prompt_id, 0);
+                // media_PlayAudio(prompt_id, 0);
 #endif
             }
         }

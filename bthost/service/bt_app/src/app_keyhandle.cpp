@@ -41,6 +41,7 @@
 #include "app_bt.h"
 #include "app_bt_func.h"
 #include "app_hfp.h"
+#include "app_ibrt_auto_test.h"
 #if defined(IBRT)
 #include "app_ibrt_internal.h"
 #include "earbud_profiles_api.h"
@@ -907,20 +908,33 @@ void bt_key_handle_func_tripleclick(void)
 
 void bt_key_handle_customer_volume(void)
 {
+    auto_test_state_t.bt_stream_state.local_volume = app_bt_stream_local_volume_get();
 #ifdef JX_29506_KEY_FUNC
     if(app_ibrt_if_is_left_side() == true && user_ibrt_struct.is_peer_key == true)
     {
-        app_audio_control_streaming_volume_down();
+        if(app_bt_stream_local_volume_get() != 0)
+        {
+            app_audio_control_streaming_volume_down();
+        }
     }
     else if(app_ibrt_if_is_left_side() == true && user_ibrt_struct.is_peer_key == false)
     {
-        app_audio_control_streaming_volume_up();
+        if(app_bt_stream_local_volume_get() != 16)
+        {
+            app_audio_control_streaming_volume_up();
+        }
     }else if(app_ibrt_if_is_right_side() == true && user_ibrt_struct.is_peer_key == true)
     {
-        app_audio_control_streaming_volume_up();
+        if(app_bt_stream_local_volume_get() != 16)
+        {
+            app_audio_control_streaming_volume_up();
+        }
     }else if(app_ibrt_if_is_right_side() == true && user_ibrt_struct.is_peer_key == false)
     {
-        app_audio_control_streaming_volume_down();
+        if(app_bt_stream_local_volume_get() != 0)
+        {
+            app_audio_control_streaming_volume_down();
+        }
     }
 #else
 #if defined(IBRT)
@@ -938,19 +952,32 @@ void bt_key_handle_customer_volume(void)
 
 void bt_key_handle_func_repeat(void)
 {
+    auto_test_state_t.bt_stream_state.local_volume = app_bt_stream_local_volume_get();
     if(app_ibrt_if_is_left_side() == true && user_ibrt_struct.is_peer_key == true)
     {
-        app_audio_control_streaming_volume_down();
+        if(app_bt_stream_local_volume_get() != 0)
+        {
+            app_audio_control_streaming_volume_down();
+        }
     }
     else if(app_ibrt_if_is_left_side() == true && user_ibrt_struct.is_peer_key == false)
     {
-        app_audio_control_streaming_volume_up();
+        if(app_bt_stream_local_volume_get() != 16)
+        {
+            app_audio_control_streaming_volume_up();
+        }
     }else if(app_ibrt_if_is_right_side() == true && user_ibrt_struct.is_peer_key == true)
     {
-        app_audio_control_streaming_volume_up();
+        if(app_bt_stream_local_volume_get() != 16)
+        {
+            app_audio_control_streaming_volume_up();
+        }
     }else if(app_ibrt_if_is_right_side() == true && user_ibrt_struct.is_peer_key == false)
     {
-        app_audio_control_streaming_volume_down();
+        if(app_bt_stream_local_volume_get() != 0)
+        {
+            app_audio_control_streaming_volume_down();
+        }
     }
 }
 
