@@ -1326,7 +1326,7 @@ int app_ibrt_customif_ui_start(void)
     config.pairing_without_start_ibrt               = false;
 
     //set nv master to tws master for lea connection
-    config.pairing_with_set_nv_master_as_master     = true;
+    config.pairing_with_set_nv_master_as_master     = false;
 
     //disconnect tws immediately when single bud closed in box
     config.disc_tws_imm_on_single_bud_closed        = false;
