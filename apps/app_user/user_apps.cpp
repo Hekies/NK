@@ -119,6 +119,7 @@ void user_app_init(void)
 	user_ibrt_struct.box_check_bt_status = INING_CHECKING;
 	user_ibrt_struct.factory_set_NS9_flag = false;//default open NS9
 	user_ibrt_struct.freeman_flag = false;
+	user_ibrt_struct.earbud_need_enter_shipmode_flag = false;
 	//user_battery_charge_init();
 	
 	const struct HAL_IOMUX_PIN_FUNCTION_MAP PGIO_OUT_0 = {
@@ -275,8 +276,17 @@ void app_ship_mode_timer_init(void)
 		app_ship_mode_timer = osTimerCreate(osTimer(APP_SHIP_MODE), osTimerOnce, NULL);
 		if(app_ship_mode_timer != NULL)
 		{
-			osTimerStop(app_ship_mode_timer);
-			osTimerStart(app_ship_mode_timer, 1500);
+			user_ibrt_struct.earbud_need_enter_shipmode_flag = true;
+			if(user_get_battery_currvolt() <= 3200)//低电关机，船运定时器3s
+			{
+				osTimerStop(app_ship_mode_timer);
+				osTimerStart(app_ship_mode_timer, 3000);
+			}
+			else
+			{
+				osTimerStop(app_ship_mode_timer);
+				osTimerStart(app_ship_mode_timer, 1500);
+			}
 		}
 	}
 }
@@ -423,6 +433,10 @@ void user_check_led_status(void)
 				{
 					TRACE(0, "[master]tws con, ag pairing");
 					user_ibrt_struct.open_box_recconnect_flag = false;
+					if(user_ibrt_struct.earbud_need_enter_shipmode_flag == true)
+					{
+						goto exit;
+					}
 					if(app_status_indication_get() != APP_STATUS_INDICATION_BOTHSCAN)
 					{
 						user_ibrt_struct.current_led_status = APP_STATUS_INDICATION_BOTHSCAN;
