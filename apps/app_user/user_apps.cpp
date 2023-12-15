@@ -430,9 +430,25 @@ void user_check_led_status(void)
 						app_status_indication_set(APP_STATUS_INDICATION_BOTHSCAN);
 					}
 				}
-				// else
-				// {
-				// 	TRACE(0, "[master]tws con, not ag pairing");
+				else
+				{
+					//前提条件：正常电量；耳机已经在配对状态，灯效为配对灯，入盒关盖
+					if(user_get_battery_currvolt() > APP_BATTERY_LOW_VOLTAGE_MV)
+					{
+						if(user_box_get_box_action() == CLOSE_BOX_ACTION)
+						{
+							TRACE(0, "box close, bat not low");
+							if(p_ibrt_ctrl->access_mode != BTIF_BAM_GENERAL_ACCESSIBLE)
+							{
+								if(app_status_indication_get() != APP_STATUS_INDICATION_POWEROFF)
+								{
+									user_ibrt_struct.current_led_status = APP_STATUS_INDICATION_POWEROFF;
+									app_ibrt_customif_led_status_send(NULL, 0);
+									app_status_indication_set(APP_STATUS_INDICATION_POWEROFF);
+								}
+							}
+						}
+					}
 				// 	if(!user_ibrt_struct.open_box_recconnect_flag)
 				// 	{
 				// 		TRACE(0, "[master]open box, enter here???");
@@ -443,7 +459,7 @@ void user_check_led_status(void)
 				// 			app_status_indication_set(APP_STATUS_INDICATION_POWEROFF);
 				// 		}
 				// 	}
-				// }
+				}
 			}
 		}
 		else
@@ -492,6 +508,7 @@ void user_check_led_status(void)
 			if(p_ibrt_ctrl->access_mode != BTIF_BAM_GENERAL_ACCESSIBLE && user_box_get_box_action() == CLOSE_BOX_ACTION)
 			{
 				TRACE(0, "[unknown]tws discon, not ag pairing");
+
 			}
 			if(p_ibrt_ctrl->access_mode != BTIF_BAM_GENERAL_ACCESSIBLE && user_box_get_box_action() == FETCHOUT_BOX_ACTION)
 			{
