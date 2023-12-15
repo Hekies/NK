@@ -492,6 +492,7 @@ int app_battery_handle_process_normal(uint32_t status,  union APP_BATTERY_MSG_PR
         case APP_BATTERY_STATUS_PDVOLT:
 #ifndef BT_USB_AUDIO_DUAL_MODE
             TRACE(1,"PDVOLT-->POWEROFF:%d", prams.volt);
+            user_ibrt_struct.earbud_battery_pd_flag = true;
             osTimerStop(app_battery_timer);
 #ifdef JX_29506_BATTERY_MANAGER
             user_box_close_box_event(NULL, NULL);

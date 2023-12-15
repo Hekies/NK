@@ -170,6 +170,8 @@ typedef struct
     int8_t box_check_bt_status;
     bool factory_set_NS9_flag;
     bool freeman_flag;
+    bool earbud_need_enter_shipmode_flag;
+    bool earbud_battery_pd_flag;
 } APP_COMMON_VALUE; 
 
 extern APP_COMMON_VALUE user_ibrt_struct;

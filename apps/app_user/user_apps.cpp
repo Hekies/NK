@@ -120,6 +120,7 @@ void user_app_init(void)
 	user_ibrt_struct.factory_set_NS9_flag = false;//default open NS9
 	user_ibrt_struct.freeman_flag = false;
 	user_ibrt_struct.earbud_need_enter_shipmode_flag = false;
+	user_ibrt_struct.earbud_battery_pd_flag = false;
 	//user_battery_charge_init();
 	
 	const struct HAL_IOMUX_PIN_FUNCTION_MAP PGIO_OUT_0 = {
@@ -277,6 +278,7 @@ void app_ship_mode_timer_init(void)
 		if(app_ship_mode_timer != NULL)
 		{
 			user_ibrt_struct.earbud_need_enter_shipmode_flag = true;
+			TRACE(0, "[app_ship_mode_timer_init]:%d", user_get_battery_currvolt());
 			if(user_get_battery_currvolt() <= 3200)//低电关机，船运定时器3s
 			{
 				osTimerStop(app_ship_mode_timer);

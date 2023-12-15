@@ -833,6 +833,12 @@ void media_PlayAudio(AUD_ID_ENUM id,uint8_t device_id)
         return;
     }
 
+    if(user_ibrt_struct.earbud_battery_pd_flag == true)
+    {
+        TRACE(0, "[media_PlayAudio][bat pd, return]");
+        return;
+    }
+
     bool isLocalPlaying = true;
 
 #ifdef IBRT
