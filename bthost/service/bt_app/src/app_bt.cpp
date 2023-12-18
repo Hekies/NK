@@ -1655,8 +1655,12 @@ void app_bt_ibrt_rssi_status_checker(void)
 #ifdef MOD_USER_ROLE_SWITCH
     if(user_ibrt_struct.tws_rssi < -60 && user_ibrt_struct.mobile_rssi < -60 && app_tws_ibrt_tws_link_connected())
     {
-        TRACE(0,"user_start_tws_role_switch,-------> RSSI");
-        app_ibrt_if_event_entry(APP_UI_EV_USER_SWITCH2SLAVE);
+        TRACE(0, "[%s][app_ibrt_if_is_any_mobile_connected]%d", __func__, app_ibrt_if_is_any_mobile_connected());
+        if(app_ibrt_if_is_any_mobile_connected())
+        {
+            TRACE(0,"user_start_tws_role_switch,-------> RSSI");
+            app_ibrt_if_event_entry(APP_UI_EV_USER_SWITCH2SLAVE);
+        }
     }
 #endif //MOD_USER_ROLE_SWITCH
 }

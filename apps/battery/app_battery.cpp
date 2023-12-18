@@ -128,7 +128,7 @@ extern "C" bool app_usbaudio_mode_on(void);
 #define APP_BATTERY_GET_VOLT(appevt, volt) (volt = appevt&0xffff)
 #define APP_BATTERY_GET_PRAMS(appevt, prams) ((prams) = appevt&0xffff)
 
-#define APP_BATTERY_DIFF_PRECENT (15)
+#define APP_BATTERY_DIFF_PRECENT (10)
 
 enum APP_BATTERY_MEASURE_PERIODIC_T
 {
@@ -459,8 +459,12 @@ int app_battery_handle_process_normal(uint32_t status,  union APP_BATTERY_MSG_PR
                     }
                     else if(app_tws_ibrt_tws_link_connected() && (IBRT_MASTER == app_tws_get_ibrt_role(&curr_device->remote)))
                     {
-                        TRACE(0, "volt diff 15, app_ui_user_role_switch");
-                        app_ui_user_role_switch(false);
+                        TRACE(0, "[%s][app_ibrt_if_is_any_mobile_connected]%d", __func__, app_ibrt_if_is_any_mobile_connected());
+                        if(app_ibrt_if_is_any_mobile_connected())
+                        {
+                            TRACE(0, "volt diff 15, app_ui_user_role_switch");
+                            app_ui_user_role_switch(false);
+                        }
                     }
                 }
             }
