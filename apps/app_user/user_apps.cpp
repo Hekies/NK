@@ -439,11 +439,25 @@ void user_check_led_status(void)
 					{
 						goto exit;
 					}
-					if(app_status_indication_get() != APP_STATUS_INDICATION_BOTHSCAN)
+					if(user_box_get_box_action() == CLOSE_BOX_ACTION)
 					{
-						user_ibrt_struct.current_led_status = APP_STATUS_INDICATION_BOTHSCAN;
-						app_ibrt_customif_led_status_send(NULL, 0);
-						app_status_indication_set(APP_STATUS_INDICATION_BOTHSCAN);
+						TRACE(0, "box closed, led off");
+						if(app_status_indication_get() != APP_STATUS_INDICATION_POWEROFF)
+						{
+							user_ibrt_struct.current_led_status = APP_STATUS_INDICATION_POWEROFF;
+							app_ibrt_customif_led_status_send(NULL, 0);
+							app_status_indication_set(APP_STATUS_INDICATION_POWEROFF);
+						}
+					}
+					else
+					{
+						TRACE(0, "box not closed!!!");
+						if(app_status_indication_get() != APP_STATUS_INDICATION_BOTHSCAN)
+						{
+							user_ibrt_struct.current_led_status = APP_STATUS_INDICATION_BOTHSCAN;
+							app_ibrt_customif_led_status_send(NULL, 0);
+							app_status_indication_set(APP_STATUS_INDICATION_BOTHSCAN);
+						}
 					}
 				}
 				else
