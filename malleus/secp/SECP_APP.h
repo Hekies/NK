@@ -31,7 +31,7 @@ enum
 //*		int License_Ptr (input)
 //*			Address of beginning where license data are stored
 //*			1.	License_Ptr = 0: Demo mode
-//*			2.	License_Ptr != 0: License mode, refer to the contact person
+//*			2.	License_Ptr != 0: License mode
 //* Return:
 //*		int	License status
 //*			0x00000010: Success by license mode
@@ -113,6 +113,7 @@ void SECP_APP_ChangeEffectByIndex(int EffectIndex);
 //*		int ret
 //*			0: Success
 //*			-1: Type not matched
+//*			-2: SECP not initiated, failure of getting
 //**************************************************************************************
 int SECP_APP_GetParam(int Type, int OutBuf[SECP_APP_COM_NUM_INT], int *OutIntLen);
 
@@ -142,6 +143,7 @@ int SECP_APP_GetParam(int Type, int OutBuf[SECP_APP_COM_NUM_INT], int *OutIntLen
 //*		int ret
 //*			0: Success
 //*			-1: Type not matched
+//*			-2: SECP not initiated, failure of setting
 //**************************************************************************************
 int SECP_APP_SetParam(int Type, int InBuf[SECP_APP_COM_NUM_INT], int *InIntLen);
 
@@ -157,5 +159,20 @@ int SECP_APP_SetParam(int Type, int InBuf[SECP_APP_COM_NUM_INT], int *InIntLen);
 //*		0
 //**************************************************************************************
 int SECP_APP_TuneCallback(unsigned char *Buf, unsigned int Len, int Mode);
+
+//**************************************************************************************
+//* Function: SECP_APP_Check_License
+//* Desc.: SECP check-license function
+//* Param:
+//*		int Effect_Ptr (input)
+//*			Address of beginning where effect data are stored
+//*		int License_Ptr (input)
+//*			Address of beginning where license data are stored
+//* Return:
+//*		int	License status
+//*			0x00000010 : Success
+//*         <0         : Failure
+//**************************************************************************************
+int SECP_APP_Check_License(int Effect_Ptr, int License_Ptr);
 
 #endif	//End of #ifndef __SECP_APP_H__

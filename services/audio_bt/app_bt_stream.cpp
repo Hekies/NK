@@ -3825,7 +3825,7 @@ static int bt_sbc_player(enum PLAYER_OPER_T on, enum APP_SYSFREQ_FREQ_T freq)
 #endif
 #ifdef MALLEUS_SECP_ENABLE            
 			a2dp_audio_channel_sel = A2DP_AUDIO_CHANNEL_SELECT_STEREO;
-			freq = APP_SYSFREQ_104M;
+			if(freq < APP_SYSFREQ_104M) freq = APP_SYSFREQ_104M;
 #endif
             a2dp_audio_init(freq, a2dp_audio_codec_type, &output_config, a2dp_audio_channel_sel, (uint16_t)dest_packet_mut, (uint16_t)chopping_dest_mut);
 			app_bt_stream_ibrt_reset_synchronize_status();

@@ -108,7 +108,9 @@
 							SECTION_SIZE_LOC(0, CUSTOMER_LOAD_ENC_DEC_RECORD) -
 #endif
 #if defined(MALLEUS_SECP_ENABLE)
+#if !defined(MALLEUS_SECP_OTA_EFFECT)
 							SECTION_SIZE_LOC(0, SECP_EFFECT) -
+#endif
 							SECTION_SIZE_LOC(0, SECP_LICENSE) -
 #endif
 							0;
@@ -278,13 +280,14 @@
 	} > FLASH_LOC(ANC)
 
 #if defined(MALLEUS_SECP_ENABLE)
+#if !defined(MALLEUS_SECP_OTA_EFFECT)
 	.secp_effect (NOLOAD) :
 	{
         __secp_effect_start = .;
         . = SECTION_SIZE(SECP_EFFECT);
         __secp_effect_end = .;
 	} > FLASH_LOC(SECP_EFFECT)
-
+#endif
 	.secp_license (NOLOAD) :
 	{
 		__secp_license_start = .;

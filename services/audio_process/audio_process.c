@@ -534,23 +534,22 @@ static AUDIO_PROCESS_T audio_process = {
 };
 
 #ifdef MALLEUS_SECP_ENABLE
-#include "SECP_APP.h"
-extern unsigned int __secp_effect_start[];
-extern unsigned int __secp_license_start[];
+#include "../../malleus/secp/SECP_APP.h"
+#ifdef MALLEUS_SECP_OTA_EFFECT
+extern const unsigned char __secp_effect_start[];
+#else
+extern unsigned char __secp_effect_start[];
 #endif
-
-int32_t third_audio_algo_init(void)
+extern unsigned char __secp_license_start[];
+#ifdef MALLEUS_SECP_OVERLAY_ENABLE
+volatile char SECP_Overlay_Bss[MALLEUS_SECP_OVERLAY_BSS_SIZE_BYTES];
+void SECP_Overlay_Bss_Enable(void)
 {
-    int ret = 0;
-    int effectIndex = 0;
-    int LicenseOffset;
-    LicenseOffset = 0;//REFER_TO_CONTACT_PERSON;
-    ret = SECP_APP_Init(audio_process.sample_rate, effectIndex, (int)__secp_effect_start, LicenseOffset + (int)__secp_license_start);
-
-    TRACE(0, "[%s][SECP] SECP Lic status = %d", __func__, ret); 
-
-    return ret;
+	SECP_Overlay_Bss[0] = 0xFF;
+	SECP_Overlay_Bss[MALLEUS_SECP_OVERLAY_BSS_SIZE_BYTES-1] = 0xFF;
 }
+#endif
+#endif
 
 uint32_t audio_process_need_audio_buf_size(void)
 {
@@ -1343,17 +1342,16 @@ int audio_process_open(enum AUD_SAMPRATE_T sample_rate, enum AUD_BITS_T sample_b
 	int ret;
 	int effectIndex = 0;
 	
-	//Demo mode is default, for license mode, refer to the contact person
-	{
-		//Demo mode
-		// ret = SECP_APP_Init(audio_process.sample_rate, effectIndex, (int)__secp_effect_start, 0);
-	
-		//License mode
-		int LicenseOffset;
-		LicenseOffset = 0;//REFER_TO_CONTACT_PERSON;
-		ret = SECP_APP_Init(audio_process.sample_rate, effectIndex, (int)__secp_effect_start, LicenseOffset + (int)__secp_license_start);
-	}
-	TRACE(0, "[SECP] SECP Lic status = %d", ret);       
+#ifdef MALLEUS_SECP_OVERLAY_ENABLE	
+	SECP_Overlay_Bss_Enable();
+#endif
+
+#ifdef MALLEUS_SECP_LICENSE_MODE
+	ret = SECP_APP_Init(audio_process.sample_rate, effectIndex, (int)__secp_effect_start, (int)__secp_license_start);
+#else
+	ret = SECP_APP_Init(audio_process.sample_rate, effectIndex, (int)__secp_effect_start, 0);
+#endif
+    TRACE(0, "[SECP] SECP Lic status = %d", ret);
 #endif
 
 #if defined(__PC_CMD_UART__) && defined(USB_AUDIO_APP)

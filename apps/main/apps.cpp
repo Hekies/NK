@@ -2090,6 +2090,16 @@ int enter_pair(void){
     return 0;
 }
 
+#ifdef MALLEUS_SECP_ENABLE
+#ifdef MALLEUS_SECP_OTA_EFFECT
+extern const unsigned char __secp_effect_start[];
+#else
+extern unsigned char __secp_effect_start[];
+#endif
+extern unsigned char __secp_license_start[];
+extern "C" int SECP_APP_Check_License(int Effect_Ptr, int License_Ptr);
+#endif
+
 int app_init(void)
 {
     app_sysfreq_req(APP_SYSFREQ_USER_APP_INIT, APP_SYSFREQ_208M);
@@ -2143,7 +2153,7 @@ osPriority formerPriority = osThreadGetPriority(app_thread_id);
     user_app_init();
 #endif
 
-    secp_ret = third_audio_algo_init();
+    secp_ret = SECP_APP_Check_License((int)__secp_effect_start, (int)__secp_license_start);
     if(secp_ret > 0)
     {
         TRACE(0, "license valid");
