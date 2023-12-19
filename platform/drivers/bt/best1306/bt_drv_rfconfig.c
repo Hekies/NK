@@ -700,9 +700,9 @@ void bt_drv_rf_sdk_init(void)
     btdrv_rf_customer_config.bt_tx_idx0_pwr =TX_PWR_N2DBM;//in dbm
 
     btdrv_rf_customer_config.le_tx_max_pwr  =TX_PWR_15DBM;//in dbm
-    btdrv_rf_customer_config.le_tx_idx4_pwr =TX_PWR_12DBM;//in dbm
-    btdrv_rf_customer_config.le_tx_idx3_pwr =TX_PWR_9DBM;//in dbm
-    btdrv_rf_customer_config.le_tx_idx2_pwr =TX_PWR_5DBM;//in dbm
+    btdrv_rf_customer_config.le_tx_idx4_pwr =TX_PWR_7DBM;//in dbm
+    btdrv_rf_customer_config.le_tx_idx3_pwr =TX_PWR_5DBM;//in dbm
+    btdrv_rf_customer_config.le_tx_idx2_pwr =TX_PWR_3DBM;//in dbm
     btdrv_rf_customer_config.le_tx_idx1_pwr =TX_PWR_1DBM;//in dbm
     btdrv_rf_customer_config.le_tx_idx0_pwr =TX_PWR_N3DBM;//in dbm
     //init BLE convert table
