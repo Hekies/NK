@@ -39,7 +39,7 @@
 #ifdef CUSTOM_UI_RECORD
 #include "user_flash.h"
 #endif
-
+#include "norflash_api.h"
 #define LED_REFRESH_TIME_MS		(198)
 #define APP_BATTERY_LOW_VOLTAGE_MV (3400)
 
@@ -677,6 +677,26 @@ void user_tws_connect_event(void)
 	app_ibrt_customif_action_status_send(NULL, IN_OUT_BOX_STATUS);//TWS sync box status
 }
 
+#define USER_CLOSE_BOX_FLASH_FLUSH_COUNT	8
+static void user_box_close_flash_flush(void)
+{
+	static uint8_t close_box_cnt = 0;
+	
+	if(user_box_get_box_action() == CLOSE_BOX_ACTION)
+	{
+		close_box_cnt > USER_CLOSE_BOX_FLASH_FLUSH_COUNT ? close_box_cnt = 0xFF : close_box_cnt++;
+		if(close_box_cnt == USER_CLOSE_BOX_FLASH_FLUSH_COUNT){
+			TRACE(1,"[USER][BOX] %s ---->close_box_cnt[%d]!",__func__,close_box_cnt);
+			user_flash_data_update(true);
+			nv_record_flash_flush();
+			norflash_api_flush_all();
+		}
+	}
+	else{
+		close_box_cnt = 0;
+	}
+}
+
 static osTimerId app_process_timer = NULL;
 static void user_app_time_process(void const *param);
 osTimerDef (APP_PROCESS_TIMER_ID, user_app_time_process);
@@ -691,6 +711,7 @@ static void user_app_time_process(void const *param)
 	user_check_led_status();
 	user_do_poweroff_after_disconnect();
 	user_check_hfp_status();
+	user_box_close_flash_flush();
 	if(app_process_timer != NULL)
 	{
 		osTimerStart(app_process_timer, LED_REFRESH_TIME_MS);

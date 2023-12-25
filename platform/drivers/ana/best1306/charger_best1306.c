@@ -1086,6 +1086,11 @@ int8_t charger_charge_get_enstatus(void)
     return (best1306_charger_cfg.chg_en == 1);
 }
 
+int8_t charger_charge_get_type(void)
+{
+    return (best1306_charger_cfg.cc_current == CHARGER_CHARGE_CONSTANT_CURRENT_40MA);
+}
+
 void charger_charge_set_0P2C_current(void)
 {
     charger_charge_enable();

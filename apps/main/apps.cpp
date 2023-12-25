@@ -54,6 +54,7 @@
 #include "app_hfp.h"
 #include "bt_if.h"
 #include "intersyshci.h"
+#include "user_flash.h"
 #ifdef JX_CHARGER_CURRENT
 #include "charger_best1306.h"
 #endif
@@ -1561,6 +1562,7 @@ int app_deinit(int deinit_case)
 #endif
 #endif
 #endif
+        user_flash_data_update(1);
     }
 
     return nRet;

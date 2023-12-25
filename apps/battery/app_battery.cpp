@@ -272,6 +272,18 @@ void app_battery_irqhandler(uint16_t irq_val, HAL_GPADC_MV_T volt)
         if (level>APP_BATTERY_LEVEL_MAX)
             level = APP_BATTERY_LEVEL_MAX;
 
+        TRACE(0, "[BATTERY]%s--->poweron battery[%d]", __func__, meanBattVolt);
+        TRACE(0, "[BATTERY]%s--->app_battery_measure.index[%d]", __func__, app_battery_measure.index);
+        if(app_battery_measure.index == APP_BATTERY_STABLE_COUNT)
+        {
+            meanBattVolt = 0;
+            for(i = 0; i < APP_BATTERY_STABLE_COUNT; i++)
+            {
+                meanBattVolt += app_battery_measure.voltage[i];
+            }
+            meanBattVolt /= APP_BATTERY_STABLE_COUNT;
+            user_battery_charge_duration_open(meanBattVolt);
+        }
         app_battery_measure.currvolt = meanBattVolt;
 #ifdef __INTERCONNECTION__
         APP_BATTERY_INFO_T* pBatteryInfo = (APP_BATTERY_INFO_T*)&app_battery_measure.currentBatteryInfo;
@@ -279,12 +291,21 @@ void app_battery_irqhandler(uint16_t irq_val, HAL_GPADC_MV_T volt)
 #else
         app_battery_measure.currlevel = level;
 #endif
+        if(app_battery_measure.index == APP_BATTERY_STABLE_COUNT)
+        {
+            app_battery_measure.currlevel = user_get_battery_report_level();
+        }
     }
 }
 
 static void app_battery_timer_start(enum APP_BATTERY_MEASURE_PERIODIC_T periodic)
 {
     uint32_t periodic_millisec = 0;
+
+	if(app_battery_measure.index <= APP_BATTERY_STABLE_COUNT)
+	{
+		periodic = APP_BATTERY_MEASURE_PERIODIC_FAST;
+	}
 
     if (app_battery_measure.periodic != periodic){
         app_battery_measure.periodic = periodic;
@@ -428,24 +449,24 @@ int app_battery_handle_process_normal(uint32_t status,  union APP_BATTERY_MSG_PR
             // FALLTHROUGH
         case APP_BATTERY_STATUS_NORMAL:
         case APP_BATTERY_STATUS_OVERVOLT:
-            app_battery_measure.currvolt = prams.volt;
 #ifdef JX_29506_BATTERY_MANAGER
             if(app_battery_is_charging() == 0)
             {
-                user_ibrt_struct.app_local_battery_percent = user_battery_get_volt_level_percent(app_battery_measure.currvolt);               
-                if(app_tws_ibrt_tws_link_connected())
+                app_battery_measure.currvolt = prams.volt;
+                level = user_battery_get_volt_level(app_battery_measure.currvolt);
+                TRACE(0, "[BATTERY]currlevel/level:%d/%d", app_battery_measure.currlevel, level);
+                TRACE(0, "[BATTERY][discharging_level]:%d", charging_info.discharging_level);
+                TRACE(0, "[BATTERY][charging_level]:%d", charging_info.charging_level);
+                if(app_battery_measure.currlevel < level)
                 {
-                    if(app_battery_get_local_battery_percent() <= app_battery_get_peer_battery_percent())
-                        level = (app_battery_get_local_battery_percent() - 1) / 10;
-                    else
-                        level = (app_battery_get_local_battery_percent() - 1) / 10;
+                    level = app_battery_measure.currlevel;
                 }
-                else
-                {
-                    user_ibrt_struct.app_peer_battery_percent = 0;
-                    level = (app_battery_get_local_battery_percent() - 1) / 10;
-                }
-                app_battery_measure.currlevel = (user_battery_get_volt_level_percent(app_battery_measure.currvolt) - 1) / 10;
+                app_battery_measure.currlevel = level;
+                app_status_battery_report(level);
+                user_charge_level_verify();
+
+                //电量百分比来源
+                user_ibrt_struct.app_local_battery_percent = user_battery_get_volt_level_percent(app_battery_measure.currvolt);
 
                 volt_diff = app_battery_get_local_battery_percent() - app_battery_get_peer_battery_percent();
                 if((volt_diff >= APP_BATTERY_DIFF_PRECENT || (0 - volt_diff) >= APP_BATTERY_DIFF_PRECENT) 
@@ -491,7 +512,6 @@ int app_battery_handle_process_normal(uint32_t status,  union APP_BATTERY_MSG_PR
             app_battery_measure.currlevel = level;
 #endif
 #endif //JX_29506_BATTERY_MANAGER
-            app_status_battery_report(level);
             break;
         case APP_BATTERY_STATUS_PDVOLT:
 #ifndef BT_USB_AUDIO_DUAL_MODE
@@ -533,13 +553,30 @@ int app_battery_handle_process_normal(uint32_t status,  union APP_BATTERY_MSG_PR
 
 int app_battery_handle_process_charging(uint32_t status,  union APP_BATTERY_MSG_PRAMS prams)
 {
+    uint8_t level = 0;
     switch (status)
     {
         case APP_BATTERY_STATUS_OVERVOLT:
         case APP_BATTERY_STATUS_NORMAL:
         case APP_BATTERY_STATUS_UNDERVOLT:
-            app_battery_measure.currvolt = prams.volt;
-            app_status_battery_report(prams.volt);
+            TRACE(0, "[BATTERY]app_battery_measure.currvolt:%d", app_battery_measure.currvolt);
+			if(app_battery_measure.currvolt < prams.volt || app_battery_measure.currvolt == APP_BATTERY_MAX_MV)
+			{
+                app_battery_measure.currvolt = prams.volt;
+			}
+
+            level = user_battery_get_volt_level(app_battery_measure.currvolt);
+            TRACE(0, "[BATTERY]level:%d", level);
+
+            user_battery_get_charge_level();
+            level = user_get_battery_report_level();
+            TRACE(0,"[BATTERY][app_battery_measure.currlevel/level]=%d/%d", app_battery_measure.currlevel, level);
+            if(app_battery_measure.currlevel < level)
+            {
+                level = app_battery_measure.currlevel;
+            }
+            app_battery_measure.currlevel = level;
+            user_charge_level_verify();
             break;
         case APP_BATTERY_STATUS_CHARGING:
             TRACE(1,"CHARGING:%d", prams.charger);
@@ -570,7 +607,7 @@ int app_battery_handle_process_charging(uint32_t status,  union APP_BATTERY_MSG_
 
     if (app_battery_charger_handle_process()<=0)
     {
-        if (app_status_indication_get() != APP_STATUS_INDICATION_FULLCHARGE)
+        // if (app_status_indication_get() != APP_STATUS_INDICATION_FULLCHARGE)
         {
             TRACE(1,"FULL_CHARGING:%d", app_battery_measure.currvolt);
             //app_status_indication_set(APP_STATUS_INDICATION_FULLCHARGE);
@@ -580,6 +617,9 @@ int app_battery_handle_process_charging(uint32_t status,  union APP_BATTERY_MSG_
             media_PlayAudio(AUD_ID_BT_CHARGE_FINISH, 0);
 #endif
 #endif
+            charging_info.charging_level = 9;
+            charging_info.charge_table = 0;
+            user_ibrt_struct.app_local_battery_percent = app_battery_measure.currvolt;
         }
     }
 
