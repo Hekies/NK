@@ -581,7 +581,8 @@ void app_ibrt_customif_action_status_send(uint8_t *p_buff, uint16_t cmd)
     uint8_t action_cmd = cmd;
     uint8_t send_buff[11] = {0};
     static uint8_t last_bat = 0;
-    if (app_tws_ibrt_tws_link_connected()){
+    if (app_tws_ibrt_tws_link_connected())
+    {
 		if(action_cmd == IN_OUT_BOX_STATUS)
 		{
 			send_buff[0] = IN_OUT_BOX_STATUS;
@@ -643,7 +644,7 @@ void app_ibrt_customif_action_status_send_hander(uint16_t rsp_seq, uint8_t *p_bu
             break;
 #endif //JX_29506_BATTERY_MANAGER
         case SYNC_ENTER_SHIP_MODE:
-            TRACE(0, "SYNC_ENTER_SHIP_MODE -:%d", p_buff[2]);
+            TRACE(0, "SYNC_ENTER_SHIP_MODE -:%d/%d", p_buff[1], p_buff[2]);
             if(p_buff[1] == true)
             {
                 user_set_poweroff_led_indication();
@@ -658,7 +659,8 @@ void app_ibrt_customif_action_status_send_hander(uint16_t rsp_seq, uint8_t *p_bu
                     {
                         user_set_poweroff_led_indication();
                         user_ibrt_struct.earbud_need_enter_shipmode_flag = true;
-                        app_ship_mode_timer_init();
+                        // app_ship_mode_timer_init();
+                        user_shutdown_timer_init();
                     }
                 }
             }          

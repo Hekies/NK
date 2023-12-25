@@ -52,6 +52,10 @@ static void app_shipmode_handler(void const *param);
 osTimerDef(APP_SHIP_MODE, app_shipmode_handler);
 static osTimerId app_ship_mode_timer = NULL;
 
+static void app_user_shutdown_handler(void const *param);
+osTimerDef(APP_USER_SHUTDOWN, app_user_shutdown_handler);
+static osTimerId app_shutdown_timer = NULL;
+
 const struct HAL_IOMUX_PIN_FUNCTION_MAP app_left_right_recog = {
 	HAL_IOMUX_PIN_P1_6, HAL_IOMUX_FUNC_AS_GPIO, HAL_IOMUX_PIN_VOLTAGE_VIO, HAL_IOMUX_PIN_PULLUP_ENABLE
 };
@@ -288,6 +292,27 @@ void app_ship_mode_timer_init(void)
 			{
 				osTimerStop(app_ship_mode_timer);
 				osTimerStart(app_ship_mode_timer, 1500);
+			}
+		}
+	}
+}
+
+static void app_user_shutdown_handler(void const *param)
+{
+	app_shutdown();
+}
+
+void user_shutdown_timer_init(void)
+{
+	if(app_shutdown_timer == NULL)
+	{
+		app_shutdown_timer = osTimerCreate(osTimer(APP_USER_SHUTDOWN), osTimerOnce, NULL);
+		{
+			if(app_shutdown_timer != NULL)
+			{
+				user_ibrt_struct.earbud_need_enter_shipmode_flag = true;
+				osTimerStop(app_shutdown_timer);
+				osTimerStart(app_shutdown_timer, 1500);
 			}
 		}
 	}
@@ -581,12 +606,14 @@ void user_do_poweroff_after_disconnect(void)
 					user_ibrt_struct.disconnect_mobile_flag = true;
 					disconnect_time++;
 					TRACE(0, "[0]disconnect_time:%d", disconnect_time);
-					if(user_ibrt_struct.disconnect_mobile_flag && disconnect_time >= 330)
-					{                            
+					if(user_ibrt_struct.disconnect_mobile_flag && disconnect_time >= 180)
+					{
+						//更新为同步关机，不进入船运
 						disconnect_time = 0;
 						user_set_poweroff_led_indication();
 						user_app_sync_enter_shipmode();
-						app_ship_mode_timer_init();
+						// app_ship_mode_timer_init();
+						user_shutdown_timer_init();
 					}
 				}
 				else
@@ -605,11 +632,12 @@ void user_do_poweroff_after_disconnect(void)
 				user_ibrt_struct.disconnect_mobile_flag = true;
 				disconnect_time++;
 				TRACE(0, "[1]disconnect_time:%d", disconnect_time);
-				if(user_ibrt_struct.disconnect_mobile_flag && disconnect_time >= 330)
+				if(user_ibrt_struct.disconnect_mobile_flag && disconnect_time >= 180)
 				{
 					disconnect_time = 0;
 					user_set_poweroff_led_indication();
-					app_ship_mode_timer_init();
+					// app_ship_mode_timer_init();
+					user_shutdown_timer_init();
 				}
 			}
 			else
