@@ -18,13 +18,9 @@ void usr_key_handle_func_click(uint32_t key_code)
 
 void usr_key_handle_func_double(uint32_t key_code)
 {
-    TRACE(1, "usr_key_handle_func_double, key_code:%d", key_code);
     if(key_code == APP_KEY_CODE_FN1)
     {
-        if(app_ibrt_conn_is_tws_connected())
-            bt_tws_key_handle_func_doubleclick();
-        else
-            bt_freeman_key_handle_func_doubleclick();
+        bt_tws_key_handle_func_doubleclick();
     }
 }
 
@@ -42,7 +38,7 @@ void usr_key_handle_func_longpress(uint32_t key_code)
 
 void usr_key_handle_func_repeat(uint32_t key_code)
 {
-    if(key_code == APP_KEY_CODE_FN1 && app_tws_ibrt_tws_link_connected())
+    if(key_code == APP_KEY_CODE_FN1)
         bt_key_handle_func_repeat();
 }
 #endif //JX_29506_KEY_FUNC
