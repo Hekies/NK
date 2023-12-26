@@ -671,7 +671,7 @@ void bt_tws_key_handle_func_doubleclick(void)
 
         case HFCALL_MACHINE_CURRENT_3WAY_INCOMMING:
         case HFCALL_MACHINE_CURRENT_3WAY_INCOMMING_ANOTHER_IDLE:
-            hfp_handle_key(HFP_KEY_THREEWAY_HOLD_AND_ANSWER);//µ⁄»˝∑Ω¿¥µÁ£¨±£¡Ùµ±«∞£¨Ω”Ã˝
+            hfp_handle_key(HFP_KEY_THREEWAY_HOLD_AND_ANSWER);//Á¨¨‰∏âÊñπÊù•ÁîµÔºå‰øùÁïôÂΩìÂâçÔºåÊé•Âê¨
         break;
 
         default:
@@ -784,17 +784,17 @@ void bt_key_handle_func_tripleclick(void)
             if((app_ibrt_if_is_right_side() && user_ibrt_struct.is_peer_key == false)
                 || (app_ibrt_if_is_left_side() == true && user_ibrt_struct.is_peer_key == true))
             {
-                bes_bt_a2dp_key_handler(AVRCP_KEY_FORWARD);//œ¬“ª«˙
+                bes_bt_a2dp_key_handler(AVRCP_KEY_FORWARD);//‰∏ã‰∏ÄÊõ≤
             }
             break;
 
 		case HFCALL_MACHINE_CURRENT_3WAY_INCOMMING:
         case HFCALL_MACHINE_CURRENT_3WAY_INCOMMING_ANOTHER_IDLE:
-            hfp_handle_key(HFP_KEY_THREEWAY_HANGUP_AND_ANSWER);//π“∂œµ±«∞£¨Ω”Ã˝µ⁄»˝∑Ω
+            hfp_handle_key(HFP_KEY_THREEWAY_HANGUP_AND_ANSWER);//ÊåÇÊñ≠ÂΩìÂâçÔºåÊé•Âê¨Á¨¨‰∏âÊñπ
             break;
 
         case HFCALL_MACHINE_CURRENT_3WAY_HOLD_CALLING_ANOTHER_IDLE:
-            hfp_handle_key(HFP_KEY_THREEWAY_HOLD_AND_ANSWER);//»˝∑ΩÕ®ª∞£¨«–ªª
+            hfp_handle_key(HFP_KEY_THREEWAY_HOLD_AND_ANSWER);//‰∏âÊñπÈÄöËØùÔºåÂàáÊç¢
             break;
 
         default: break;
@@ -807,28 +807,32 @@ void bt_key_handle_customer_volume(void)
 #ifdef JX_29506_KEY_FUNC
     if(app_ibrt_if_is_left_side() == true && user_ibrt_struct.is_peer_key == true)
     {
-        if(app_bt_stream_local_volume_get() != 0)
+        //right vol+
+        if(app_bt_stream_local_volume_get() != 16)
         {
-            app_audio_control_streaming_volume_down();
+            app_audio_control_streaming_volume_up();
         }
     }
     else if(app_ibrt_if_is_left_side() == true && user_ibrt_struct.is_peer_key == false)
     {
-        if(app_bt_stream_local_volume_get() != 16)
-        {
-            app_audio_control_streaming_volume_up();
-        }
-    }else if(app_ibrt_if_is_right_side() == true && user_ibrt_struct.is_peer_key == true)
-    {
-        if(app_bt_stream_local_volume_get() != 16)
-        {
-            app_audio_control_streaming_volume_up();
-        }
-    }else if(app_ibrt_if_is_right_side() == true && user_ibrt_struct.is_peer_key == false)
-    {
+        //left vol-
         if(app_bt_stream_local_volume_get() != 0)
         {
             app_audio_control_streaming_volume_down();
+        }
+    }else if(app_ibrt_if_is_right_side() == true && user_ibrt_struct.is_peer_key == true)
+    {
+        //left vol-
+        if(app_bt_stream_local_volume_get() != 0)
+        {
+            app_audio_control_streaming_volume_down();
+        }
+    }else if(app_ibrt_if_is_right_side() == true && user_ibrt_struct.is_peer_key == false)
+    {
+        //right vol+
+        if(app_bt_stream_local_volume_get() != 16)
+        {
+            app_audio_control_streaming_volume_up();
         }
     }
 #else
@@ -850,28 +854,32 @@ void bt_key_handle_func_repeat(void)
     auto_test_state_t.bt_stream_state.local_volume = app_bt_stream_local_volume_get();
     if(app_ibrt_if_is_left_side() == true && user_ibrt_struct.is_peer_key == true)
     {
-        if(app_bt_stream_local_volume_get() != 0)
+        //right vol+
+        if(app_bt_stream_local_volume_get() != 16)
         {
-            app_audio_control_streaming_volume_down();
+            app_audio_control_streaming_volume_up();
         }
     }
     else if(app_ibrt_if_is_left_side() == true && user_ibrt_struct.is_peer_key == false)
     {
-        if(app_bt_stream_local_volume_get() != 16)
-        {
-            app_audio_control_streaming_volume_up();
-        }
-    }else if(app_ibrt_if_is_right_side() == true && user_ibrt_struct.is_peer_key == true)
-    {
-        if(app_bt_stream_local_volume_get() != 16)
-        {
-            app_audio_control_streaming_volume_up();
-        }
-    }else if(app_ibrt_if_is_right_side() == true && user_ibrt_struct.is_peer_key == false)
-    {
+        //left vol-
         if(app_bt_stream_local_volume_get() != 0)
         {
             app_audio_control_streaming_volume_down();
+        }
+    }else if(app_ibrt_if_is_right_side() == true && user_ibrt_struct.is_peer_key == true)
+    {
+        //left vol-
+        if(app_bt_stream_local_volume_get() != 0)
+        {
+            app_audio_control_streaming_volume_down();
+        }
+    }else if(app_ibrt_if_is_right_side() == true && user_ibrt_struct.is_peer_key == false)
+    {
+        //right vol+
+        if(app_bt_stream_local_volume_get() != 16)
+        {
+            app_audio_control_streaming_volume_up();
         }
     }
 }
@@ -901,7 +909,7 @@ void bt_key_handle_func_longpress(void)
 
         case HFCALL_MACHINE_CURRENT_3WAY_INCOMMING:
         case HFCALL_MACHINE_CURRENT_3WAY_INCOMMING_ANOTHER_IDLE:
-            hfp_handle_key(HFP_KEY_THREEWAY_HOLD_REL_INCOMING);//±£¡Ùµ±«∞Õ®ª∞£¨æ‹Ω”µ⁄»˝∑Ω¿¥µÁ
+            hfp_handle_key(HFP_KEY_THREEWAY_HOLD_REL_INCOMING);//‰øùÁïôÂΩìÂâçÈÄöËØùÔºåÊãíÊé•Á¨¨‰∏âÊñπÊù•Áîµ
             break;
 
         default: break;
