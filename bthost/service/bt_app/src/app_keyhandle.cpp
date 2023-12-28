@@ -918,6 +918,7 @@ void bt_key_handle_func_longpress(void)
     }
 }
 
+extern uint8_t app_poweroff_flag;
 void bt_key_handle_func_longlongpress(void)
 {
     HFCALL_MACHINE_ENUM hfcall_machine = app_get_hfcall_machine();
@@ -927,6 +928,7 @@ void bt_key_handle_func_longlongpress(void)
     {
         if(a2dp_device && (a2dp_device->a2dp_play_pause_flag == 0))
         {
+            app_poweroff_flag = true;
             user_box_close_box_event(NULL, NULL);
             user_shutdown_timer_init();
         }

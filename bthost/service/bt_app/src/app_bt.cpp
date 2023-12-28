@@ -4106,12 +4106,14 @@ void app_bt_profile_connect_manager_hf(int id, btif_hf_channel_t* Chan, struct h
         {
             if(app_ibrt_if_is_ui_master())
             {
-                media_PlayAudio(AUD_ID_BT_DIS_CONNECT, id);
+                if(app_is_power_off_in_progress() == false)
+                    media_PlayAudio(AUD_ID_BT_DIS_CONNECT, id);
             }
         }
         else
         {
-            media_PlayAudio(AUD_ID_BT_DIS_CONNECT, id);
+            if(app_is_power_off_in_progress() == false)
+                media_PlayAudio(AUD_ID_BT_DIS_CONNECT, id);
         }
 #ifdef __INTERCONNECTION__
         app_interconnection_disconnected_callback();
@@ -4405,12 +4407,14 @@ void app_bt_profile_connect_manager_a2dp(int id, a2dp_stream_t *Stream, const   
         {
             if(app_ibrt_if_is_ui_master())
             {
-                media_PlayAudio(AUD_ID_BT_DIS_CONNECT, id);
+                if(app_is_power_off_in_progress() == false)
+                    media_PlayAudio(AUD_ID_BT_DIS_CONNECT, id);
             }
         }
         else
         {
-            media_PlayAudio(AUD_ID_BT_DIS_CONNECT, id);
+            if(app_is_power_off_in_progress() == false)
+                media_PlayAudio(AUD_ID_BT_DIS_CONNECT, id);
         }
 #ifdef __INTERCONNECTION__
         app_interconnection_disconnected_callback();

@@ -1542,11 +1542,9 @@ int app_deinit(int deinit_case)
 #endif
         osDelay(500);
         // app_status_indication_set(APP_STATUS_INDICATION_POWEROFF);
-#ifndef JX_29506_PROMPT
 #ifdef MEDIA_PLAYER_SUPPORT
         media_PlayAudio_standalone_locally(AUD_ID_POWER_OFF, 0);
 #endif
-#endif //JX_29506_PROMPT
         osDelay(1000);
 #endif
         af_close();

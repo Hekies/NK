@@ -19,11 +19,11 @@
 #ifdef MEDIA_PLAYER_SUPPORT
 
 const uint8_t EN_POWER_ON [] = {
-#include "res/en/SOUND_POWER_ON.txt"
+#include "res/en/Powering_On_16000.txt"
 };
 
 const uint8_t EN_POWER_OFF [] = {
-#include "res/en/SOUND_POWER_OFF.txt"
+#include "res/en/Powering_Off_16000.txt"
 };
 
 const uint8_t EN_SOUND_ZERO[] = {
