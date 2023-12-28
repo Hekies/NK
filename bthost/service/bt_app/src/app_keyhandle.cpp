@@ -42,6 +42,8 @@
 #include "app_bt_func.h"
 #include "app_hfp.h"
 #include "app_ibrt_auto_test.h"
+#include "user_apps.h"
+#include "user_box.h"
 #if defined(IBRT)
 #include "app_ibrt_internal.h"
 #include "earbud_profiles_api.h"
@@ -913,6 +915,21 @@ void bt_key_handle_func_longpress(void)
             break;
 
         default: break;
+    }
+}
+
+void bt_key_handle_func_longlongpress(void)
+{
+    HFCALL_MACHINE_ENUM hfcall_machine = app_get_hfcall_machine();
+    POSSIBLY_UNUSED struct BT_DEVICE_T* a2dp_device = app_bt_get_device(app_bt_audio_get_curr_a2dp_device());
+
+    if(hfcall_machine == HFCALL_MACHINE_CURRENT_IDLE || hfcall_machine == HFCALL_MACHINE_CURRENT_IDLE_ANOTHER_IDLE)
+    {
+        if(a2dp_device && (a2dp_device->a2dp_play_pause_flag == 0))
+        {
+            user_box_close_box_event(NULL, NULL);
+            user_shutdown_timer_init();
+        }
     }
 }
 

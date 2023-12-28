@@ -21,6 +21,7 @@ const APP_KEY_HANDLE user_ibrt_key_cfg[] = {
     {{APP_KEY_CODE_FN1,APP_KEY_EVENT_DOUBLECLICK},"app_ibrt_service_test_key", app_tws_ibrt_key_search_ui, NULL},
     {{APP_KEY_CODE_FN1,APP_KEY_EVENT_TRIPLECLICK},"app_ibrt_service_test_key", app_tws_ibrt_key_search_ui, NULL},
     {{APP_KEY_CODE_FN1,APP_KEY_EVENT_LONGPRESS},"app_ibrt_service_test_key", app_tws_ibrt_key_search_ui, NULL},
+    {{APP_KEY_CODE_FN1,APP_KEY_EVENT_LONGLONGPRESS},"app_ibrt_service_test_key", app_tws_ibrt_key_search_ui, NULL},
     {{APP_KEY_CODE_FN1,APP_KEY_EVENT_REPEAT},"app_ibrt_service_test_key", app_tws_ibrt_key_search_ui, NULL},
 };
 
@@ -40,7 +41,7 @@ void app_tws_ibrt_key_search_ui(APP_KEY_STATUS *status, void *param)
         return;
     }
 
-    if (IBRT_SLAVE == app_tws_get_ibrt_role(&curr_device->remote))
+    if (IBRT_SLAVE == app_tws_get_ibrt_role(&curr_device->remote) && (status->event != HAL_KEY_EVENT_LONGLONGPRESS))
     {
         app_ibrt_if_keyboard_notify_v2(&curr_device->remote, status, param);
     }

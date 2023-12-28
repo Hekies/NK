@@ -16,6 +16,7 @@ void usr_key_handle_func_click(uint32_t key_code);
 void usr_key_handle_func_double(uint32_t key_code);
 void usr_key_handle_func_triple(uint32_t key_code);
 void usr_key_handle_func_longpress(uint32_t key_code);
+void usr_key_handle_func_longlongpress(uint32_t key_code);
 void usr_key_handle_func_repeat(uint32_t key_code);
 #endif //JX_29506_KEY_FUNC
 

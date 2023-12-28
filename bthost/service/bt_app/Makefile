@@ -116,6 +116,7 @@ ccflags-y += \
 	-Iapps/common \
 	-Iapps/factory \
 	-Iapps/voice_assist/inc \
+	-Iapps/app_user \
 	-Iutils/hwtimer_list \
 	-Iservices/voicepath \
 	-Ithirdparty/userapi \

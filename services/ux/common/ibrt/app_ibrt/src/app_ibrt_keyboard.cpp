@@ -364,10 +364,7 @@ void app_ibrt_normal_ui_handle_key_v2(bt_bdaddr_t *remote, APP_KEY_STATUS *statu
 
             case HAL_KEY_EVENT_LONGLONGPRESS:
                 LOG_I("long long press");
-#ifdef JX_29506_KEY_FUNC
-#else
-                app_shutdown();
-#endif //JX_29506_KEY_FUNC
+                usr_key_handle_func_longlongpress(status->code);
                 break;
 
             case APP_KEY_EVENT_ULTRACLICK:
