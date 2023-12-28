@@ -397,19 +397,19 @@ void user_check_led_status(void)
 	TRACE(0, "user_check_led_status [user_box_get_box_action]:%d", user_box_get_box_action());
 
 	//低电且放电状态
-	if(user_get_battery_currvolt() < APP_BATTERY_LOW_VOLTAGE_MV && app_battery_measure_status == APP_BATTERY_STATUS_NORMAL)
-	{
-		if(user_box_get_box_action() != CLOSE_BOX_ACTION)
-		{
-			TRACE(0, "box not closed");
-			if(app_status_indication_get() != APP_STATUS_INDICATION_CHARGENEED)
-			{
-				TRACE(0, "[bat_low]led_blink");
-				app_status_indication_set(APP_STATUS_INDICATION_CHARGENEED);
-				goto exit;
-			}
-		}
-	}
+	// if(user_get_battery_currvolt() < APP_BATTERY_LOW_VOLTAGE_MV && app_battery_measure_status == APP_BATTERY_STATUS_NORMAL)
+	// {
+	// 	if(user_box_get_box_action() != CLOSE_BOX_ACTION)
+	// 	{
+	// 		TRACE(0, "box not closed");
+	// 		if(app_status_indication_get() != APP_STATUS_INDICATION_CHARGENEED)
+	// 		{
+	// 			TRACE(0, "[bat_low]led_blink");
+	// 			app_status_indication_set(APP_STATUS_INDICATION_CHARGENEED);
+	// 			goto exit;
+	// 		}
+	// 	}
+	// }
 
 	if(app_tws_ibrt_tws_link_connected())
 	{
@@ -418,39 +418,39 @@ void user_check_led_status(void)
 			//连接手机
 			if(app_tws_ibrt_mobile_link_connected(&p_mobile_info->mobile_addr))
 			{
-				if(hfcall_machine == HFCALL_MACHINE_CURRENT_INCOMMING_ANOTHER_IDLE
-					|| hfcall_machine == HFCALL_MACHINE_CURRENT_3WAY_INCOMMING_ANOTHER_IDLE)
-				{
-					if(user_get_battery_currvolt() > APP_BATTERY_LOW_VOLTAGE_MV)
-					{
-						TRACE(0, "handle_incoming_call led_status");
-						if(app_status_indication_get() != APP_STATUS_INDICATION_INCOMINGCALL)
-						{
-							user_ibrt_struct.current_led_status = APP_STATUS_INDICATION_INCOMINGCALL;
-							app_ibrt_customif_led_status_send(NULL, 0);
-							app_status_indication_set(APP_STATUS_INDICATION_INCOMINGCALL);
-						}
-					}
-				}
-				else
-				{
-					if(user_get_battery_currvolt() > APP_BATTERY_LOW_VOLTAGE_MV)
-					{
-						if(hfcall_machine == HFCALL_MACHINE_CURRENT_CALLING_ANOTHER_IDLE
-							|| hfcall_machine == HFCALL_MACHINE_NUM
-							|| hfcall_machine == HFCALL_MACHINE_CURRENT_3WAY_HOLD_CALLING_ANOTHER_IDLE
-							|| hfcall_machine == HFCALL_MACHINE_CURRENT_IDLE_ANOTHER_IDLE)
-						{
-							TRACE(0, "handle_not_incoming_call");
-							if(app_status_indication_get() != APP_STATUS_INDICATION_CONNECTED)
-							{
-								user_ibrt_struct.current_led_status = APP_STATUS_INDICATION_CONNECTED;
-								app_ibrt_customif_led_status_send(NULL, 0);
-								app_status_indication_set(APP_STATUS_INDICATION_CONNECTED);
-							}
-						}
-					}
-				}
+				// if(hfcall_machine == HFCALL_MACHINE_CURRENT_INCOMMING_ANOTHER_IDLE
+				// 	|| hfcall_machine == HFCALL_MACHINE_CURRENT_3WAY_INCOMMING_ANOTHER_IDLE)
+				// {
+				// 	if(user_get_battery_currvolt() > APP_BATTERY_LOW_VOLTAGE_MV)
+				// 	{
+				// 		TRACE(0, "handle_incoming_call led_status");
+				// 		if(app_status_indication_get() != APP_STATUS_INDICATION_INCOMINGCALL)
+				// 		{
+				// 			user_ibrt_struct.current_led_status = APP_STATUS_INDICATION_INCOMINGCALL;
+				// 			app_ibrt_customif_led_status_send(NULL, 0);
+				// 			app_status_indication_set(APP_STATUS_INDICATION_INCOMINGCALL);
+				// 		}
+				// 	}
+				// }
+				// else
+				// {
+				// 	if(user_get_battery_currvolt() > APP_BATTERY_LOW_VOLTAGE_MV)
+				// 	{
+				// 		if(hfcall_machine == HFCALL_MACHINE_CURRENT_CALLING_ANOTHER_IDLE
+				// 			|| hfcall_machine == HFCALL_MACHINE_NUM
+				// 			|| hfcall_machine == HFCALL_MACHINE_CURRENT_3WAY_HOLD_CALLING_ANOTHER_IDLE
+				// 			|| hfcall_machine == HFCALL_MACHINE_CURRENT_IDLE_ANOTHER_IDLE)
+				// 		{
+				// 			TRACE(0, "handle_not_incoming_call");
+				// 			if(app_status_indication_get() != APP_STATUS_INDICATION_CONNECTED)
+				// 			{
+				// 				user_ibrt_struct.current_led_status = APP_STATUS_INDICATION_CONNECTED;
+				// 				app_ibrt_customif_led_status_send(NULL, 0);
+				// 				app_status_indication_set(APP_STATUS_INDICATION_CONNECTED);
+				// 			}
+				// 		}
+				// 	}
+				// }
 			}
 			//未连接手机
 			else
@@ -488,11 +488,11 @@ void user_check_led_status(void)
 				else
 				{
 					//前提条件：正常电量；耳机已经在配对状态，灯效为配对灯，入盒关盖
-					if(user_get_battery_currvolt() > APP_BATTERY_LOW_VOLTAGE_MV)
+					// if(user_get_battery_currvolt() > APP_BATTERY_LOW_VOLTAGE_MV)
 					{
 						if(user_box_get_box_action() == CLOSE_BOX_ACTION)
 						{
-							TRACE(0, "box close, bat not low");
+							// TRACE(0, "box close, bat not low");
 							if(p_ibrt_ctrl->access_mode != BTIF_BAM_GENERAL_ACCESSIBLE)
 							{
 								if(app_status_indication_get() != APP_STATUS_INDICATION_POWEROFF)
@@ -528,33 +528,33 @@ void user_check_led_status(void)
 		if(app_tws_ibrt_mobile_link_connected(&p_mobile_info->mobile_addr))
 		{
 			TRACE(0, "user_check_led_status [hfcall_machine]%d", hfcall_machine);
-			if(hfcall_machine == HFCALL_MACHINE_CURRENT_INCOMMING_ANOTHER_IDLE
-				|| hfcall_machine == HFCALL_MACHINE_CURRENT_3WAY_INCOMMING_ANOTHER_IDLE)
-			{
-				if(user_get_battery_currvolt() > APP_BATTERY_LOW_VOLTAGE_MV)
-				{
-					if(app_status_indication_get() != APP_STATUS_INDICATION_INCOMINGCALL)
-					{
-						app_status_indication_set(APP_STATUS_INDICATION_INCOMINGCALL);
-					}
-				}
-			}
-			else
-			{
-				if(user_get_battery_currvolt() > APP_BATTERY_LOW_VOLTAGE_MV)
-				{
-					if(hfcall_machine == HFCALL_MACHINE_CURRENT_CALLING_ANOTHER_IDLE
-						|| hfcall_machine == HFCALL_MACHINE_NUM
-						|| hfcall_machine == HFCALL_MACHINE_CURRENT_3WAY_HOLD_CALLING_ANOTHER_IDLE
-						|| hfcall_machine == HFCALL_MACHINE_CURRENT_IDLE_ANOTHER_IDLE)
-					{
-						if(app_status_indication_get() != APP_STATUS_INDICATION_CONNECTED)
-						{
-							app_status_indication_set(APP_STATUS_INDICATION_CONNECTED);
-						}
-					}
-				}
-			}
+			// if(hfcall_machine == HFCALL_MACHINE_CURRENT_INCOMMING_ANOTHER_IDLE
+			// 	|| hfcall_machine == HFCALL_MACHINE_CURRENT_3WAY_INCOMMING_ANOTHER_IDLE)
+			// {
+			// 	if(user_get_battery_currvolt() > APP_BATTERY_LOW_VOLTAGE_MV)
+			// 	{
+			// 		if(app_status_indication_get() != APP_STATUS_INDICATION_INCOMINGCALL)
+			// 		{
+			// 			app_status_indication_set(APP_STATUS_INDICATION_INCOMINGCALL);
+			// 		}
+			// 	}
+			// }
+			// else
+			// {
+			// 	if(user_get_battery_currvolt() > APP_BATTERY_LOW_VOLTAGE_MV)
+			// 	{
+			// 		if(hfcall_machine == HFCALL_MACHINE_CURRENT_CALLING_ANOTHER_IDLE
+			// 			|| hfcall_machine == HFCALL_MACHINE_NUM
+			// 			|| hfcall_machine == HFCALL_MACHINE_CURRENT_3WAY_HOLD_CALLING_ANOTHER_IDLE
+			// 			|| hfcall_machine == HFCALL_MACHINE_CURRENT_IDLE_ANOTHER_IDLE)
+			// 		{
+			// 			if(app_status_indication_get() != APP_STATUS_INDICATION_CONNECTED)
+			// 			{
+			// 				app_status_indication_set(APP_STATUS_INDICATION_CONNECTED);
+			// 			}
+			// 		}
+			// 	}
+			// }
 		}
 		else
 		{
@@ -569,7 +569,7 @@ void user_check_led_status(void)
 			{
 				if(app_status_indication_get() != APP_STATUS_INDICATION_POWEROFF)
 				{
-					if(user_get_battery_currvolt() > APP_BATTERY_LOW_VOLTAGE_MV)
+					// if(user_get_battery_currvolt() > APP_BATTERY_LOW_VOLTAGE_MV)
 					{
 						TRACE(0, "[led_status]tws discon, not ag pairing, led off");
 						app_status_indication_set(APP_STATUS_INDICATION_POWEROFF);
