@@ -25,6 +25,7 @@
 #include "bt_sco_chain_tuning.h"
 #include "hal_overlay.h"
 #include "mpu.h"
+#include "tgt_hardware.h"
 #if defined(SPEECH_TX_DTLN)
 #include "audio_dump.h"
 #include "dtln_denoise.h"
@@ -1648,6 +1649,18 @@ void _speech_tx_process_pre(short *pcm_buf, short *ref_buf, int *_pcm_len, sco_s
 #if defined(SPEECH_TX_3MIC_NS)
     speech_3mic_ns_preprocess(speech_tx_3mic_ns_st, pcm_buf, ref_buf, pcm_len, pcm_buf);
 #endif
+
+#if defined(SPEECH_TX_AEC2FLOAT)
+#if defined(SPEECH_TX_2MIC_NS2) || defined(SPEECH_TX_2MIC_NS4)
+    ec2float_set_external_vad(speech_tx_aec2float_st, status->vad);
+#endif
+
+    ec2float_process(speech_tx_aec2float_st, pcm_buf, ref_buf, pcm_len, aec_out_buf);
+    speech_copy_int16(pcm_buf, aec_out_buf, pcm_len);
+#endif
+
+    audio_dump_add_channel_data(1, pcm_buf, pcm_len);
+
     SCO_CP_ACCEL_ALGO_START();
 
 #if defined(SPEECH_TX_2MIC_NS)
@@ -1785,14 +1798,14 @@ void _speech_tx_process_pre(short *pcm_buf, short *ref_buf, int *_pcm_len, sco_s
 
     //TRACE("[%s] ap vad: %d", __FUNCTION__, status->vad);
 
-#if defined(SPEECH_TX_AEC2FLOAT)
-#if defined(SPEECH_TX_2MIC_NS2) || defined(SPEECH_TX_2MIC_NS4)
-    ec2float_set_external_vad(speech_tx_aec2float_st, status->vad);
-#endif
+// #if defined(SPEECH_TX_AEC2FLOAT)
+// #if defined(SPEECH_TX_2MIC_NS2) || defined(SPEECH_TX_2MIC_NS4)
+//     ec2float_set_external_vad(speech_tx_aec2float_st, status->vad);
+// #endif
 
-    ec2float_process(speech_tx_aec2float_st, pcm_buf, ref_buf, pcm_len, aec_out_buf);
-    speech_copy_int16(pcm_buf, aec_out_buf, pcm_len);
-#endif
+//     ec2float_process(speech_tx_aec2float_st, pcm_buf, ref_buf, pcm_len, aec_out_buf);
+//     speech_copy_int16(pcm_buf, aec_out_buf, pcm_len);
+// #endif
 
 #if defined(SPEECH_TX_NS)
     speech_ns_process(speech_tx_ns_st, pcm_buf, pcm_len);

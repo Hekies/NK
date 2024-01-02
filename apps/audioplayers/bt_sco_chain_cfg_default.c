@@ -314,13 +314,13 @@ const SpeechConfig WEAK speech_cfg_default = {
         .cng_enabled    = false,
         .blocks         = 1,
 #if defined(SPEECH_TX_AEC_CODEC_REF)
-        .delay          = 70,
+        .delay          = 120,
 #else
-        .delay          = 139,
+        .delay          = 120,
 #endif
-        .gamma          = 0.9,
+        .gamma          = 0.8,
         .echo_band_start = 300,
-        .echo_band_end  = 1800,
+        .echo_band_end  = 6000,
         .min_ovrd       = 2,
         .target_supp    = -40,
         .highfre_band_start = 4000,
@@ -929,7 +929,7 @@ const SpeechConfig WEAK speech_cfg_default = {
     .tx_ns9 = {
         .bypass     = 0,
         .denoise_dB = -5,
-        .echo_supp_enable = 0,
+        .echo_supp_enable = 1,
         .ref_delay = 148,
         .gamma = 0.9,
         .echo_band_start = 300,
