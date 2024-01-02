@@ -90,7 +90,7 @@ extern const uint16_t CFG_HW_ADCKEY_MAP_TABLE[CFG_HW_ADCKEY_NUMBER];
 #define CFG_HW_GPIOKEY_NUM (6)
 #else
 #ifdef JX_29506_KEY_FUNC
-#define CFG_HW_GPIOKEY_NUM (1)
+#define CFG_HW_GPIOKEY_NUM (3)
 #else
 #define CFG_HW_GPIOKEY_NUM (3)
 #endif //JX_29506_KEY_FUNC
