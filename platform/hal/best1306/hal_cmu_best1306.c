@@ -2165,6 +2165,13 @@ void hal_cmu_set_wakeup_vector(uint32_t vector)
     aoncmu->MCU_VTOR = (aoncmu->MCU_VTOR & ~AON_CMU_VTOR_MCU_MASK) | (vector & AON_CMU_VTOR_MCU_MASK);
 }
 
+void BOOT_TEXT_FLASH_LOC hal_cmu_ram_timing_init(void)
+{
+    aoncmu->RAM_CFG = SET_BITFIELD(aoncmu->RAM_CFG, AON_CMU_RAM_EMA, 1);
+    aoncmu->BT_RAM_CFG = SET_BITFIELD(aoncmu->BT_RAM_CFG, AON_CMU_BT_RAM_EMA, 1);
+}
+void boot_loader_entry_hook(void) __attribute__((alias("hal_cmu_ram_timing_init")));
+
 void BOOT_TEXT_FLASH_LOC hal_cmu_module_init_state(void)
 {
 #ifdef SLOW_SYS_BYPASS

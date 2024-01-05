@@ -101,6 +101,7 @@ ifeq ($(OSC_26M_X4_AUD2BB),1)
 $(error Invalid Config! $(CHIP) can not open X4!)
 endif
 export PMU_DCDC_PWM ?= 1
+export BOOT_LOADER_ENTRY_HOOK ?= 1
 else ifeq ($(CHIP),best1400)
 ifeq ($(CHIP_SUBTYPE),best1402)
 SUBTYPE_VALID := 1
