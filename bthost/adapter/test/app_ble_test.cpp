@@ -48,7 +48,7 @@
 #include "gaf_media_stream.h"
 #include "app_audio_active_device_manager.h"
 
-#ifdef APP_TRACE_RX_ENABLE
+#if 0//def APP_TRACE_RX_ENABLE
 #ifdef AOB_MOBILE_ENABLED
 static const CIS_TIMING_CONFIGURATION_T dft_cis_timing =
 {
@@ -4399,8 +4399,8 @@ void app_ble_test_cmd_init(void)
 {
 #ifdef APP_TRACE_RX_ENABLE
     TRACE(0,"app_ble_test_cmd_init");
-    app_trace_rx_register("BLE", app_ble_test_cmd_callback);
-    app_trace_rx_register("AOB", app_ble_test_cmd_callback);
+    // app_trace_rx_register("BLE", app_ble_test_cmd_callback);
+    // app_trace_rx_register("AOB", app_ble_test_cmd_callback);
 #endif
 }
 

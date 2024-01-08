@@ -39,11 +39,17 @@ export JX_29506_NTC ?= 1
 export JX_29506_PROMPT ?= 1
 export JX_29506_BATTERY_MANAGER ?= 1
 export MOD_USER_ROLE_SWITCH ?= 1
+export JX29506_BLE ?= 1
+export CFG_APP_DATAPATH_SERVER ?= 1
 
 export USE_TRACE_ID ?= 0
-export BLE ?= 0
-export BLE_V2 ?= 0
+export BLE ?= 1
+export BLE_V2 ?= 1
 export OTA_CODE_OFFSET = 0x10000
+endif
+
+ifeq ($(CFG_APP_DATAPATH_SERVER),1)
+KBUILD_CPPFLAGS += -DCFG_APP_DATAPATH_SERVER
 endif
 
 ifeq ($(MOD_USER_ROLE_SWITCH),1)
@@ -84,6 +90,10 @@ endif
 
 ifeq ($(JX_29506_BATTERY_MANAGER),1)
 KBUILD_CPPFLAGS += -DJX_29506_BATTERY_MANAGER
+endif
+
+ifeq ($(JX29506_BLE),1)
+KBUILD_CPPFLAGS += -DJX29506_BLE
 endif
 
 # Malleus
@@ -557,7 +567,8 @@ KBUILD_CPPFLAGS += -DBLE_AUDIO_CSIP_SUPPORT
 endif
 
 #For ble feture verification
-export BLE := 0
+export BLE := 1
+export CUSTOMER_DEFINE_ADV_DATA ?= 1
 export EP_1306_SMALL_CODE ?= 1
 export GATT_OVER_BR_EDR ?= 0
 ifeq ($(GATT_OVER_BR_EDR),1)
