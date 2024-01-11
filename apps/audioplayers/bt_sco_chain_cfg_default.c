@@ -194,7 +194,7 @@ const SpeechConfig WEAK speech_cfg_default = {
 #if defined(SPEECH_TX_DC_FILTER)
     .tx_dc_filter = {
         .bypass                 = 0,
-        .gain                   = 24,
+        .gain                   = 10,
     },
 #endif
 
@@ -1011,15 +1011,15 @@ const SpeechConfig WEAK speech_cfg_default = {
     .tx_compexp = {
         .bypass             = 0,
         .type               = 0,
-        .comp_threshold     = -25.f,
-        .comp_ratio         = 3.f,
-        .expand_threshold   = -60.f,
-        .expand_ratio       = 0.333f,
-        .attack_time        = 0.008f,
+        .comp_threshold     = -10.f,
+        .comp_ratio         = 2,
+        .expand_threshold   = -45.f,
+        .expand_ratio       = 1.f/1.8,
+        .attack_time        = 0.001f,
         .release_time       = 0.06f,
-        .makeup_gain        = 15,
+        .makeup_gain        = 10,
         .delay              = 128,
-        .tav                = 0.2f,
+        .tav                = 0.01,
     },
 #endif
 
