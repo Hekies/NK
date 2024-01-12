@@ -2760,7 +2760,8 @@ osPriority formerPriority = osThreadGetPriority(app_thread_id);
                     break;
                 case APP_POWERON_CASE_FREEMAN:
                     TRACE(0,"APP_POWERON_CASE_FREEMAN");
-                    nv_record_ddbrec_clear_all_bt_paired_list();
+                    // user_clear_all_device_record();
+                    // nv_record_ddbrec_clear_all_bt_paired_list();
                     app_ibrt_if_test_enter_freeman();
                     user_ibrt_struct.freeman_flag = true;
                     break;

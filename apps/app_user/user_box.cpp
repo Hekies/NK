@@ -582,7 +582,8 @@ static void app_enter_freeman_handler(void const *param)
     TRACE(0, "app_enter_freeman_handler");
     hal_sw_bootmode_clear(HAL_SW_BOOTMODE_REBOOT);
     hal_sw_bootmode_set(HAL_SW_BOOTMODE_RESET_FREE_MAN);
-    pmu_reboot();
+    app_reset();
+    // pmu_reboot();
 }
 
 POSSIBLY_UNUSED static void user_box_uart_data_handle(uint8_t *buf, uint8_t len)
