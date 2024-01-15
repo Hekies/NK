@@ -896,6 +896,26 @@ void user_box_exit(void)
 	
 }
 
+bool check_is_open_box_power_on(void)
+{
+    uint8_t cnt = 0;
+    bool is_need_check_key = true;
+    get_box_in_out_gpio_init();
+    do
+    {
+        if(get_box_in_out_status())
+        {
+            is_need_check_key = false;
+            break;
+        }
+        osDelay(20);
+    }
+    while(cnt++<5);
+    TRACE(0, "open box power on status[%d]", is_need_check_key);
+
+    return is_need_check_key;
+}
+
 #define INOUTBOX_DEBOUNCE 3
 void user_box_in_out_check(void){
 	if(!get_bt_drv_init_status()){

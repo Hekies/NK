@@ -614,6 +614,12 @@ static const struct HAL_IOMUX_PIN_FUNCTION_MAP pinmux_gpio[] = {
 #endif
 };
 
+void get_box_in_out_gpio_init(void)
+{
+    hal_iomux_init((struct HAL_IOMUX_PIN_FUNCTION_MAP *)pinmux_gpio, ARRAY_SIZE(pinmux_gpio));
+    hal_gpio_pin_set_dir((enum HAL_GPIO_PIN_T)pinmux_gpio[0].pin, HAL_GPIO_DIR_IN, 0);
+}
+
 uint8_t get_box_in_out_status(void)
 {
     return hal_gpio_pin_get_val((enum HAL_GPIO_PIN_T)pinmux_gpio[0].pin);

@@ -188,7 +188,7 @@ void user_box_power_off_timer_start(void);
 void user_box_power_off_timer_stop(void);
 
 void user_app_role_switch_before_shutdown(void);
-
+bool check_is_open_box_power_on(void);
 
 #endif
 

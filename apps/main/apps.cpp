@@ -2108,11 +2108,11 @@ int app_init(void)
     int32_t secp_ret = 0;
     uint8_t is_poweron_reboot = 0;
     struct nvrecord_env_t *nvrecord_env;
-#if defined(IGNORE_POWER_ON_KEY_DURING_BOOT_UP)
-    bool need_check_key = false;
-#else
+// #if defined(IGNORE_POWER_ON_KEY_DURING_BOOT_UP)
+//     bool need_check_key = false;
+// #else
     bool need_check_key = true;
-#endif
+// #endif
     uint8_t pwron_case = APP_POWERON_CASE_INVALID;
 #ifdef BT_USB_AUDIO_DUAL_MODE
     uint8_t usb_plugin = 0;
@@ -2148,6 +2148,8 @@ osPriority formerPriority = osThreadGetPriority(app_thread_id);
 #else
     TRACE(0,"app_init\n");
 #endif
+
+    need_check_key = check_is_open_box_power_on();
 
 #ifdef JX_29506_USER_APP_FUNC
     user_app_init();

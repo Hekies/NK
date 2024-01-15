@@ -23,6 +23,7 @@ void uart_audio_deinit();
 #endif
 
 uint8_t get_box_in_out_status(void);
+void get_box_in_out_gpio_init(void);
 
 #ifdef __cplusplus
 }
