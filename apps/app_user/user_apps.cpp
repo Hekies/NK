@@ -504,16 +504,16 @@ void user_check_led_status(void)
 							}
 						}
 					}
-				// 	if(!user_ibrt_struct.open_box_recconnect_flag)
-				// 	{
-				// 		TRACE(0, "[master]open box, enter here???");
-				// 		if(app_status_indication_get() != APP_STATUS_INDICATION_POWEROFF && user_get_battery_currvolt() > APP_BATTERY_LOW_VOLTAGE_MV)
-				// 		{
-				// 			user_ibrt_struct.current_led_status = APP_STATUS_INDICATION_POWEROFF;
-				// 			app_ibrt_customif_led_status_send(NULL, 0);
-				// 			app_status_indication_set(APP_STATUS_INDICATION_POWEROFF);
-				// 		}
-				// 	}
+					if(!user_ibrt_struct.open_box_recconnect_flag)
+					{
+						TRACE(0, "[master]open box, enter here???");
+						if(app_status_indication_get() != APP_STATUS_INDICATION_POWEROFF)
+						{
+							user_ibrt_struct.current_led_status = APP_STATUS_INDICATION_POWEROFF;
+							app_ibrt_customif_led_status_send(NULL, 0);
+							app_status_indication_set(APP_STATUS_INDICATION_POWEROFF);
+						}
+					}
 				}
 			}
 		}
