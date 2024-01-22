@@ -2245,7 +2245,7 @@ osPriority formerPriority = osThreadGetPriority(app_thread_id);
     }
 #endif
 
-    app_status_indication_init();
+    // app_status_indication_init();
 
 #ifndef BT_BUILD_WITH_CUSTOMER_HOST
 #ifdef BTADDR_FOR_DEBUG
@@ -2368,6 +2368,8 @@ osPriority formerPriority = osThreadGetPriority(app_thread_id);
         nRet = -1;
         goto exit;
     }
+
+    app_status_indication_init();
 
     hal_sw_bootmode_set(HAL_SW_BOOTMODE_REBOOT);
     app_poweron_key_init();
