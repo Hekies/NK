@@ -42,6 +42,7 @@ subdir-ccflags-y += -Iservices/ux/common/ibrt/ibrt_middleware/inc \
 					-Ibthost/services/bt_app/inc \
 					-Iplatform/drivers/ana/best1306 \
 					-Iplatform/hal/best1306 \
+					-Ibthost/service/ble_app_new/inc \
 					-Iutils/hsm
 
 

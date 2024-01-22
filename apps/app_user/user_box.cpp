@@ -185,6 +185,7 @@ void user_box_open_box_event(APP_KEY_STATUS *status, void *param)
 #ifdef JX_29506_BATTERY_MANAGER
     app_ibrt_customif_action_status_send(NULL, SYNC_BATTERY_PERCENT);
 #endif //JX_29506_BATTERY_MANAGER
+    user_set_ble_adv(true);
 	app_ibrt_if_event_entry(APP_UI_EV_CASE_OPEN);
 
 	TRACE(1,"[USER][BOX] %s ---->OPEN_BOX_ACTION delay_ms[%d]",__func__,delay_ms);
@@ -206,6 +207,7 @@ void user_box_close_box_event(APP_KEY_STATUS *status, void *param)
     }
 
     user_ibrt_struct.open_box_recconnect_flag = false;
+    user_set_ble_adv(false);
     if(app_status_indication_get() != APP_STATUS_INDICATION_POWEROFF)
     {
         TRACE(0, "[led]box close, led off");

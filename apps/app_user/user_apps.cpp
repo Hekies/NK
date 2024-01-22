@@ -32,6 +32,7 @@
 #include "earbud_ux_api.h"
 #include "app_ibrt_nvrecord.h"
 #include "app_ibrt_customif_cmd.h"
+#include "app_ble.h"
 #ifdef JX_29506_BOX_FUNC
 #include "user_box.h"
 #endif
@@ -697,6 +698,40 @@ static void user_box_close_flash_flush(void)
 	}
 }
 
+void user_set_ble_adv(bool enable)
+{
+	if(!enable)
+	{
+		app_ble_disable_advertising(BLE_BASIC_ADV_HANDLE);
+		app_ble_custom_adv_stop(BLE_ADV_ACTIVITY_USER_0);
+		app_ble_custom_adv_stop(BLE_ADV_ACTIVITY_USER_1);
+		app_ble_custom_adv_stop(BLE_ADV_ACTIVITY_USER_2);
+		app_ble_custom_adv_stop(BLE_ADV_ACTIVITY_USER_3);
+	}
+	else
+	{
+		app_ble_enable_advertising(BLE_BASIC_ADV_HANDLE);
+		app_ble_custom_adv_start(BLE_ADV_ACTIVITY_USER_0);
+		app_ble_custom_adv_start(BLE_ADV_ACTIVITY_USER_1);
+		app_ble_custom_adv_start(BLE_ADV_ACTIVITY_USER_2);
+		app_ble_custom_adv_start(BLE_ADV_ACTIVITY_USER_3);
+	}
+}
+
+void user_close_ble(void)
+{
+	static uint8_t T1s_count = 0;
+	if(user_box_get_box_action() == UNKNOWN_ACTION_ACTION && app_battery_is_charging())
+	{
+		if(T1s_count == 0)
+		{
+			T1s_count = 1;
+			TRACE(0, "user_close_ble");
+			user_set_ble_adv(false);
+		}
+	}
+}
+
 static osTimerId app_process_timer = NULL;
 static void user_app_time_process(void const *param);
 osTimerDef (APP_PROCESS_TIMER_ID, user_app_time_process);
@@ -712,6 +747,7 @@ static void user_app_time_process(void const *param)
 	user_do_poweroff_after_disconnect();
 	user_check_hfp_status();
 	user_box_close_flash_flush();
+	user_close_ble();
 	if(app_process_timer != NULL)
 	{
 		osTimerStart(app_process_timer, LED_REFRESH_TIME_MS);
