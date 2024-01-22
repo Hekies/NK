@@ -1295,10 +1295,10 @@ void media_runtime_audio_prompt_update(uint16_t id, uint8_t** ptr, uint32_t* len
     uint8_t *sound_data = NULL;
     uint32_t length = 0;
     
-    if(is_bt_in_box())
-    {
-        return;
-    }
+    // if(is_bt_in_box())
+    // {
+    //     return;
+    // }
 
     TRACE(0,"media_runtime_audio_prompt_update %02x",id);
     switch (id) {
