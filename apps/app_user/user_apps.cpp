@@ -610,7 +610,7 @@ void user_do_poweroff_after_disconnect(void)
 					{
 						//更新为同步关机，不进入船运
 						disconnect_time = 0;
-						user_set_poweroff_led_indication();
+						// user_set_poweroff_led_indication();
 						user_app_sync_enter_shipmode();
 						// app_ship_mode_timer_init();
 						user_shutdown_timer_init();
@@ -635,7 +635,7 @@ void user_do_poweroff_after_disconnect(void)
 				if(user_ibrt_struct.disconnect_mobile_flag && disconnect_time >= 180)
 				{
 					disconnect_time = 0;
-					user_set_poweroff_led_indication();
+					// user_set_poweroff_led_indication();
 					// app_ship_mode_timer_init();
 					user_shutdown_timer_init();
 				}

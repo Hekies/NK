@@ -1541,7 +1541,7 @@ int app_deinit(int deinit_case)
         bes_bt_me_acl_disc_all_bt_links(true);
 #endif
         osDelay(500);
-        // app_status_indication_set(APP_STATUS_INDICATION_POWEROFF);
+        app_status_indication_set(APP_STATUS_INDICATION_POWEROFF);
 #ifdef MEDIA_PLAYER_SUPPORT
         media_PlayAudio_standalone_locally(AUD_ID_POWER_OFF, 0);
 #endif
