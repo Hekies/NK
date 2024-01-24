@@ -2314,9 +2314,9 @@ osPriority formerPriority = osThreadGetPriority(app_thread_id);
 #ifdef JX_29506_NTC
     usr_ntc_capture_open();
 #endif
-#ifdef JX_29506_BOX_FUNC
-    user_box_init();
-#endif
+// #ifdef JX_29506_BOX_FUNC
+//     user_box_init();
+// #endif
     nRet = app_battery_open();
     TRACE(1,"BATTERY %d",nRet);
     if (pwron_case != APP_POWERON_CASE_TEST){
@@ -2370,6 +2370,9 @@ osPriority formerPriority = osThreadGetPriority(app_thread_id);
     }
 
     app_status_indication_init();
+#ifdef JX_29506_BOX_FUNC
+    user_box_init();
+#endif
 
     hal_sw_bootmode_set(HAL_SW_BOOTMODE_REBOOT);
     app_poweron_key_init();
