@@ -2299,6 +2299,14 @@ osPriority formerPriority = osThreadGetPriority(app_thread_id);
         is_poweron_reboot = 1;
     }
 
+    if(hal_sw_bootmode_get() & HAL_SW_BOOTMODE_RESET_DEVICE_NORMAL)
+    {
+        hal_sw_bootmode_clear(HAL_SW_BOOTMODE_RESET_DEVICE_NORMAL);
+        pwron_case = APP_POWERON_CASE_NORMAL;
+        need_check_key = false;
+        TRACE(0, "Initiative HAL_SW_BOOTMODE_RESET_DEVICE_NORMAL happens!!!");
+    }
+
 #if !defined(IS_CUSTOM_UART_APPLICATION_ENABLED)
 #ifdef APP_UART_MODULE
     app_uart_init();

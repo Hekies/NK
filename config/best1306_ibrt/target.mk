@@ -41,11 +41,16 @@ export JX_29506_BATTERY_MANAGER ?= 1
 export MOD_USER_ROLE_SWITCH ?= 1
 export JX29506_BLE ?= 1
 export CFG_APP_DATAPATH_SERVER ?= 1
+export JX_CRASH_REBOOT ?= 1
 
 export USE_TRACE_ID ?= 0
 export BLE ?= 1
 export BLE_V2 ?= 1
 export OTA_CODE_OFFSET = 0x10000
+endif
+
+ifeq ($(JX_CRASH_REBOOT),1)
+KBUILD_CPPFLAGS += -DJX_CRASH_REBOOT
 endif
 
 ifeq ($(CFG_APP_DATAPATH_SERVER),1)

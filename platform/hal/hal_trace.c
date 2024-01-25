@@ -159,6 +159,10 @@ static void hal_trace_fault_handler(void);
 
 #define TRACE_BUF_LOC                   SYNC_FLAGS_LOC
 
+#ifdef JX_CRASH_REBOOT
+#define CRASH_REBOOT
+#endif
+
 struct ASSERT_INFO_T {
     uint32_t ID;
     uint32_t CPU_ID;
@@ -1890,6 +1894,11 @@ void hal_trace_print_stack(uint32_t addr)
 
 void hal_trace_print_backtrace(uint32_t addr, uint32_t search_cnt, uint32_t print_cnt)
 {
+#ifdef JX_CRASH_REBOOT
+    hal_sw_bootmode_clear(HAL_SW_BOOTMODE_REBOOT);
+    hal_sw_bootmode_set(HAL_SW_BOOTMODE_RESET_DEVICE_NORMAL);
+    pmu_reboot();
+#endif
     static const char bt_title[] = "Possible Backtrace:" NEW_LINE_STR;
     int i, j;
     int len;
@@ -2285,8 +2294,14 @@ static void NORETURN hal_trace_crash_end(void)
 
 #ifndef IN_SUBSYS
 #ifdef CRASH_REBOOT
+#ifdef JX_CRASH_REBOOT
+    hal_sw_bootmode_clear(HAL_SW_BOOTMODE_REBOOT);
+    hal_sw_bootmode_set(HAL_SW_BOOTMODE_RESET_DEVICE_NORMAL);
+    pmu_reboot();
+#else
     hal_sw_bootmode_set(HAL_SW_BOOTMODE_REBOOT|HAL_SW_BOOTMODE_REBOOT_FROM_CRASH);
     pmu_reboot();
+#endif //JX_CRASH_REBOOT
 #else
     // TODO: Skip debug interfaces in secure state?
     hal_iomux_set_jtag();
