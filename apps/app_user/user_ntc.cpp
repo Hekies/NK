@@ -11,6 +11,8 @@
 #include "stdint.h"
 #include "charger_best1306.h"
 #include "apps.h"
+#include "user_apps.h"
+#include "user_box.h"
 
 #define NTC_NORMAL_TEMP_UP 60
 #define NTC_NORMAL_TEMP_DOWN (-20)
@@ -112,7 +114,8 @@ void usr_ntc_capture_ctrl_normal(int16_t current_temp)
         {
             TRACE(0, "NTC_TEMP_ERROR shut down");
             ntc_error_count = 0;
-            app_shutdown();
+            user_box_close_box_event(NULL, NULL);
+            app_ship_mode_timer_init();
         }
     }
 }

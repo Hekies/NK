@@ -1152,8 +1152,8 @@ int ntc_capture_start(void)
 #include "charger_best1306.h"
 
 #define NTC_VEF_VOLT 1711
-#define NTC_CHARGER_TEMP_UP (45)
-#define NTC_CHARGER_TEMP_CHANGE_CURRENT_POINT (10)
+#define NTC_CHARGER_TEMP_UP (46)
+#define NTC_CHARGER_TEMP_CHANGE_CURRENT_POINT (15)
 #define NTC_CHARGER_TEMP_DOWN (0)
 
 static void app_ntc_timer_handler(void const *param);
@@ -1164,24 +1164,68 @@ const struct HAL_IOMUX_PIN_FUNCTION_MAP battery_ntcpower_gpio = {
     HAL_IOMUX_PIN_P1_3, HAL_IOMUX_FUNC_AS_GPIO, HAL_IOMUX_PIN_VOLTAGE_VIO, HAL_IOMUX_PIN_PULLUP_ENABLE
 };
 
-void battery_capacity_receive_temperature(int16_t temperature)
+uint8 poweron_enable_charge_OP2C;
+uint8 poweron_enable_charge_OP6C;
+void battery_capacity_receive_temperature(int16_t temperature, int16_t lasttemp)
 {
-    if(temperature > NTC_CHARGER_TEMP_UP || temperature < NTC_CHARGER_TEMP_DOWN)
+    if(temperature <= 0)
+		poweron_enable_charge_OP2C = 2;
+	if(temperature > 3)
+		poweron_enable_charge_OP2C = 3;
+
+	if(temperature < 42)
+		poweron_enable_charge_OP6C = 2;
+	if(temperature >= NTC_CHARGER_TEMP_UP)
+		poweron_enable_charge_OP6C = 3;
+
+    if((temperature > 0 && temperature <= 3 && lasttemp <= 0) \
+        || (temperature > 0 && temperature <= 3 && lasttemp > 0 && lasttemp <= 3 && poweron_enable_charge_OP2C == 2) \
+        || (temperature <= 0) \
+        || (temperature >= 42 && temperature < NTC_CHARGER_TEMP_UP && lasttemp >= NTC_CHARGER_TEMP_UP) \
+        || (temperature >= 42 && temperature < NTC_CHARGER_TEMP_UP && lasttemp >= 42 && lasttemp < NTC_CHARGER_TEMP_UP && poweron_enable_charge_OP6C == 3) \
+        || (temperature >= NTC_CHARGER_TEMP_UP))
+    {
+        TRACE(0, "temperature over rang, disable charger");
+        charger_charge_disable();
+    }
+	else
+	{
+		if(temperature < NTC_CHARGER_TEMP_CHANGE_CURRENT_POINT)
+        {
+            TRACE(0, "temperature in rang 0~10, change charger current to 0P2C");
+            charger_charge_set_0P2C_current();
+        }
+        else
+        {
+            TRACE(0, "temperature in rang 10~45, change charger current 0P6C");
+            charger_charge_set_0P6C_current();
+        }
+    }
+}
+
+void battery_capacity_start_receive_temperature(int16_t temperature)
+{
+    if(temperature >= NTC_CHARGER_TEMP_UP || temperature <= NTC_CHARGER_TEMP_DOWN)
     {
         TRACE(0, "temperature over rang 0~45, disable charger");
         charger_charge_disable();
     }
     else if(temperature < NTC_CHARGER_TEMP_CHANGE_CURRENT_POINT)
     {
-        TRACE(0, "temperature in rang 0~10, change charger current to 0P2C");
+        TRACE(0, "temperature in rang 0~15, set charger current to 0P2C");
         charger_charge_set_0P2C_current();
+		if(temperature > 0 && temperature <= 3)
+			poweron_enable_charge_OP2C = 1;
     }
     else
     {
-        TRACE(0, "temperature in rang 10~45, change charger current 0P6C");
+        TRACE(0, "temperature in rang 15~45, set charger current 0P6C");
         charger_charge_set_0P6C_current();
+		if(temperature >= 42 && temperature < NTC_CHARGER_TEMP_UP)
+			poweron_enable_charge_OP6C = 1;
     }
 }
+
 static int user_ntc_capture_handle_process(APP_MESSAGE_BODY *msg_body)
 {
     uint8_t event = 0;
@@ -1189,6 +1233,8 @@ static int user_ntc_capture_handle_process(APP_MESSAGE_BODY *msg_body)
     uint32_t ntc_r = 0;
     uint16_t ntc_v = 0;
     int16_t current_temp = 0;
+	static int16_t last_temp = 0;
+	static bool first_ntc_flag = 0;
 
     APP_BATTERY_GET_STATUS(msg_body->message_id, event);
     APP_BATTERY_GET_PRAMS(msg_body->message_id, ntc_v);
@@ -1204,16 +1250,26 @@ static int user_ntc_capture_handle_process(APP_MESSAGE_BODY *msg_body)
     TRACE(1, "ntc_r:%d", ntc_r);
     TRACE(1, "current_temp:%d", current_temp);
 
-    if(app_battery_is_charging() == 1)
-    {
-        TRACE(0, "is_charging handle temperature");
-        battery_capacity_receive_temperature(current_temp);
-    }
-    else
-    {
-        TRACE(0, "not_charging handle temperature");
-        usr_ntc_capture_ctrl_normal(current_temp);
-    }
+	if(!first_ntc_flag)
+	{
+		battery_capacity_start_receive_temperature(current_temp);
+		first_ntc_flag = 1;
+	}
+	else
+	{
+		if(app_battery_is_charging() == 1)
+        {
+            TRACE(0, "is_charging handle temperature");
+            battery_capacity_receive_temperature(current_temp, last_temp);
+        }
+        else
+        {
+            TRACE(0, "not_charging handle temperature");
+            usr_ntc_capture_ctrl_normal(current_temp);
+        }
+	}
+    
+	last_temp = current_temp;
     return 0;
 }
 
