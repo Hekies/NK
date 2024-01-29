@@ -86,6 +86,7 @@ ccflags-y +=  \
     -Iapps/dsp_m55 \
     -Iplatform/drivers/cp_accel \
     -Iplatform/drivers/ana/best1306 \
+    -Iservices/ux/product/earbud_tws/inc \
     -Iservices/audio_manager
 
 

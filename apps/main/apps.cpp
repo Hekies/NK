@@ -55,6 +55,7 @@
 #include "bt_if.h"
 #include "intersyshci.h"
 #include "user_flash.h"
+#include "earbud_ux_api.h"
 #ifdef JX_CHARGER_CURRENT
 #include "charger_best1306.h"
 #endif
@@ -2773,7 +2774,8 @@ osPriority formerPriority = osThreadGetPriority(app_thread_id);
                     TRACE(0,"APP_POWERON_CASE_FREEMAN");
                     // user_clear_all_device_record();
                     // nv_record_ddbrec_clear_all_bt_paired_list();
-                    app_ibrt_if_test_enter_freeman();
+                    // app_ibrt_if_test_enter_freeman();
+                    app_ibrt_if_enter_freeman_pairing();
                     user_ibrt_struct.freeman_flag = true;
                     break;
                 case APP_POWERON_CASE_BOTHSCAN:
