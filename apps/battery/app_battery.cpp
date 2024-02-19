@@ -465,7 +465,7 @@ int app_battery_handle_process_normal(uint32_t status,  union APP_BATTERY_MSG_PR
                 app_status_battery_report(level);
                 user_charge_level_verify();
 
-                //电量百分比来源
+                //锟斤拷锟斤拷锟劫分憋拷锟斤拷源
                 user_ibrt_struct.app_local_battery_percent = user_battery_get_volt_level_percent(app_battery_measure.currvolt);
 
                 volt_diff = app_battery_get_local_battery_percent() - app_battery_get_peer_battery_percent();
@@ -517,6 +517,7 @@ int app_battery_handle_process_normal(uint32_t status,  union APP_BATTERY_MSG_PR
 #ifndef BT_USB_AUDIO_DUAL_MODE
             TRACE(1,"PDVOLT-->POWEROFF:%d", prams.volt);
             user_ibrt_struct.earbud_battery_pd_flag = true;
+            media_PlayAudio_standalone_locally(AUD_ID_POWER_OFF, 0);
             osTimerStop(app_battery_timer);
 #ifdef JX_29506_BATTERY_MANAGER
             user_box_close_box_event(NULL, NULL);
