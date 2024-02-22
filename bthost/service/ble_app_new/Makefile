@@ -72,6 +72,7 @@ subdir-ccflags-y += \
     -Iapps/bt_sync \
     -Iapps/audioplayers \
     -Iapps/factory \
+    -Iapps/app_user \
     -Iservices/audio_dump/include \
     -Iservices/bridge/ \
     -Iservices/multimedia/speech/inc \

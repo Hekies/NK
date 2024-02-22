@@ -19,6 +19,7 @@
 #include "hal_norflash.h"
 #include "hal_bootmode.h"
 #include "retention_ram.h"
+#include "user_ble.h"
 
 #define USE_128BIT_UUID 1
 #define DATAPATHPS_MAX_LEN (509)
@@ -265,7 +266,7 @@ static void app_datapath_server_tx_data_sent(uint8_t conidx, uint16_t connhdl)
 static void app_datapath_server_rx_data_received(uint8_t conidx, uint16_t connhdl, const uint8_t *data, uint16_t len)
 {
 #ifdef JX29506_BLE
-    // user_ble_received_data_handle((uint8_t *)data, len);
+    user_ble_received_data_handle((uint8_t *)data, len);
 #else
     // loop back the received data
     app_datapath_server_send_data_via_notification((uint8_t *)data, len);
