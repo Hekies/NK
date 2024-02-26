@@ -80,7 +80,6 @@ static void UserDeviceInformationOperation_8_Response(uint8_t *data)
 {
     TRACE(0, "%s", __func__);
     uint8_t lenSend = 5;
-    uint8_t sendBuff[lenSend] = {0};
 
     const char *ble_name = NULL;
     uint8_t ble_name_len = 0;
@@ -88,21 +87,26 @@ static void UserDeviceInformationOperation_8_Response(uint8_t *data)
     ble_name_len = strlen(ble_name);
     lenSend += ble_name_len;
 
-    TRACE(0, "%s, len:%d", ble_name, lenSend);
-    DUMP8("%02x ",(uint8_t *)ble_name, 10);
+    uint8_t sendBuff[lenSend] = {0};
+
+    // TRACE(0, "%s, len:%d", ble_name, ble_name_len);
+    // DUMP8("%02x ",(uint8_t *)ble_name, 10);
 
     sendBuff[USER_BLE_IND_HEAD] = USER_BLE_HEAD;
     sendBuff[USER_BLE_IND_CMD] = data[USER_BLE_IND_CMD];
     sendBuff[USER_BLE_IND_PAYLOAD_LENGTH0] = ble_name_len + 1;
     sendBuff[USER_BLE_IND_PAYLOAD_LENGTH1] = 0x00;
     sendBuff[USER_BLE_IND_DATA0] = 0x08;
+    memcpy(sendBuff+5, ble_name, ble_name_len);
+
+    DUMP8("%02x ", sendBuff, lenSend);
+    app_datapath_server_send_data_via_notification(sendBuff, lenSend);
 }
 
 static void UserDeviceInformationOperation_9_Response(uint8_t *data)
 {
     TRACE(0, "%s", __func__);
     uint8_t lenSend = 5;
-    uint8_t sendBuff[lenSend] = {0};
 
     const char *bt_name = NULL;
     uint8_t bt_name_len = 0;
@@ -110,14 +114,20 @@ static void UserDeviceInformationOperation_9_Response(uint8_t *data)
     bt_name_len = strlen(bt_name);
     lenSend += bt_name_len;
 
-    TRACE(0, "%s, len:%d", bt_name, lenSend);
-    DUMP8("%02x ",(uint8_t *)bt_name, 10);
+    uint8_t sendBuff[lenSend] = {0};
+
+    // TRACE(0, "%s, len:%d", bt_name, lenSend);
+    // DUMP8("%02x ",(uint8_t *)bt_name, 10);
 
     sendBuff[USER_BLE_IND_HEAD] = USER_BLE_HEAD;
     sendBuff[USER_BLE_IND_CMD] = data[USER_BLE_IND_CMD];
     sendBuff[USER_BLE_IND_PAYLOAD_LENGTH0] = bt_name_len + 1;
     sendBuff[USER_BLE_IND_PAYLOAD_LENGTH1] = 0x00;
     sendBuff[USER_BLE_IND_DATA0] = 0x09;
+
+    memcpy(sendBuff+5, bt_name, bt_name_len);
+    DUMP8("%02x ", sendBuff, lenSend);
+    app_datapath_server_send_data_via_notification(sendBuff, lenSend);
 }
 
 static void UserBatteryOperation_2_Response(uint8_t *data)
