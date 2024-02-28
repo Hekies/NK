@@ -265,25 +265,40 @@ void app_battery_irqhandler(uint16_t irq_val, HAL_GPADC_MV_T volt)
 #else
          meanBattVolt = vbat<<2;
 #endif
+#ifdef JX_29506_BATTERY_MANAGER
+        if(app_battery_measure.index == APP_BATTERY_STABLE_COUNT)
+        {
+            meanBattVolt = 0;
+            for(i=0; i<APP_BATTERY_STABLE_COUNT; i++)
+            {
+                meanBattVolt += app_battery_measure.voltage[i];
+            }
+            meanBattVolt /= APP_BATTERY_STABLE_COUNT;
+            TRACE(2,"%s--->poweron battery[%d]",__func__, meanBattVolt);
+            user_battery_charge_duration_open(meanBattVolt);
+        }
+        level = user_battery_get_volt_level(meanBattVolt);
+#else
         level = (meanBattVolt-APP_BATTERY_PD_MV)/APP_BATTERY_MV_BASE;
+#endif
 
         if (level<APP_BATTERY_LEVEL_MIN)
             level = APP_BATTERY_LEVEL_MIN;
         if (level>APP_BATTERY_LEVEL_MAX)
             level = APP_BATTERY_LEVEL_MAX;
 
-        TRACE(0, "[BATTERY]%s--->poweron battery[%d]", __func__, meanBattVolt);
-        TRACE(0, "[BATTERY]%s--->app_battery_measure.index[%d]", __func__, app_battery_measure.index);
-        if(app_battery_measure.index == APP_BATTERY_STABLE_COUNT)
-        {
-            meanBattVolt = 0;
-            for(i = 0; i < APP_BATTERY_STABLE_COUNT; i++)
-            {
-                meanBattVolt += app_battery_measure.voltage[i];
-            }
-            meanBattVolt /= APP_BATTERY_STABLE_COUNT;
-            user_battery_charge_duration_open(meanBattVolt);
-        }
+        // TRACE(0, "[BATTERY]%s--->poweron battery[%d]", __func__, meanBattVolt);
+        // TRACE(0, "[BATTERY]%s--->app_battery_measure.index[%d]", __func__, app_battery_measure.index);
+        // if(app_battery_measure.index == APP_BATTERY_STABLE_COUNT)
+        // {
+        //     meanBattVolt = 0;
+        //     for(i = 0; i < APP_BATTERY_STABLE_COUNT; i++)
+        //     {
+        //         meanBattVolt += app_battery_measure.voltage[i];
+        //     }
+        //     meanBattVolt /= APP_BATTERY_STABLE_COUNT;
+        //     user_battery_charge_duration_open(meanBattVolt);
+        // }
         app_battery_measure.currvolt = meanBattVolt;
 #ifdef __INTERCONNECTION__
         APP_BATTERY_INFO_T* pBatteryInfo = (APP_BATTERY_INFO_T*)&app_battery_measure.currentBatteryInfo;
@@ -291,10 +306,10 @@ void app_battery_irqhandler(uint16_t irq_val, HAL_GPADC_MV_T volt)
 #else
         app_battery_measure.currlevel = level;
 #endif
-        if(app_battery_measure.index == APP_BATTERY_STABLE_COUNT)
-        {
-            app_battery_measure.currlevel = user_get_battery_report_level();
-        }
+        // if(app_battery_measure.index == APP_BATTERY_STABLE_COUNT)
+        // {
+        //     app_battery_measure.currlevel = user_get_battery_report_level();
+        // }
     }
 }
 
@@ -410,7 +425,7 @@ uint8_t app_battery_get_peer_battery_percent(void)
     else if(user_ibrt_struct.app_peer_battery_percent < 1)
         user_ibrt_struct.app_peer_battery_percent = 0;
 
-    TRACE(0, "app_peer_battery_percent:%d", user_ibrt_struct.app_peer_battery_percent);
+    TRACE(0, "peer_percent:%d", user_ibrt_struct.app_peer_battery_percent);
     return user_ibrt_struct.app_peer_battery_percent;
 }
 
@@ -421,7 +436,7 @@ uint8_t app_battery_get_local_battery_percent(void)
     user_ibrt_struct.app_local_battery_percent = (user_ibrt_struct.app_local_battery_percent > 100) ? 100 : user_ibrt_struct.app_local_battery_percent;
     user_ibrt_struct.app_local_battery_percent = (user_ibrt_struct.app_local_battery_percent < 5) ? 5 : user_ibrt_struct.app_local_battery_percent;
 
-    TRACE(0, "app_local_battery_percent:%d", user_ibrt_struct.app_local_battery_percent);
+    TRACE(0, "local_percent:%d", user_ibrt_struct.app_local_battery_percent);
     return user_ibrt_struct.app_local_battery_percent;
 }
 #endif //JX_29506_BATTERY_MANAGER
@@ -465,8 +480,9 @@ int app_battery_handle_process_normal(uint32_t status,  union APP_BATTERY_MSG_PR
                 app_status_battery_report(level);
                 user_charge_level_verify();
 
-                //�����ٷֱ���Դ
+                //电量百分比来源
                 user_ibrt_struct.app_local_battery_percent = user_battery_get_volt_level_percent(app_battery_measure.currvolt);
+                TRACE(0, "[BATTERY][app_local_battery_percent]:%d", user_ibrt_struct.app_local_battery_percent);
 
                 volt_diff = app_battery_get_local_battery_percent() - app_battery_get_peer_battery_percent();
                 if((volt_diff >= APP_BATTERY_DIFF_PRECENT || (0 - volt_diff) >= APP_BATTERY_DIFF_PRECENT) 
@@ -572,7 +588,7 @@ int app_battery_handle_process_charging(uint32_t status,  union APP_BATTERY_MSG_
             user_battery_get_charge_level();
             level = user_get_battery_report_level();
             TRACE(0,"[BATTERY][app_battery_measure.currlevel/level]=%d/%d", app_battery_measure.currlevel, level);
-            if(app_battery_measure.currlevel < level)
+            if(app_battery_measure.currlevel > level)
             {
                 level = app_battery_measure.currlevel;
             }
@@ -620,7 +636,7 @@ int app_battery_handle_process_charging(uint32_t status,  union APP_BATTERY_MSG_
 #endif
             charging_info.charging_level = 9;
             charging_info.charge_table = 0;
-            user_ibrt_struct.app_local_battery_percent = app_battery_measure.currvolt;
+            user_ibrt_struct.app_local_battery_percent = 100;
         }
     }
 

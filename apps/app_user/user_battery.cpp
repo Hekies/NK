@@ -38,7 +38,7 @@ charge_control_s charge_control;
 #define BATTERY_CHARGE_LEVEL_1 (1) // 20%
 #define BATTERY_CHARGE_LEVEL_0 (0) // 10%
 
-/*´«µçÑ¹Öµ£¬»ñµÃµçÁ¿°Ù·Ö±È*/
+/*ä¼ ç”µå‹å€¼ï¼Œè·å¾—ç”µé‡ç™¾åˆ†æ¯”*/
 uint8_t user_battery_get_volt_level_percent(uint16_t voltage)
 {
     uint8_t percent = 0;
@@ -121,7 +121,7 @@ uint8_t user_battery_get_volt_level_percent(uint16_t voltage)
     return percent;
 }
 
-/*´«µçÑ¹Öµ£¬»ñµÃµçÁ¿µÈ¼¶*/
+/*ä¼ ç”µå‹å€¼ï¼Œè·å¾—ç”µé‡ç­‰çº§*/
 uint8_t user_battery_get_volt_level(uint16_t voltage)
 {
 	uint8_t level;
@@ -167,7 +167,9 @@ uint8_t user_get_battery_report_level(void)
 	uint8_t discharge_level = charging_info.discharging_level;
 	uint8_t battery_level = 0;
 
-	/*È¡Ğ¡µÄµÈ¼¶*/
+	TRACE(0,"[BATTERY]%s ---->chg/dis[%d/%d]", __func__, charging_info.charging_level, discharge_level);
+
+	/*å–å°çš„ç­‰çº§*/
 	if(charge_level >= discharge_level)
 	{
 		battery_level = discharge_level;
@@ -180,10 +182,10 @@ uint8_t user_get_battery_report_level(void)
 	}
 
 	charging_info.battery_report_level = battery_level;
-	user_ibrt_struct.app_local_battery_percent = battery_level;
+	user_ibrt_struct.app_local_battery_percent = (battery_level + 1)*10;
 
 	TRACE(0,"[BATTERY]%s ---->tab[%d/1000]",__func__,uint16_t(charging_info.charge_table*1000));
-	TRACE(0,"[BATTERY]%s ---->chg/dis/bat[%d/%d/%d]",__func__,charging_info.charging_level,discharge_level,battery_level);
+	TRACE(0,"[BATTERY]%s ---->bat[%d]", __func__, battery_level);
 	return battery_level;
 }
 
@@ -199,7 +201,7 @@ void user_battery_charge_duration_open(uint16_t voltage)
 	charging_info.charge_level_run = 0x5A;
 }
 
-/*¼ÆËã³äµçÊ±µçÁ¿µÈ¼¶*/
+/*è®¡ç®—å……ç”µæ—¶ç”µé‡ç­‰çº§*/
 uint8_t user_battery_get_charge_level(void)
 {
 	if(app_battery_is_charging() == 1)
