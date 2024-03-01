@@ -4115,6 +4115,17 @@ void app_bt_profile_connect_manager_hf(int id, btif_hf_channel_t* Chan, struct h
             if(app_is_power_off_in_progress() == false)
                 media_PlayAudio(AUD_ID_BT_DIS_CONNECT, id);
         }
+        //与手机断连退出游戏模式
+        if(app_ibrt_if_is_ui_master() && (user_ibrt_struct.music_or_game == GAME_MODE))
+        {
+            user_ibrt_struct.music_or_game = MUSIC_MODE;
+            uint8_t status = MUSIC_MODE;
+            app_ibrt_gamemode_cmd_send(&status, 1);
+        }
+        else
+        {
+            user_ibrt_struct.music_or_game = MUSIC_MODE;
+        }
 #ifdef __INTERCONNECTION__
         app_interconnection_disconnected_callback();
 #endif
@@ -4416,6 +4427,18 @@ void app_bt_profile_connect_manager_a2dp(int id, a2dp_stream_t *Stream, const   
             if(app_is_power_off_in_progress() == false)
                 media_PlayAudio(AUD_ID_BT_DIS_CONNECT, id);
         }
+        //与手机断连退出游戏模式
+        if(app_ibrt_if_is_ui_master() && (user_ibrt_struct.music_or_game == GAME_MODE))
+        {
+            user_ibrt_struct.music_or_game = MUSIC_MODE;
+            uint8_t status = MUSIC_MODE;
+            app_ibrt_gamemode_cmd_send(&status, 1);
+        }
+        else
+        {
+            user_ibrt_struct.music_or_game = MUSIC_MODE;
+        }
+
 #ifdef __INTERCONNECTION__
         app_interconnection_disconnected_callback();
 #endif

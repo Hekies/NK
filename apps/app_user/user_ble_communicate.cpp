@@ -9,8 +9,27 @@
 #include "app_battery.h"
 #include "user_apps.h"
 #include "app_bt.h"
+#include "app_tws_ibrt_cmd_handler.h"
+
+user_ble_cmd_rsp_s ble_cmd_rsp;
 
 uint8_t bt_status_arry[1] = {0};
+
+static void UserAcknowledgeFromDeviceResponse(uint8_t *data, uint16_t len, user_ble_status ble_status)
+{
+    uint8_t lenSend = len;
+    uint8_t sendBuff[lenSend] = {0};
+
+    sendBuff[USER_BLE_IND_HEAD] = USER_BLE_HEAD;
+    sendBuff[USER_BLE_IND_CMD] = BLE_CMD_ACKNOWLEDGE_FROM_DEVICE;
+    sendBuff[USER_BLE_IND_PAYLOAD_LENGTH0] = 0x03;
+    sendBuff[USER_BLE_IND_PAYLOAD_LENGTH1] = 0x00;
+    sendBuff[USER_BLE_IND_DATA0] = data[USER_BLE_IND_CMD];//cmd
+    sendBuff[USER_BLE_IND_DATA1] = ble_status;//status
+    sendBuff[USER_BLE_IND_DATA2] = data[4];//operation
+
+    app_datapath_server_send_data_via_notification(sendBuff, lenSend);
+}
 
 static void UserDeviceInformationOperation_0_Response(uint8_t *data)
 {
@@ -353,6 +372,24 @@ static void UserBatteryStatusOperation_3_Response(uint8_t *data)
     app_datapath_server_send_data_via_notification(sendBuff, lenSend);
 }
 
+static void user_lowlatency_mode_set(uint8_t onoff)
+{
+    TRACE(0, "%s %d", __func__, onoff);
+    uint8_t status = 0;
+    if(0x01 == onoff)
+    {
+        user_ibrt_struct.music_or_game = GAME_MODE;
+        status = GAME_MODE;
+        app_ibrt_gamemode_cmd_send(&status, 1);
+    }
+    else
+    {
+        user_ibrt_struct.music_or_game = MUSIC_MODE;
+        status = MUSIC_MODE;
+        app_ibrt_gamemode_cmd_send(&status, 1);
+    }
+}
+
 static void UserLowLatencyModeOperation_0_Response(uint8_t *data)
 {
     uint8_t lenSend = 6;
@@ -363,7 +400,7 @@ static void UserLowLatencyModeOperation_0_Response(uint8_t *data)
     sendBuff[USER_BLE_IND_PAYLOAD_LENGTH0] = 0x02;
     sendBuff[USER_BLE_IND_PAYLOAD_LENGTH1] = 0x00;
     sendBuff[USER_BLE_IND_DATA0] = 0x00;//Operation
-    sendBuff[USER_BLE_IND_DATA1] = 1;//user_ibrt_struct.low_latency_mode;
+    sendBuff[USER_BLE_IND_DATA1] = user_ibrt_struct.music_or_game;
 
     app_datapath_server_send_data_via_notification(sendBuff, lenSend);
 }
@@ -371,6 +408,16 @@ static void UserLowLatencyModeOperation_0_Response(uint8_t *data)
 static void UserLowLatencyModeOperation_1_Response(uint8_t *data)
 {
     TRACE(0, "%s", __func__);
+    user_lowlatency_mode_set(data[5]);
+    if(user_ibrt_struct.music_or_game == GAME_MODE)
+    {
+        ble_cmd_rsp.ble_status = BLE_STATUS_GENERAL_SUCCESS;
+    }
+    else
+    {
+        ble_cmd_rsp.ble_status = BLE_STATUS_GENERAL_FAILURE;
+    }
+    UserAcknowledgeFromDeviceResponse(data, ACK_DATA_LEN, ble_cmd_rsp.ble_status);
 }
 
 static void customer_enter_pairing(void)
@@ -689,7 +736,7 @@ void UserLowLatencyModeResponse(uint8_t *data)
             UserLowLatencyModeOperation_0_Response(data);
             break;
 
-        //6a 46 01 00 01
+        //6a 46 01 00 01 xx
         case 0x01://Set Low Latency Mode
             UserLowLatencyModeOperation_1_Response(data);
             break;

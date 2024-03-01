@@ -398,4 +398,5 @@ void app_ibrt_sync_tota_button_settings_control(uint8_t *p_buff, uint16_t length
 void app_ibrt_sync_tota_button_settings_control_handler(uint16_t rsp_seq, uint8_t *p_buff, uint16_t length);
 void app_ibrt_customif_shutdown_send(uint8_t *p_buff, uint16_t length);
 void app_ibrt_customif_led_status_send(uint8_t *p_buff, uint16_t length);
+void app_ibrt_gamemode_cmd_send(uint8_t *p_buff, uint16_t length);
 #endif/*__APP_TWS_IBRT_CMD_HANDLER__*/

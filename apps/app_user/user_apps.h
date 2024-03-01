@@ -21,6 +21,7 @@ void user_disconnected_all_mobile_link(void);
 void user_clear_all_device_record(void);
 void user_set_poweroff_led_indication(void);
 void user_tws_connect_event(void);
+void user_tws_sync_game_mode(void);
 void user_shutdown_timer_init(void);
 void user_set_ble_adv(bool enable);
 /******************************************************************************/

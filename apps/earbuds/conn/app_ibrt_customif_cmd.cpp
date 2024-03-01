@@ -380,6 +380,7 @@ static void app_ibrt_codec_user_info_sync_handler(uint16_t rsp_seq, uint8_t *p_b
 
 void app_ibrt_customif_action_status_send_hander(uint16_t rsp_seq, uint8_t *p_buff, uint16_t length);
 void app_ibrt_customif_led_status_send_handler(uint16_t rsp_seq, uint8_t *p_buff, uint16_t length);
+void app_ibrt_gamemode_sync_receive_handler(uint16_t rsp_seq, uint8_t *p_buff, uint16_t length);
 static const app_tws_cmd_instance_t g_ibrt_custom_cmd_handler_table[]=
 {
 #ifdef GFPS_ENABLED
@@ -574,6 +575,12 @@ static const app_tws_cmd_instance_t g_ibrt_custom_cmd_handler_table[]=
         app_ibrt_customif_led_status_send_handler,             0,
         app_ibrt_custom_cmd_rsp_timeout_handler_null,   app_ibrt_custom_cmd_rsp_handler_null
     },
+    {
+        APP_IBRT_CUSTOM_CMD_GAMEMODE_SYNC,                 "TWS_CMD_GAME_MODE",
+        app_ibrt_gamemode_cmd_send,
+        app_ibrt_gamemode_sync_receive_handler,             0,
+        app_ibrt_custom_cmd_rsp_timeout_handler_null,   app_ibrt_custom_cmd_rsp_handler_null
+    },
 };
 
 void app_ibrt_customif_action_status_send(uint8_t *p_buff, uint16_t cmd)
@@ -695,6 +702,33 @@ void app_ibrt_customif_led_status_send_handler(uint16_t rsp_seq, uint8_t *p_buff
 	user_ibrt_struct.partner_led_status = *p_buff;
     app_status_indication_set((APP_STATUS_INDICATION_T) user_ibrt_struct.partner_led_status);
 }
+
+void app_ibrt_gamemode_cmd_send(uint8_t *p_buff, uint16_t length)
+{
+    TRACE(0,"%s  mode: %d music:0 game:1", __func__, *p_buff);
+    if(app_tws_ibrt_tws_link_connected())
+    {
+        app_ibrt_send_cmd_without_rsp(APP_IBRT_CUSTOM_CMD_GAMEMODE_SYNC, p_buff, 1);
+    }
+    else
+    {
+        TRACE(0, "%s TWS_NOT_LINK----------->ERROR!!!", __func__);
+    }
+}
+
+void app_ibrt_gamemode_sync_receive_handler(uint16_t rsp_seq, uint8_t *p_buff, uint16_t length)
+{
+    if(*p_buff == GAME_MODE)
+    {
+        user_ibrt_struct.music_or_game = GAME_MODE;
+    }
+    else
+    {
+        user_ibrt_struct.music_or_game = MUSIC_MODE;
+    }
+    TRACE(0,"%s  mode: %d music:0 game:1", __func__, user_ibrt_struct.music_or_game);
+}
+
 
 #if defined(CUSTOM_BITRATE) && !defined(FREEMAN_ENABLED_STERO)
 #include "nvrecord_extension.h"

@@ -5,6 +5,7 @@
 extern "C" {
 #endif
 
+#define ACK_DATA_LEN 7
 #define USER_BLE_HEAD 0x6A
 
 #define USER_BLE_SET_OPERATION          0x04
@@ -48,6 +49,7 @@ extern "C" {
 #define USER_BLE_IND_DATA25             0x1D
 
 #define STATE_TAB   \
+    X_MACRO(BLE_CMD_ACKNOWLEDGE_FROM_DEVICE , 0x02) \
     X_MACRO(BLE_CMD_MAX_PAYLOAD_SIZE , 0x03) \
     X_MACRO(BLE_CMD_DEVICE_INFORMATION , 0x09) \
     X_MACRO(BLE_CMD_BATTERY , 0x27) \
@@ -65,6 +67,20 @@ typedef enum
     STATE_TAB
     #undef X_MACRO
 }user_ble_cmd;
+
+typedef enum
+{
+    BLE_STATUS_GENERAL_SUCCESS = 0x00,
+    BLE_STATUS_GENERAL_FAILURE = 0x80,
+    BLE_STATUS_NOT_SUPPORTED = 0x81,
+    BLE_STATUS_INVALID_PARAMETER = 0x83,
+    BLE_STATUS_NUM,
+}user_ble_status;
+
+typedef struct
+{
+    user_ble_status ble_status;
+}user_ble_cmd_rsp_s;
 
 void UserBleMaxPayloadSizeResponse(uint8_t *data);
 void UserDeviceInformationResponse(uint8_t *data);

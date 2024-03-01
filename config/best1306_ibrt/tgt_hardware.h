@@ -147,6 +147,12 @@ extern const struct HAL_IOMUX_PIN_FUNCTION_MAP app_battery_ext_charger_enable_cf
 extern const struct HAL_IOMUX_PIN_FUNCTION_MAP app_battery_ext_charger_detecter_cfg;
 extern const struct HAL_IOMUX_PIN_FUNCTION_MAP app_battery_ext_charger_indicator_cfg;
 
+typedef enum
+{
+    MUSIC_MODE = 0,
+    GAME_MODE,
+} app_music_game_status;
+
 typedef struct
 {
     bool power_on_is_right;
@@ -168,6 +174,7 @@ typedef struct
     bool full_charger_flag;
     bool secp_license_check_flag;
     int8_t box_check_bt_status;
+    app_music_game_status music_or_game;
     bool factory_set_NS9_flag;
     bool freeman_flag;
     bool earbud_need_enter_shipmode_flag;

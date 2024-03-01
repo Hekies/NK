@@ -493,6 +493,7 @@ void app_ibrt_customif_tws_on_acl_state_changed(ibrt_conn_tws_conn_state_event *
             break;
         case IBRT_CONN_ACL_PROFILES_CONNECTED:
             user_tws_connect_event();
+            user_tws_sync_game_mode();
             break;
         case IBRT_CONN_ACL_DISCONNECTED:
             break;

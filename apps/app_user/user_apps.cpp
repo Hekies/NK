@@ -126,6 +126,7 @@ void user_app_init(void)
 	user_ibrt_struct.freeman_flag = false;
 	user_ibrt_struct.earbud_need_enter_shipmode_flag = false;
 	user_ibrt_struct.earbud_battery_pd_flag = false;
+	user_ibrt_struct.music_or_game = MUSIC_MODE;
 	//user_battery_charge_init();
 	
 	const struct HAL_IOMUX_PIN_FUNCTION_MAP PGIO_OUT_0 = {
@@ -676,6 +677,15 @@ void user_check_hfp_status(void)
 void user_tws_connect_event(void)
 {
 	app_ibrt_customif_action_status_send(NULL, IN_OUT_BOX_STATUS);//TWS sync box status
+}
+
+void user_tws_sync_game_mode(void)
+{
+	ibrt_mobile_info_t *p_mobile_info = app_ibrt_conn_get_mobile_info_ext();
+	if(app_tws_ibrt_mobile_link_connected(&p_mobile_info->mobile_addr) && app_ibrt_if_is_ui_master())
+	{
+		app_ibrt_gamemode_cmd_send((uint8_t*)&user_ibrt_struct.music_or_game, 1);
+	}
 }
 
 #define USER_CLOSE_BOX_FLASH_FLUSH_COUNT	8
