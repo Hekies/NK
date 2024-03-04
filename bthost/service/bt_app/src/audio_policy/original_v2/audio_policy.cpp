@@ -726,7 +726,7 @@ void app_bt_audio_stop_a2dp_playing(uint8_t device_id)
         app_audio_adm_ibrt_handle_action(device_id,A2DP_STREAMING_CHANGED,STRAEMING_STOP);
         app_audio_ctrl_update_bt_music_state(device_id, STRAEMING_STOP);
         app_bt_player_stop(device_id, AUDIO_STREAM_MUSIC);
-        if(curr_device->a2dp_audio_focus == AUDIOFOCUS_LOSS)
+        if(curr_device->a2dp_audio_focus == AUDIOFOCUS_LOSS && app_bt_audio_count_streaming_a2dp() >= 1)
         {
             TRACE(0,"[audio_policy]skip set music link!");
         }
@@ -2523,6 +2523,7 @@ void app_bt_audio_check_a2dp_restreaming_timer_handler(void const *param)
 }
 
 #define APP_BT_AUDIO_AVRCP_PLAY_STATUS_WAIT_TIMER_MS 500
+#define APP_BT_AUDIO_AVRCP_WAIT_SEND_PAUSE_MS        1000
 
 static bool app_bt_audio_assume_play_status_notify_rsp_event_received(
     struct BT_DEVICE_T *curr_device, uint32_t curr_play_status, bool is_real_event, uint32_t *result_play_status)
@@ -2554,6 +2555,11 @@ static bool app_bt_audio_assume_play_status_notify_rsp_event_received(
         }
         else
         {
+            if(curr_device->avrcp_playback_status == BTIF_AVRCP_MEDIA_PLAYING)
+            {
+                *result_play_status = curr_device->avrcp_playback_status;
+                return true;
+            }
             return false;
         }
     }
@@ -2567,12 +2573,41 @@ static void app_bt_audio_event_avrcp_play_status_changed(struct BT_DEVICE_T *cur
 
 void app_bt_audio_avrcp_play_status_wait_timer_callback(void const *param)
 {
+    // struct BT_DEVICE_T *curr_device = (struct BT_DEVICE_T *)param;
     struct BT_DEVICE_T *curr_device = (struct BT_DEVICE_T *)param;
     uint32_t play_status = 0;
-    if (app_bt_audio_assume_play_status_notify_rsp_event_received(curr_device, curr_device->avrcp_playback_status, false, &play_status))
+    // if (app_bt_audio_assume_play_status_notify_rsp_event_received(curr_device, curr_device->avrcp_playback_status, false, &play_status))
+    if(curr_device->avrcp_wait_ctx == APP_BT_AVRCP_WAIT_STATUS_VALID)
     {
-        app_bt_start_custom_function_in_bt_thread((uint32_t)curr_device, play_status, (uint32_t)app_bt_audio_event_avrcp_play_status_changed);
+        // app_bt_start_custom_function_in_bt_thread((uint32_t)curr_device, play_status, (uint32_t)app_bt_audio_event_avrcp_play_status_changed);
+        if (app_bt_audio_assume_play_status_notify_rsp_event_received(curr_device, curr_device->avrcp_playback_status, false, &play_status))
+        {
+            app_bt_start_custom_function_in_bt_thread((uint32_t)curr_device, play_status, (uint32_t)app_bt_audio_event_avrcp_play_status_changed);
+        }
+        else if(curr_device->avrcp_wait_ctx == APP_BT_AVRCP_WAIT_SEND_AVRCP)
+        {
+#if defined(IBRT_V2_MULTIPOINT)
+        app_bt_ibrt_audio_pause_a2dp_stream(curr_device->device_id);
+#else
+        app_bt_a2dp_send_key_request(curr_device->device_id, AVRCP_KEY_PAUSE);
+#endif
+        }
     }
+}
+
+static void app_bt_audio_start_avrcp_wait_timer(uint8_t device_id, app_bt_avrcp_wait_ctx ctx)
+{
+    struct BT_DEVICE_T *curr_device = app_bt_get_device(device_id);
+    curr_device->avrcp_wait_ctx = ctx;
+    if(ctx == APP_BT_AVRCP_WAIT_STATUS_VALID)
+    {
+        osTimerStart(curr_device->avrcp_play_status_wait_timer, APP_BT_AUDIO_AVRCP_PLAY_STATUS_WAIT_TIMER_MS);
+    }
+    else if(ctx == APP_BT_AVRCP_WAIT_SEND_AVRCP)
+    {
+        osTimerStart(curr_device->avrcp_play_status_wait_timer, APP_BT_AUDIO_AVRCP_WAIT_SEND_PAUSE_MS);
+    }
+    TRACE(2,"%s ctx=%d", __func__, ctx);
 }
 
 static bool app_bt_audio_event_judge_avrcp_play_status(
@@ -2589,7 +2624,8 @@ static bool app_bt_audio_event_judge_avrcp_play_status(
         {
             // this pause play status may be incorrectly sent by phone, wait and recheck it
             curr_device->avrcp_play_status_wait_to_handle = true;
-            osTimerStart(curr_device->avrcp_play_status_wait_timer, APP_BT_AUDIO_AVRCP_PLAY_STATUS_WAIT_TIMER_MS);
+            // osTimerStart(curr_device->avrcp_play_status_wait_timer, APP_BT_AUDIO_AVRCP_PLAY_STATUS_WAIT_TIMER_MS);
+            curr_device->avrcp_wait_ctx = APP_BT_AVRCP_WAIT_CONTEXT_NULL;
             handle_play_status_event = false;
         }
         else
@@ -2602,6 +2638,7 @@ static bool app_bt_audio_event_judge_avrcp_play_status(
     {
         // the play status register NOTIFY RSP event come, stop the timer
         osTimerStop(curr_device->avrcp_play_status_wait_timer);
+        curr_device->avrcp_wait_ctx = APP_BT_AVRCP_WAIT_CONTEXT_NULL;
         handle_play_status_event = app_bt_audio_assume_play_status_notify_rsp_event_received(curr_device, curr_play_status, true, result_play_status);
     }
 
@@ -3396,6 +3433,7 @@ music_player_status_is_playing:
         app_bt_audio_a2dp_request_to_play(curr_device);
         if(app_bt_audio_count_streaming_a2dp() > 1 && app_bt_manager.curr_playing_a2dp_id != BT_DEVICE_INVALID_ID)
         {
+            app_bt_audio_enable_active_link(true, BT_DEVICE_AUTO_CHOICE_ID);
             a2dp_audio_sysfreq_update_normalfreq();
             TRACE(0,"audio_policy:more than one a2dp streaming increase freq");
         }
@@ -3694,20 +3732,22 @@ music_player_status_is_paused:
 void app_bt_audio_select_a2dp_behavior_handler(uint8_t device_id)
 {
 #if BT_DEVICE_NUM > 1
-    struct BT_DEVICE_T *curr_device = app_bt_get_device(device_id);
-    AUDIO_USAGE_TYPE_E stream_type = app_audio_get_curr_audio_focus_type();
-    bool call_prompt_a2dp = (stream_type == USAGE_RINGTONE || stream_type == USAGE_CALL) &&
-                             app_bt_manager.config.pause_a2dp_when_call_exist;
+    // struct BT_DEVICE_T *curr_device = app_bt_get_device(device_id);
+    // AUDIO_USAGE_TYPE_E stream_type = app_audio_get_curr_audio_focus_type();
+    // bool call_prompt_a2dp = (stream_type == USAGE_RINGTONE || stream_type == USAGE_CALL) &&
+    //                          app_bt_manager.config.pause_a2dp_when_call_exist;
 
-    if (app_bt_manager.config.pause_a2dp_stream || call_prompt_a2dp)
+    // if (app_bt_manager.config.pause_a2dp_stream || call_prompt_a2dp)
+    if (app_bt_manager.config.pause_a2dp_stream)
     {
-        curr_device->this_is_paused_bg_a2dp = true;
-#if defined(IBRT_V2_MULTIPOINT)
-        app_bt_ibrt_audio_pause_a2dp_stream(device_id);
-        curr_device->waiting_pause_suspend = true;
-#else
-        app_bt_a2dp_send_key_request(device_id, AVRCP_KEY_PAUSE);
-#endif
+//         curr_device->this_is_paused_bg_a2dp = true;
+// #if defined(IBRT_V2_MULTIPOINT)
+//         app_bt_ibrt_audio_pause_a2dp_stream(device_id);
+//         curr_device->waiting_pause_suspend = true;
+// #else
+//         app_bt_a2dp_send_key_request(device_id, AVRCP_KEY_PAUSE);
+// #endif
+        app_bt_audio_start_avrcp_wait_timer(device_id, APP_BT_AVRCP_WAIT_SEND_AVRCP);
     }
     else if (app_bt_manager.config.close_a2dp_stream)
     {

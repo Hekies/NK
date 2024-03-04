@@ -522,8 +522,14 @@ bool app_bt_pause_music_player(uint8_t deviceId)
     DEBUG_INFO(1,"Pause music player of device %d", deviceId);
     app_bt_suspend_a2dp_streaming(deviceId);
 
-    btif_avrcp_set_panel_key(curr_device->avrcp_channel, BTIF_AVRCP_POP_PAUSE, TRUE);
-    btif_avrcp_set_panel_key(curr_device->avrcp_channel, BTIF_AVRCP_POP_PAUSE, FALSE);
+    // btif_avrcp_set_panel_key(curr_device->avrcp_channel, BTIF_AVRCP_POP_PAUSE, TRUE);
+    // btif_avrcp_set_panel_key(curr_device->avrcp_channel, BTIF_AVRCP_POP_PAUSE, FALSE);
+
+#if defined(IBRT_V2_MULTIPOINT)
+    app_bt_ibrt_audio_pause_a2dp_stream(deviceId);
+#else
+    app_bt_a2dp_send_key_request(deviceId, AVRCP_KEY_PAUSE);
+#endif
 
     curr_device->a2dp_play_pause_flag = 0;
     curr_device->a2dp_need_resume_flag = 1;
@@ -588,8 +594,15 @@ void app_bt_resume_music_player(uint8_t deviceId)
 
     DEBUG_INFO(1,"Resume music player of device %d", deviceId);
 
-    btif_avrcp_set_panel_key(curr_device->avrcp_channel,BTIF_AVRCP_POP_PLAY,TRUE);
-    btif_avrcp_set_panel_key(curr_device->avrcp_channel,BTIF_AVRCP_POP_PLAY,FALSE);
+    // btif_avrcp_set_panel_key(curr_device->avrcp_channel,BTIF_AVRCP_POP_PLAY,TRUE);
+    // btif_avrcp_set_panel_key(curr_device->avrcp_channel,BTIF_AVRCP_POP_PLAY,FALSE);
+
+#if defined(IBRT_V2_MULTIPOINT)
+    curr_device->waiting_pause_suspend = false;
+    app_bt_ibrt_audio_play_a2dp_stream(deviceId);
+#else
+    app_bt_a2dp_send_key_request(deviceId, AVRCP_KEY_PLAY);
+#endif
 
     curr_device->a2dp_play_pause_flag = 1;
 }
@@ -890,12 +903,18 @@ static void avrcp_event_adv_rsp(uint8_t device_id, btif_avrcp_channel_t *channel
             TRACE(2,"(d%x) ::avrcp_callback_CT NOTIFY RSP playback_changed_status =%x",
                                                     device_id, notify->p.mediaStatus);
 
-            app_bt_audio_event_handler(device_id, APP_BT_AUDIO_EVENT_AVRCP_PLAY_STATUS_NOTIFY_RSP,
-                                                    notify->p.mediaStatus);
-            // keep this line after app_bt_audio_event_handler
             curr_device->avrcp_playback_status = notify->p.mediaStatus;
             curr_device->a2dp_play_pause_flag = \
                     (curr_device->avrcp_playback_status == 0x01) ? 1 : 0;
+
+            app_bt_audio_event_handler(device_id, APP_BT_AUDIO_EVENT_AVRCP_PLAY_STATUS_NOTIFY_RSP,
+                                                    notify->p.mediaStatus);
+            // keep this line after app_bt_audio_event_handler
+            #if 0
+            curr_device->avrcp_playback_status = notify->p.mediaStatus;
+            curr_device->a2dp_play_pause_flag = \
+                    (curr_device->avrcp_playback_status == 0x01) ? 1 : 0;
+            #endif
         }
         else if(notify->event == BTIF_AVRCP_EID_PLAY_POS_CHANGED)
         {
@@ -1235,9 +1254,14 @@ int a2dp_audio_sbc_set_frame_info(int rcv_len, int frame_num);
 void btapp_send_pause_key(int stream_id)
 {
     DEBUG_INFO(1,"btapp_send_pause_key id = %x",stream_id);
-    struct BT_DEVICE_T* curr_device = app_bt_get_device(stream_id);
-    btif_avrcp_set_panel_key(curr_device->avrcp_channel,BTIF_AVRCP_POP_PAUSE,TRUE);
-    btif_avrcp_set_panel_key(curr_device->avrcp_channel,BTIF_AVRCP_POP_PAUSE,FALSE);
+    // struct BT_DEVICE_T* curr_device = app_bt_get_device(stream_id);
+    // btif_avrcp_set_panel_key(curr_device->avrcp_channel,BTIF_AVRCP_POP_PAUSE,TRUE);
+    // btif_avrcp_set_panel_key(curr_device->avrcp_channel,BTIF_AVRCP_POP_PAUSE,FALSE);
+   #if defined(IBRT_V2_MULTIPOINT)
+    app_bt_ibrt_audio_pause_a2dp_stream(stream_id);
+#else
+    app_bt_a2dp_send_key_request(stream_id, AVRCP_KEY_PAUSE);
+#endif
 }
 
 void btapp_a2dp_suspend_music(int stream_id)
@@ -3456,12 +3480,12 @@ void app_pts_ar_panel_stop(void)
 void app_pts_ar_panel_play(void)
 {
     btif_avrcp_set_panel_key(app_bt_get_device(BT_SOURCE_DEVICE_ID_1)->avrcp_channel,BTIF_AVRCP_POP_PLAY,TRUE);
-    btif_avrcp_set_panel_key(app_bt_get_device(BT_SOURCE_DEVICE_ID_1)->avrcp_channel,BTIF_AVRCP_POP_PLAY,FALSE);
+    // btif_avrcp_set_panel_key(app_bt_get_device(BT_SOURCE_DEVICE_ID_1)->avrcp_channel,BTIF_AVRCP_POP_PLAY,FALSE);
 }
 void app_pts_ar_panel_pause(void)
 {
     btif_avrcp_set_panel_key(app_bt_get_device(BT_SOURCE_DEVICE_ID_1)->avrcp_channel,BTIF_AVRCP_POP_PAUSE,TRUE);
-    btif_avrcp_set_panel_key(app_bt_get_device(BT_SOURCE_DEVICE_ID_1)->avrcp_channel,BTIF_AVRCP_POP_PAUSE,FALSE);
+    // btif_avrcp_set_panel_key(app_bt_get_device(BT_SOURCE_DEVICE_ID_1)->avrcp_channel,BTIF_AVRCP_POP_PAUSE,FALSE);
 }
 void app_pts_ar_panel_forward(void)
 {

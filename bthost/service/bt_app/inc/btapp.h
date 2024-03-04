@@ -289,6 +289,12 @@ typedef uint8_t hfp_sync_status_recheck;
 #define APP_BT_COD_IMAGING             0x06
 #endif
 
+typedef enum {
+    APP_BT_AVRCP_WAIT_CONTEXT_NULL = 0,
+    APP_BT_AVRCP_WAIT_STATUS_VALID,
+    APP_BT_AVRCP_WAIT_SEND_AVRCP,
+} app_bt_avrcp_wait_ctx;
+
 struct BT_DEVICE_T {
     bt_bdaddr_t remote;
     bool acl_is_connected;
@@ -377,6 +383,7 @@ struct BT_DEVICE_T {
     uint32_t pause_a2dp_resume_prio;
     uint32_t close_a2dp_resume_prio;
     uint32_t sco_audio_prio;
+    app_bt_avrcp_wait_ctx avrcp_wait_ctx;
     uint32_t hfp_conn_prio;
     uint32_t hfp_call_setup_prio;
     uint32_t hfp_call_active_prio;
