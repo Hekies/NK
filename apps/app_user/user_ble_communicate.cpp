@@ -11,6 +11,8 @@
 #include "app_bt.h"
 #include "app_tws_ibrt_cmd_handler.h"
 
+#define CUSTOM_BLE_DATA_LEN (218)
+
 user_ble_cmd_rsp_s ble_cmd_rsp;
 
 uint8_t bt_status_arry[1] = {0};
@@ -608,8 +610,8 @@ void UserBleMaxPayloadSizeResponse(uint8_t *data)
     sendBuff[USER_BLE_IND_CMD] = data[USER_BLE_IND_CMD];
     sendBuff[USER_BLE_IND_PAYLOAD_LENGTH0] = 0x02;
     sendBuff[USER_BLE_IND_PAYLOAD_LENGTH1] = 0x00;
-    sendBuff[USER_BLE_IND_DATA0] = 0x04;//(DATAPATHPS_MAX_LEN -4) % 256;
-    sendBuff[USER_BLE_IND_DATA1] = 0x00;//(DATAPATHPS_MAX_LEN -4) / 256;
+    sendBuff[USER_BLE_IND_DATA0] = (CUSTOM_BLE_DATA_LEN -4) % 256;
+    sendBuff[USER_BLE_IND_DATA1] = (CUSTOM_BLE_DATA_LEN - 4) / 256;
 
     app_datapath_server_send_data_via_notification(sendBuff, lenSend);
 }
