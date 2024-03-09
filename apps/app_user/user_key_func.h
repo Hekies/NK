@@ -12,7 +12,6 @@ extern "C"
 #include "stdint.h"
 #include "stdlib.h"
 
-void usr_key_handle_func_click(uint32_t key_code);
 void usr_key_handle_func_double(uint32_t key_code);
 void usr_key_handle_func_triple(uint32_t key_code);
 void usr_key_handle_func_longpress(uint32_t key_code);

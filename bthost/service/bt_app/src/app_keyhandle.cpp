@@ -632,12 +632,6 @@ void bt_drv_accessmode_switch_test(void)
 
 void bt_key_handle_bt_func_click(void)
 {
-#ifdef CANCEL_SIRI_FUNC
-    if(open_siri_flag == 0)
-    {
-        app_ibrt_if_enable_hfp_voice_assistant(false);
-    }
-#endif //CANCEL_SIRI_FUNC
 }
 
 #ifdef JX_29506_KEY_FUNC
@@ -760,23 +754,19 @@ void bt_key_handle_func_doubleclick(void)
 void bt_key_handle_func_tripleclick(void)
 {
     HFCALL_MACHINE_ENUM hfcall_machine = app_get_hfcall_machine();
-    PLAYBACK_INFO_T* playback_info = app_bt_get_music_playback_info();
+
+    TRACE(0, "bt_key_handle_func_tripleclick");
+    TRACE(0, "hfcall_machine:%d---open_siri_flag:%d", hfcall_machine, open_siri_flag);
 
     if(hfcall_machine == HFCALL_MACHINE_CURRENT_IDLE 
-        || hfcall_machine == HFCALL_MACHINE_CURRENT_IDLE_ANOTHER_IDLE)
+        || hfcall_machine == HFCALL_MACHINE_CURRENT_IDLE_ANOTHER_IDLE
+        || hfcall_machine == HFCALL_MACHINE_NUM)
     {
-        switch(playback_info->playback_status)
+        if((app_ibrt_if_is_right_side() == true && user_ibrt_struct.is_peer_key == true)
+            || (app_ibrt_if_is_left_side() == true && user_ibrt_struct.is_peer_key == false))
         {
-            case IDLE:
-            case PAUSED:
-                if((app_ibrt_if_is_right_side() == true && user_ibrt_struct.is_peer_key == true)
-                    || (app_ibrt_if_is_left_side() == true && user_ibrt_struct.is_peer_key == false))
-                {
-                    app_ibrt_if_enable_hfp_voice_assistant(true);
-                }
-                break;
-            default:
-                break;
+            app_ibrt_if_enable_hfp_voice_assistant(true);
+            open_siri_flag = 1;
         }
     }
     switch(hfcall_machine)

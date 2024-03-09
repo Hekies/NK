@@ -8,14 +8,6 @@
 #include "app_media_player.h"
 #include "bt_common_define.h"
 
-void usr_key_handle_func_click(uint32_t key_code)
-{
-    if(key_code == APP_KEY_CODE_FN1 || key_code == APP_KEY_CODE_PWR)
-    {
-        bt_key_handle_bt_func_click();
-    }
-}
-
 void usr_key_handle_func_double(uint32_t key_code)
 {
     if(key_code == APP_KEY_CODE_FN1 || key_code == APP_KEY_CODE_PWR)

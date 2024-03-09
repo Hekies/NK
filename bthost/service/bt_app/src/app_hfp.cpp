@@ -545,6 +545,7 @@ int app_hfp_siri_voice(bool en)
         {
             TRACE(0,"need close");
             en = false;
+            btif_hf_enable_voice_recognition(curr_device->hf_channel, en);
         }
     }
 

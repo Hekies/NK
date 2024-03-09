@@ -312,9 +312,7 @@ void app_ibrt_normal_ui_handle_key_v2(bt_bdaddr_t *remote, APP_KEY_STATUS *statu
         switch(status->event)
         {
             case APP_KEY_EVENT_CLICK:
-#ifdef JX_29506_KEY_FUNC
-                usr_key_handle_func_click(status->code);
-#else
+#ifndef JX_29506_KEY_FUNC
                 app_ibrt_middleware_handle_click();
 #endif //JX_29506_KEY_FUNC
                 break;
