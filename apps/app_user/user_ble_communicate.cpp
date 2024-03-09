@@ -10,6 +10,7 @@
 #include "user_apps.h"
 #include "app_bt.h"
 #include "app_tws_ibrt_cmd_handler.h"
+#include "user_factory_flash.h"
 
 #define CUSTOM_BLE_DATA_LEN (218)
 
@@ -95,6 +96,23 @@ static void UserDeviceInformationOperation_1_Response(uint8_t *data)
 static void UserDeviceInformationOperation_3_Response(uint8_t *data)
 {
     TRACE(0, "%s", __func__);
+    uint8_t lenSend = 6;
+    uint8_t SNLEN = SN_LENTH;
+    lenSend = SNLEN + 6;
+    uint8_t sendBuff[lenSend] = {0};
+
+    sendBuff[USER_BLE_IND_HEAD] = USER_BLE_HEAD;
+    sendBuff[USER_BLE_IND_CMD] = data[USER_BLE_IND_CMD];
+    sendBuff[USER_BLE_IND_PAYLOAD_LENGTH0] = 0x14;
+    sendBuff[USER_BLE_IND_PAYLOAD_LENGTH1] = 0;
+    sendBuff[USER_BLE_IND_DATA0] = 0x03;//operation
+    //序列号长度18
+    uint8_t* SN = user_flash_get_sn_handle();
+    DUMP8("%02x", SN, SN_LENTH);
+
+    memcpy(sendBuff+5, SN, SN_LENTH);
+    sendBuff[lenSend-1] = '\0';
+    app_datapath_server_send_data_via_notification(sendBuff, lenSend);
 }
 
 static void UserDeviceInformationOperation_8_Response(uint8_t *data)

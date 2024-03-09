@@ -101,6 +101,7 @@
 							SECTION_SIZE_LOC(0, COMBO) -
 							SECTION_SIZE_LOC(0, AUD) -
 #if defined(CUSTOM_UI_RECORD)
+							SECTION_SIZE_LOC(0, USER_FACTORY) -
 							SECTION_SIZE_LOC(0, USER_UI) -
 #endif
 							SECTION_SIZE_LOC(0, OTA_APP_BOOT_INFO) -
@@ -142,6 +143,7 @@
 							SECTION_SIZE_LOC(1, COMBO) -
 							SECTION_SIZE_LOC(1, AUD) -
 #if defined(CUSTOM_UI_RECORD)
+							SECTION_SIZE_LOC(0, USER_FACTORY) -
 							SECTION_SIZE_LOC(0, USER_UI) -
 #endif
 							SECTION_SIZE_LOC(1, OTA_APP_BOOT_INFO) -
@@ -158,6 +160,13 @@
 #endif
 
 #if defined(CUSTOM_UI_RECORD)
+	.userfactory (NOLOAD) :
+	{
+		__user_factory_start = .;
+		. = SECTION_SIZE(USER_FACTORY);
+		__user_factory_end = .;
+	} > FLASH_LOC(USER_FACTORY)
+
 	.userui (NOLOAD) :
 	{
 		__user_ui_start = .;

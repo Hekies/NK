@@ -52,6 +52,9 @@ typedef enum {
     SET_TALK_MIC_NS9_CMD = 0x20,
     GET_TALK_MIC_CMD,
 
+    SET_SN_CMD = 0x22,
+    GET_SN_CMD = 0x23,
+
     SET_FACTORY_MODE_CMD = 0x40,
     GET_FACTORY_MODE_CMD,
 
