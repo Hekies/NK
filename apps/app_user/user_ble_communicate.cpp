@@ -179,9 +179,9 @@ static void UserBatteryOperation_2_Response(uint8_t *data)
     sendBuff[USER_BLE_IND_PAYLOAD_LENGTH0] = 0x04;
     sendBuff[USER_BLE_IND_PAYLOAD_LENGTH1] = 0x00;
     sendBuff[USER_BLE_IND_DATA0] = 0x02;//operation
-    sendBuff[USER_BLE_IND_DATA1] = 0x09;//Maximum Battery Level
+    sendBuff[USER_BLE_IND_DATA1] = 0x64;//Maximum Battery Level
     sendBuff[USER_BLE_IND_DATA2] = 0x00;//Minimum Battery Level
-    sendBuff[USER_BLE_IND_DATA3] = 0x01;//Step value
+    sendBuff[USER_BLE_IND_DATA3] = 0x05;//Step value
 
     app_datapath_server_send_data_via_notification(sendBuff, lenSend);
 }
