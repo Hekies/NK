@@ -1546,7 +1546,7 @@ int app_deinit(int deinit_case)
 #ifdef MEDIA_PLAYER_SUPPORT
         media_PlayAudio_standalone_locally(AUD_ID_POWER_OFF, 0);
 #endif
-        osDelay(1000);
+        osDelay(1500);
 #endif
         af_close();
 #if defined(__THIRDPARTY) && defined(__AI_VOICE__)
