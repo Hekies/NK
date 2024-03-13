@@ -65,12 +65,13 @@ static void UserDeviceInformationOperation_0_Response(uint8_t *data)
 }
 
 /*only device->app*/
-/*40 c0 a5 74
-*01000000 11000000 10100101 01110100
+/*43 C1 B6 B0
+*01000011 11000001 10110110 10110000
+*Major    Minor    Year     Month    Day      Hr     Quarter Path
 *Bit31-29 Bit28-23 Bit22-19 Bit18-15 Bit14-10 Bit9-5 Bit4-0
-*010      000001   1000     0001     01001    01011  10100
-*2        1        8        1        9        11     20
-*2.1.240109.1120
+*010      000111   1000     0011     01101    10101  10000
+*2        7        8        3        13       21     20
+*2.7.240109.1120
 */
 static void UserDeviceInformationOperation_1_Response(uint8_t *data)
 {
@@ -83,10 +84,10 @@ static void UserDeviceInformationOperation_1_Response(uint8_t *data)
     sendBuff[USER_BLE_IND_PAYLOAD_LENGTH1] = 0x00;
     sendBuff[USER_BLE_IND_DATA0] = 0x01;//operation
     sendBuff[USER_BLE_IND_DATA1] = 0x00;//Index
-    sendBuff[USER_BLE_IND_DATA2] = 0x74;//Firmware Version
-    sendBuff[USER_BLE_IND_DATA3] = 0xa5;
-    sendBuff[USER_BLE_IND_DATA4] = 0xc0;
-    sendBuff[USER_BLE_IND_DATA5] = 0x40;
+    sendBuff[USER_BLE_IND_DATA2] = 0xB0;//Firmware Version
+    sendBuff[USER_BLE_IND_DATA3] = 0xB6;
+    sendBuff[USER_BLE_IND_DATA4] = 0xC1;
+    sendBuff[USER_BLE_IND_DATA5] = 0x43;
     sendBuff[USER_BLE_IND_DATA6] = 0x00;//Reserved
     sendBuff[USER_BLE_IND_DATA7] = 0x04;//Firmware Version Format ID
 
