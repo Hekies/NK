@@ -7719,7 +7719,7 @@ static uint8_t app_bt_stream_volumeup_generic(bool isToUpdateLocalVolumeLevel)
         {
             // get current local volume
             hfp_local_vol++;
-            if (hfp_local_vol > TGT_VOLUME_LEVEL_MAX)
+            if (hfp_local_vol >= TGT_VOLUME_LEVEL_MAX)
             {
                 hfp_local_vol = TGT_VOLUME_LEVEL_MAX;
                 prompt_id = AUD_ID_BT_VOL_MAX;
