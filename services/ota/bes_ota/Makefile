@@ -76,6 +76,7 @@ subdir-ccflags-y += \
     -Iapps/common \
     -Iapps/factory \
     -Iapps/audioplayers \
+    -Iapps/app_user \
     -Iservices/ota \
     -Iinclude/watchdog \
     -Iservices/audio_manager

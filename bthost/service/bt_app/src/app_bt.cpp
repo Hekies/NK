@@ -48,6 +48,7 @@
 #include "bt_if.h"
 #include "intersyshci.h"
 #include "ecc_p192.h"
+#include "ota_bes.h"
 #ifdef BLE_HOST_SUPPORT
 #include "ecc_p256.h"
 #endif
@@ -1658,8 +1659,11 @@ void app_bt_ibrt_rssi_status_checker(void)
         TRACE(0, "[%s][app_ibrt_if_is_any_mobile_connected]%d", __func__, app_ibrt_if_is_any_mobile_connected());
         if(app_ibrt_if_is_any_mobile_connected())
         {
-            TRACE(0,"user_start_tws_role_switch,-------> RSSI");
-            app_ibrt_if_event_entry(APP_UI_EV_USER_SWITCH2SLAVE);
+            if(!app_is_in_ota_mode())
+            {
+                TRACE(0,"user_start_tws_role_switch,-------> RSSI");
+                app_ui_user_role_switch(false);
+            }
         }
     }
 #endif //MOD_USER_ROLE_SWITCH

@@ -11,6 +11,7 @@ typedef struct
 	// unsigned char custom_promt_tone_level;
 	// unsigned char custom_led_onff;
 	// unsigned char free_man_flag;
+	uint8_t user_ota_reboot;
 	battery_info_s battery_store;
 }user_record_ui;
 
@@ -28,6 +29,8 @@ void user_flash_data_printf(uint8_t offset,int len);
 void user_flash_data_update(bool force_flash);
 void app_game_mode_user_data_write(bool game_mode);
 void app_game_mode_user_data_init();
+uint8_t app_get_user_ota_reboot(void);
+bool app_ota_reboot_set(uint8_t reboot);
 
 #ifdef MOD_USER_CRASH_REBOOT
 bool app_reboot_user_data_write(void);

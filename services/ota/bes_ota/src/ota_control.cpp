@@ -28,7 +28,7 @@
 #include "btapp.h"
 #include "btgatt_api.h"
 #include "watchdog.h"
-
+#include "user_flash.h"
 #ifdef __IAG_BLE_INCLUDE__
 #include "bluetooth_ble_api.h"
 #include "ota_ble_adapter.h"
@@ -116,9 +116,9 @@ static uint8_t otaVersion[OTA_VERSION_INFO_LEN] = {0,0,0,1}; //!< current OTA ve
 #ifdef IBRT
 static OTA_BASIC_TWS_ROLE_E ibrt_tws_mode = OTA_BASIC_TWS_INVALID_ROLE;
 #if (BT_DEVICE_NUM > 1)
-#define IBRT_OTA_BUF_PENDING_MAX (10)
+#define IBRT_OTA_BUF_PENDING_MAX (18)
 #else
-#define IBRT_OTA_BUF_PENDING_MAX (5)
+#define IBRT_OTA_BUF_PENDING_MAX (18)
 #endif
 static uint8_t ota_image_buff_pending_num = 0;
 #endif
@@ -331,7 +331,8 @@ static POSSIBLY_UNUSED void Bes_enter_ota_state(void)
 
     // 2. exit bt sniff mode
 #ifdef IBRT
-    if(DATA_PATH_BLE == ota_control_get_datapath_type()){
+    // if(DATA_PATH_BLE == ota_control_get_datapath_type()){
+    if(DATA_PATH_SPP != ota_control_get_datapath_type()){
         app_ibrt_if_request_modify_tws_bandwidth(TWS_TIMING_CONTROL_USER_OTA, true);
     }
     app_tws_ibrt_exit_sniff_with_tws();
@@ -503,9 +504,11 @@ void ota_control_update_MTU(uint16_t mtu)
 {
     // remove the 3 bytes of overhead
 #if defined(OTA_OVER_TOTA_ENABLED)
-    mtu = (mtu / 16) * 16 - 4;
+    // mtu = (mtu / 16) * 16 - 4;
+    mtu = (mtu / 16) * 16 - 5;
 #endif
-    ota_control_env.dataPacketSize = mtu;
+    // ota_control_env.dataPacketSize = mtu;
+    ota_control_env.dataPacketSize = mtu - 5;
     LOG_D("updated ota data packet size is %d", ota_control_env.dataPacketSize);
 }
 
@@ -1575,6 +1578,9 @@ void ota_check_and_reboot_to_use_new_image(void)
 {
     if (ota.permissionToApply && ota_control_env.isPendingForReboot == true)
     {
+        TRACE(0, "ota_check_and_reboot_to_use_new_image");
+        app_ota_reboot_set(1);
+        user_flash_flush();
         app_start_postponed_reset();
     }
 }
@@ -2968,6 +2974,7 @@ static void _handle_received_data(uint8_t *otaBuf, bool isViaBle,uint16_t dataLe
         //                      OTA protocol version: 0.0.0.1                        //
         /*****************************************************************************/
         case OTA_CMD_GET_OTA_VERSION:
+            Bes_exit_ota_state();
 #if defined(IBRT) && !defined(FREEMAN_OTA_ENABLED)
             /// update local error code to no_error
             errOtaCode = 1;

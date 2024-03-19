@@ -57,6 +57,7 @@ subdir-ccflags-y += -Iservices/ux/common/ibrt/ibrt_middleware/inc \
 					-Iservices/ux/common/ibrt/app_ibrt/inc \
 					-Iservices/ux/common/ibrt/ibrt_ui/inc \
 					-Iservices/ux/common/ibrt/ibrt_core/inc \
+					-Iservices/ota/bes_ota/inc \
 					-Iapps/factory \
 					-Ibthost/services/bt_app/inc \
 					-Ibthost/adapter/inc/bt/common \

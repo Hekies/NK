@@ -93,6 +93,7 @@ ccflags-y += \
 	-Iservices/voicepath/gsound/gsound_target \
 	-Iservices/voicepath/gsound/gsound_custom/inc \
 	-Iservices/voicepath/gsound/gsound_target_api_read_only \
+	-Iservices/ota/bes_ota/inc \
 	-Iplatform/drivers/uarthci \
 	-Iplatform/drivers/ana \
 	-Iplatform/cmsis \

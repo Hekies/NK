@@ -2950,6 +2950,13 @@ exit:
     app_secure_nse_init();
 #endif
 
+    if(app_get_user_ota_reboot() == 1)
+    {
+        TRACE(0,"user ota reboot, open box");
+        app_ota_reboot_set(0);
+        user_flash_flush();
+        user_box_open_box_event(NULL,NULL);
+    }
     app_sysfreq_req(APP_SYSFREQ_USER_APP_INIT, APP_SYSFREQ_32K);
 
     return nRet;

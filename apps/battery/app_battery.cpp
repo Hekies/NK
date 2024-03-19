@@ -35,6 +35,7 @@
 #include "app_hfp.h"
 #include "user_box.h"
 #include "user_apps.h"
+#include "ota_bes.h"
 #ifdef APP_BATTERY_ENABLE
 #include "app_status_ind.h"
 #include "bluetooth_bt_api.h"
@@ -499,8 +500,11 @@ int app_battery_handle_process_normal(uint32_t status,  union APP_BATTERY_MSG_PR
                         TRACE(0, "[%s][app_ibrt_if_is_any_mobile_connected]%d", __func__, app_ibrt_if_is_any_mobile_connected());
                         if(app_ibrt_if_is_any_mobile_connected())
                         {
-                            TRACE(0, "volt diff 15, app_ui_user_role_switch");
-                            app_ui_user_role_switch(false);
+                            if(!app_is_in_ota_mode())
+                            {
+                                TRACE(0, "volt diff 15, app_ui_user_role_switch");
+                                app_ui_user_role_switch(false);
+                            }
                         }
                     }
                 }

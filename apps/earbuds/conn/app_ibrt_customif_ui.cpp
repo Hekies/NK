@@ -42,6 +42,7 @@
 #include "earbud_profiles_api.h"
 #include "earbud_ux_api.h"
 #include "user_apps.h"
+#include "app_custom.h"
 #ifdef MEDIA_PLAYER_SUPPORT
 #include "app_media_player.h"
 #endif
@@ -686,6 +687,10 @@ void app_ibrt_customif_on_ibrt_state_changed(const bt_bdaddr_t *addr, ibrt_conne
                 btif_remote_device_t *rdev = btif_me_get_remote_device_by_bdaddr((bt_bdaddr_t *)addr);
                 btif_me_set_remote_dip_queried(rdev, false);
             #endif
+            }
+            if(app_ibrt_if_is_ui_master())
+            {
+                app_ble_start_three_adv_test();
             }
             break;
         case IBRT_CONN_IBRT_START_FAIL:

@@ -552,7 +552,7 @@ void app_ble_start_three_adv_test(void)
                             (uint8_t *)adv_addr_set2,
                             NULL,
                             200,
-                            ADV_TYPE_NON_CONN_SCAN,
+                            ADV_TYPE_UNDIRECT,
                             ADV_MODE_LEGACY,
                             -5,
                             (uint8_t *)APP_DEMO_DATA1, APP_DEMO_DATA1_LEN,

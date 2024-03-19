@@ -82,6 +82,7 @@ void user_flash_init(void)
 	if(!res)
 	{
 		app_battery_user_data_init();
+		// app_ota_reboot_data_default();
 
 #ifdef MOD_USER_CRASH_REBOOT
 		app_reboot_user_data_init();
@@ -156,6 +157,30 @@ void user_flash_data_update(bool force_flash)
 			user_flash_flush();
 		}
 	}
+}
+
+void app_ota_reboot_data_default(void)
+{
+	TRACE(0, "app_ota_reboot_data_default");
+	uint32_t lock;
+	lock = int_lock_global();
+	user_flash_externsion.ui_data.user_ota_reboot = 0;
+	int_unlock_global(lock);
+}
+
+uint8_t app_get_user_ota_reboot(void)
+{
+	return user_flash_externsion.ui_data.user_ota_reboot;
+}
+
+bool app_ota_reboot_set(uint8_t reboot)
+{
+	uint32_t lock;
+	lock = int_lock_global();
+	user_flash_externsion.ui_data.user_ota_reboot = reboot;
+	int_unlock_global(lock);
+	TRACE(1,"app_ota_reboot_set:%d",user_flash_externsion.ui_data.user_ota_reboot);
+	return true;
 }
 
 #ifdef MOD_USER_CRASH_REBOOT

@@ -26,6 +26,7 @@
 #include "user_key.h"
 #include "app_battery.h"
 #include "pmu.h"
+#include "ota_bes.h"
 //#include "app_ibrt_customif_ui.h"
 #if defined(IBRT_CORE_V2_ENABLE)
 #include "app_tws_ibrt_conn_api.h"
@@ -150,7 +151,10 @@ void user_app_role_switch_before_shutdown(void)
 
 	if(app_tws_ibrt_tws_link_connected() && (IBRT_MASTER == app_tws_get_ibrt_role(&curr_device->remote)))
 	{
-		app_ui_user_role_switch(false);
+        if(!app_is_in_ota_mode())
+        {
+            app_ui_user_role_switch(false);
+        }
 	}
 }
 
@@ -1002,7 +1006,10 @@ void user_box_check_tws_switch_handle(void)
                     
                     if(app_tws_ibrt_tws_link_connected() && (IBRT_MASTER == app_tws_get_ibrt_role(&curr_device->remote)))
                     {
-                        app_ui_user_role_switch(false);
+                        if(!app_is_in_ota_mode())
+                        {
+                            app_ui_user_role_switch(false);
+                        }
                     }
                 }
             }

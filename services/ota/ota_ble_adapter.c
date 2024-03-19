@@ -22,6 +22,9 @@ extern bool app_ibrt_if_is_any_mobile_connected(void); // TODO:
 static uint8_t ota_ble_rx_buf[OTA_BLE_RX_BUF_SIZE];
 static CQueue ota_ble_rx_cqueue;
 
+static osMutexId ota_rx_mutex_id = NULL;
+osMutexDef(ota_rx_mutex);
+
 #define VOICEPATH_COMMON_OTA_BUFF_SIZE 4096
 
 /// health thermometer application environment structure
@@ -173,6 +176,10 @@ void ota_ble_adapter_init(void)
         app_ble_rx_thread = osThreadCreate(osThread(ota_ble_rx_handler_thread), NULL);
         ota_ble_update_init_state(true);
 
+        if (NULL == ota_rx_mutex_id) {
+            ota_rx_mutex_id = osMutexCreate((osMutex(ota_rx_mutex)));
+        }
+
 #if !defined(OTA_OVER_TOTA_ENABLED)
         // Reset the environment
         ota_ble_env.connectionIndex =  INVALID_CONNECTION_INDEX;
@@ -189,9 +196,11 @@ void ota_ble_adapter_init(void)
 
 void ota_ble_push_rx_data(uint8_t flag, uint8_t conidx, uint8_t* ptr, uint16_t len)
 {
-    uint32_t lock = int_lock();
+    // uint32_t lock = int_lock();
+    osMutexWait(ota_rx_mutex_id, osWaitForever);
     int32_t ret = EnCQueue(&ota_ble_rx_cqueue, ptr, len);
-    int_unlock(lock);
+    // int_unlock(lock);
+    osMutexRelease(ota_rx_mutex_id);
     if(CQ_OK != ret){
         TRACE(2,"BLE rx buffer overflow! %d,%d",AvailableOfCQueue(&ota_ble_rx_cqueue),len);
         return;
@@ -225,9 +234,11 @@ static void ota_ble_rx_handler_thread(void const *argument)
         if (!ota_ble_rx_mailbox_get(&rx_event))
         {
             uint8_t tmpData[512];
-            uint32_t lock = int_lock();
+            // uint32_t lock = int_lock();
+            osMutexWait(ota_rx_mutex_id, osWaitForever);
             DeCQueue(&ota_ble_rx_cqueue, tmpData, rx_event->len);
-            int_unlock(lock);
+            // int_unlock(lock);
+            osMutexRelease(ota_rx_mutex_id);
             switch (rx_event->flag)
             {
                 #if defined(BES_OTA) && !defined(OTA_OVER_TOTA_ENABLED)

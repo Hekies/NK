@@ -33,6 +33,7 @@ ccflags-y += \
     -Iservices/audio_bt \
 	$(AAC_INCLUDES) \
 	-Iinclude/cmsis_dsp \
+	-Iservices/ux/product/earbud_tws/inc \
 	-Iservices/voice_dev \
 	-Iservices/audio_process \
 	-Iservices/audio_dump/include \

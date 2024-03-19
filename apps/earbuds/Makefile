@@ -12,6 +12,7 @@ subdir-ccflags-y += \
     -Iservices/osif \
     -Iservices/nv_section/factory_section \
     -Iservices/app_ai/inc \
+    -Ibthost/service/ble_app_new/inc \
     -Iplatform/drivers/bt \
     -Iplatform/drivers/sensor_hub \
     -Iutils/cqueue \
