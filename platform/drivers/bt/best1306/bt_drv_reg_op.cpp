@@ -2181,7 +2181,7 @@ void bt_drv_reg_op_multi_ibrt_sche_adjust(struct sch_multi_ibrt_adjust_timeslice
         if(sch_multi_ibrt_adjust_env_ptr->update)
         {
             TRACE(0,"WARNING: previous update sch not finished");
-            btdrv_delay(1);
+            btdrv_delay(10);
         }
         memcpy(sch_multi_ibrt_adjust_env_ptr->ibrt_link,updated_sch_para->ibrt_link,sizeof(struct sch_adjust_timeslice_per_link)*MULTI_IBRT_SUPPORT_NUM);
         sch_multi_ibrt_adjust_env_ptr->update = 1;
