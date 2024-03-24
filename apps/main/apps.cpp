@@ -627,7 +627,7 @@ static void app_poweron_scan(APP_KEY_STATUS *status, void *param)
 
 #ifdef __ENGINEER_MODE_SUPPORT__
 #if !defined(BLE_ONLY_ENABLED)
-static void app_poweron_factorymode(APP_KEY_STATUS *status, void *param)
+void app_poweron_factorymode(APP_KEY_STATUS *status, void *param)
 {
     TRACE(3,"%s %d,%d",__func__, status->code, status->event);
     hal_sw_bootmode_clear(HAL_SW_BOOTMODE_REBOOT);
@@ -638,7 +638,7 @@ static void app_poweron_factorymode(APP_KEY_STATUS *status, void *param)
 
 void app_enter_dut_mode(void)
 {
-    app_poweron_factorymode(NULL, NULL);
+    app_factorymode_enter();
 }
 
 void app_single_dld_mode_enter(void)
