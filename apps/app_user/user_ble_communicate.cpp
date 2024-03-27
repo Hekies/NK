@@ -733,10 +733,10 @@ void UserBluetoothFeatureControlResponse(uint8_t *data)
     sendBuff[USER_BLE_IND_CMD] = data[USER_BLE_IND_CMD];
     sendBuff[USER_BLE_IND_PAYLOAD_LENGTH0] = 0x04;
     sendBuff[USER_BLE_IND_PAYLOAD_LENGTH1] = 0x00;
-    sendBuff[USER_BLE_IND_DATA0] = FeatureMask & 0xff;
-    sendBuff[USER_BLE_IND_DATA1] = FeatureMask >> 8;
-    sendBuff[USER_BLE_IND_DATA2] = FeatureMask >> 16;
-    sendBuff[USER_BLE_IND_DATA3] = FeatureMask >> 24;
+    sendBuff[USER_BLE_IND_DATA0] = 0xd7;//FeatureMask & 0xff;
+    sendBuff[USER_BLE_IND_DATA1] = 0x05;//FeatureMask >> 8;
+    sendBuff[USER_BLE_IND_DATA2] = 0x00;//FeatureMask >> 16;
+    sendBuff[USER_BLE_IND_DATA3] = 0x00;//FeatureMask >> 24;
 
     app_datapath_server_send_data_via_notification(sendBuff, lenSend);
 }
