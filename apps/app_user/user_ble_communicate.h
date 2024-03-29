@@ -57,6 +57,7 @@ extern "C" {
     X_MACRO(BLE_CMD_BLUETOOTH_FEATURE_CONTROL , 0x42) \
     X_MACRO(BLE_CMD_GRAPHIC_EQUALIZER , 0x44) \
     X_MACRO(BLE_CMD_LOW_LATENCY_MODE , 0x46) \
+    X_MACRO(BLE_CMD_AUDIO_PROMPT , 0x48) \
     X_MACRO(BLE_CMD_BLUETOOTH_SINK_CONTROL ,0x60) \
     X_MACRO(BLE_CMD_FACTORY_RESET , 0x9B) \
     X_MACRO(BLE_CMD_SXFI_PROTOCOL_TUNNEL , 0xAA)
@@ -80,6 +81,7 @@ typedef enum
 typedef struct
 {
     user_ble_status ble_status;
+    uint8_t nt_manual;
 }user_ble_cmd_rsp_s;
 
 void UserBleMaxPayloadSizeResponse(uint8_t *data);
@@ -89,6 +91,7 @@ void UserBatteryStatusResponse(uint8_t *data);
 void UserBluetoothFeatureControlResponse(uint8_t *data);
 void UserGraphicEqualizerResponse(uint8_t *data);
 void UserLowLatencyModeResponse(uint8_t *data);
+void UserAudioPromptResponse(uint8_t *data);
 void UserBluetoothSinkResponse(uint8_t *data);
 void UserFactoryResetResponse(uint8_t *data);
 void UserBleSifiProtocolTunnelResponse(uint8_t *data, uint16_t len);

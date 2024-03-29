@@ -101,6 +101,11 @@ void user_ble_received_data_handle(uint8_t *data, uint16_t len)
         }
         break;
 
+        case BLE_CMD_AUDIO_PROMPT://0x48
+            TRACE(0, "BLE_CMD_AUDIO_PROMPT");
+            UserAudioPromptResponse(data);
+        break;
+
         case BLE_CMD_BLUETOOTH_SINK_CONTROL://0x60
         {
             if(len >= BLE_CMD_BLUETOOTH_SINK_CONTROL_MIN_LENGTH)

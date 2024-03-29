@@ -826,6 +826,11 @@ static void media_playAudio_forware_playing_request_to_peer_dev(AUD_ID_ENUM id)
 
 void media_PlayAudio(AUD_ID_ENUM id,uint8_t device_id)
 {
+    if(user_ibrt_struct.user_audio_prompt == false)
+    {
+        TRACE(0, "media_PlayAudio  user_set_off_audio_prompt");
+        return;
+    }
     TRACE(0, "media_PlayAudio:%02x",id);
     bool isToBeProcessed = media_playAudio_pre_processing(id, device_id, media_PlayAudio);
     if (!isToBeProcessed)
@@ -999,6 +1004,12 @@ static bool media_PlayAudio_locally_handler(AUD_ID_ENUM id, uint8_t device_id, b
 
 void media_PlayAudio_locally(AUD_ID_ENUM id, uint8_t device_id)
 {
+    if(user_ibrt_struct.user_audio_prompt == false)
+    {
+        TRACE(0, "media_PlayAudio_locally  user_set_off_audio_prompt");
+        return;
+    }
+
     bool isToBeProcessed = media_playAudio_pre_processing(id, device_id, media_PlayAudio_locally);
     if (!isToBeProcessed)
     {
@@ -1299,6 +1310,11 @@ void media_runtime_audio_prompt_update(uint16_t id, uint8_t** ptr, uint32_t* len
     // {
     //     return;
     // }
+    if(user_ibrt_struct.user_audio_prompt == false)
+    {
+        TRACE(0, "user_set_off_audio_prompt");
+        return;
+    }
 
     TRACE(0,"media_runtime_audio_prompt_update %02x",id);
     switch (id) {

@@ -127,6 +127,7 @@ void user_app_init(void)
 	user_ibrt_struct.earbud_need_enter_shipmode_flag = false;
 	user_ibrt_struct.earbud_battery_pd_flag = false;
 	user_ibrt_struct.music_or_game = MUSIC_MODE;
+	user_ibrt_struct.user_audio_prompt = true;
 	//user_battery_charge_init();
 	
 	const struct HAL_IOMUX_PIN_FUNCTION_MAP PGIO_OUT_0 = {
@@ -721,10 +722,10 @@ void user_set_ble_adv(bool enable)
 	else
 	{
 		app_ble_enable_advertising(BLE_BASIC_ADV_HANDLE);
-		app_ble_custom_adv_start(BLE_ADV_ACTIVITY_USER_0);
+		// app_ble_custom_adv_start(BLE_ADV_ACTIVITY_USER_0);
 		app_ble_custom_adv_start(BLE_ADV_ACTIVITY_USER_1);
-		app_ble_custom_adv_start(BLE_ADV_ACTIVITY_USER_2);
-		app_ble_custom_adv_start(BLE_ADV_ACTIVITY_USER_3);
+		// app_ble_custom_adv_start(BLE_ADV_ACTIVITY_USER_2);
+		// app_ble_custom_adv_start(BLE_ADV_ACTIVITY_USER_3);
 	}
 }
 

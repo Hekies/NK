@@ -179,6 +179,7 @@ typedef struct
     bool freeman_flag;
     bool earbud_need_enter_shipmode_flag;
     bool earbud_battery_pd_flag;
+    bool user_audio_prompt;
 } APP_COMMON_VALUE; 
 
 extern APP_COMMON_VALUE user_ibrt_struct;
