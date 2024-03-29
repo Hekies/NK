@@ -493,6 +493,10 @@ void app_ibrt_customif_tws_on_acl_state_changed(ibrt_conn_tws_conn_state_event *
         case IBRT_CONN_ACL_CONNECTED:
             break;
         case IBRT_CONN_ACL_PROFILES_CONNECTED:
+            if(app_ibrt_if_is_ui_master())
+            {
+                app_ble_start_three_adv_test();
+            }
             user_tws_connect_event();
             user_tws_sync_game_mode();
             break;
@@ -687,10 +691,6 @@ void app_ibrt_customif_on_ibrt_state_changed(const bt_bdaddr_t *addr, ibrt_conne
                 btif_remote_device_t *rdev = btif_me_get_remote_device_by_bdaddr((bt_bdaddr_t *)addr);
                 btif_me_set_remote_dip_queried(rdev, false);
             #endif
-            }
-            if(app_ibrt_if_is_ui_master())
-            {
-                app_ble_start_three_adv_test();
             }
             break;
         case IBRT_CONN_IBRT_START_FAIL:

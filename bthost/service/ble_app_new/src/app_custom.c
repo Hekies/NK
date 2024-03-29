@@ -466,7 +466,7 @@ static bool app_custom_adv_activity_prepare(BLE_ADV_USER_E user, ble_adv_activit
     return true;
 }
 
-static bool app_custom_0_user_adv_prepare(ble_adv_activity_t *adv)
+bool app_custom_0_user_adv_prepare(ble_adv_activity_t *adv)
 {
     return app_custom_adv_activity_prepare(USER_BLE_CUSTOMER_0, adv);
 }
@@ -476,7 +476,7 @@ static bool app_custom_1_user_adv_prepare(ble_adv_activity_t *adv)
     return app_custom_adv_activity_prepare(USER_BLE_CUSTOMER_1, adv);
 }
 
-static bool app_custom_2_user_adv_prepare(ble_adv_activity_t *adv)
+bool app_custom_2_user_adv_prepare(ble_adv_activity_t *adv)
 {
     return app_custom_adv_activity_prepare(USER_BLE_CUSTOMER_2, adv);
 }
@@ -509,9 +509,9 @@ void app_ble_custom_init(void)
     {
         ble_custom_inited = true;
         memset(customer_adv_param, 0, sizeof(customer_adv_param));
-        app_ble_cusotm_register_adv_activity(USER_BLE_CUSTOMER_0, app_custom_0_user_adv_prepare);
+        // app_ble_cusotm_register_adv_activity(USER_BLE_CUSTOMER_0, app_custom_0_user_adv_prepare);
         app_ble_cusotm_register_adv_activity(USER_BLE_CUSTOMER_1, app_custom_1_user_adv_prepare);
-        app_ble_cusotm_register_adv_activity(USER_BLE_CUSTOMER_2, app_custom_2_user_adv_prepare);
+        // app_ble_cusotm_register_adv_activity(USER_BLE_CUSTOMER_2, app_custom_2_user_adv_prepare);
 #ifdef IS_BLE_ACTIVITY_COUNT_MORE_THAN_THREE
         app_ble_cusotm_register_adv_activity(USER_BLE_CUSTOMER_3, app_custom_3_user_adv_prepare);
 #endif
@@ -527,24 +527,24 @@ void app_ble_custom_init(void)
 
 void app_ble_start_three_adv_test(void)
 {
-    uint8_t adv_addr_set[6]  = {0x66, 0x34, 0x33, 0x23, 0x22, 0x11};
+    // uint8_t adv_addr_set[6]  = {0x66, 0x34, 0x33, 0x23, 0x22, 0x11};
     uint8_t adv_addr_set2[6] = {0x77, 0x34, 0x33, 0x23, 0x22, 0x11};
-    uint8_t adv_addr_set3[6] = {0x88, 0x34, 0x33, 0x23, 0x22, 0x11};
+    // uint8_t adv_addr_set3[6] = {0x88, 0x34, 0x33, 0x23, 0x22, 0x11};
 
     app_ble_custom_init();
-    app_ble_custom_adv_write_data(BLE_ADV_ACTIVITY_USER_0,
-                            true,
-                            BLE_ADV_PUBLIC_STATIC,
-                            (uint8_t *)adv_addr_set,
-                            NULL,
-                            160,
-                            ADV_TYPE_CONN_EXT_ADV,
-                            ADV_MODE_EXTENDED,
-                            12,
-                            (uint8_t *)APP_DEMO_DATA0, APP_DEMO_DATA0_LEN,
-                            (uint8_t *)APP_DEMO_DATA0, APP_DEMO_DATA0_LEN);
+    // app_ble_custom_adv_write_data(BLE_ADV_ACTIVITY_USER_0,
+    //                         true,
+    //                         BLE_ADV_PUBLIC_STATIC,
+    //                         (uint8_t *)adv_addr_set,
+    //                         NULL,
+    //                         160,
+    //                         ADV_TYPE_UNDIRECT,//ADV_TYPE_CONN_EXT_ADV,
+    //                         ADV_MODE_EXTENDED,
+    //                         12,
+    //                         (uint8_t *)APP_DEMO_DATA0, APP_DEMO_DATA0_LEN,
+    //                         (uint8_t *)APP_DEMO_DATA0, APP_DEMO_DATA0_LEN);
 
-    app_ble_custom_adv_start(BLE_ADV_ACTIVITY_USER_0);
+    // app_ble_custom_adv_start(BLE_ADV_ACTIVITY_USER_0);
 
     app_ble_custom_adv_write_data(BLE_ADV_ACTIVITY_USER_1,
                             true,
@@ -559,16 +559,16 @@ void app_ble_start_three_adv_test(void)
                             NULL, 0);
     app_ble_custom_adv_start(BLE_ADV_ACTIVITY_USER_1);
 
-    app_ble_custom_adv_write_data(BLE_ADV_ACTIVITY_USER_2,
-                            true,
-                            BLE_ADV_RPA,
-                            (uint8_t *)adv_addr_set3,
-                            NULL,
-                            200,
-                            ADV_TYPE_CONN_EXT_ADV,
-                            ADV_MODE_EXTENDED,
-                            12,
-                            (uint8_t *)APP_DEMO_DATA2, APP_DEMO_DATA2_LEN,
-                            NULL, 0);
-    app_ble_custom_adv_start(BLE_ADV_ACTIVITY_USER_2);
+    // app_ble_custom_adv_write_data(BLE_ADV_ACTIVITY_USER_2,
+    //                         true,
+    //                         BLE_ADV_RPA,
+    //                         (uint8_t *)adv_addr_set3,
+    //                         NULL,
+    //                         200,
+    //                         ADV_TYPE_CONN_EXT_ADV,
+    //                         ADV_MODE_EXTENDED,
+    //                         12,
+    //                         (uint8_t *)APP_DEMO_DATA2, APP_DEMO_DATA2_LEN,
+    //                         NULL, 0);
+    // app_ble_custom_adv_start(BLE_ADV_ACTIVITY_USER_2);
 }
