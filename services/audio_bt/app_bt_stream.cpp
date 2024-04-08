@@ -7759,7 +7759,7 @@ static uint8_t app_bt_stream_volumeup_generic(bool isToUpdateLocalVolumeLevel)
             if (prompt_id != AUD_ID_INVALID) {
                 TRACE(1, "AUD_ID=%d", prompt_id);
 #ifdef MEDIA_PLAYER_SUPPORT
-                media_PlayAudio(prompt_id, 0);
+                // media_PlayAudio(prompt_id, 0);
 #endif
             }
         }
@@ -7829,7 +7829,7 @@ static uint8_t app_bt_stream_volumeup_generic(bool isToUpdateLocalVolumeLevel)
             if (prompt_id != AUD_ID_INVALID) {
                 TRACE(1, "AUD_ID=%d", prompt_id);
 #ifdef MEDIA_PLAYER_SUPPORT
-                media_PlayAudio(prompt_id, 0);
+                // media_PlayAudio(prompt_id, 0);
 #endif
             }
         }
@@ -8154,8 +8154,10 @@ void app_bt_stream_volumeset_handler(int8_t vol)
 #endif
 }
 
+extern uint8_t edge_volume_flag;
 void app_bt_stream_volume_edge_check(void)
 {
+    TRACE(0, "app_bt_stream_volume_edge_check");
 #if defined(IBRT)
     if (app_ibrt_if_is_ui_slave())
     {
@@ -8171,12 +8173,14 @@ void app_bt_stream_volume_edge_check(void)
         app_bt_stream_isrun(APP_BT_STREAM_A2DP_VENDOR));
     if (isHfpStream || isA2dpStream)
     {
-        if (TGT_VOLUME_LEVEL_MUTE == stream_local_volume)
+        if (TGT_VOLUME_LEVEL_MUTE == stream_local_volume && edge_volume_flag == 0)
         {
+            edge_volume_flag = 1;
             media_PlayAudio(AUD_ID_BT_VOL_MIN, 0);
         }
-        else if (TGT_VOLUME_LEVEL_MAX == stream_local_volume)
+        else if (TGT_VOLUME_LEVEL_MAX == stream_local_volume && edge_volume_flag == 0)
         {
+            edge_volume_flag = 1;
             media_PlayAudio(AUD_ID_BT_VOL_MAX, 0);
         }
     }

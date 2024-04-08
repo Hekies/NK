@@ -841,13 +841,14 @@ void bt_key_handle_customer_volume(void)
 #endif //JX_29506_KEY_FUNC
 }
 
+uint8_t edge_volume_flag = 0; 
 void bt_key_handle_func_repeat(void)
 {
     auto_test_state_t.bt_stream_state.local_volume = app_bt_stream_local_volume_get();
     if(app_ibrt_if_is_left_side() == true && user_ibrt_struct.is_peer_key == true)
     {
         //right vol+
-        if(app_bt_stream_local_volume_get() != 16)
+        // if(app_bt_stream_local_volume_get() != 16)
         {
             app_audio_control_streaming_volume_up();
         }
@@ -855,21 +856,21 @@ void bt_key_handle_func_repeat(void)
     else if(app_ibrt_if_is_left_side() == true && user_ibrt_struct.is_peer_key == false)
     {
         //left vol-
-        if(app_bt_stream_local_volume_get() != 0)
+        // if(app_bt_stream_local_volume_get() != 0)
         {
             app_audio_control_streaming_volume_down();
         }
     }else if(app_ibrt_if_is_right_side() == true && user_ibrt_struct.is_peer_key == true)
     {
         //left vol-
-        if(app_bt_stream_local_volume_get() != 0)
+        // if(app_bt_stream_local_volume_get() != 0)
         {
             app_audio_control_streaming_volume_down();
         }
     }else if(app_ibrt_if_is_right_side() == true && user_ibrt_struct.is_peer_key == false)
     {
         //right vol+
-        if(app_bt_stream_local_volume_get() != 16)
+        // if(app_bt_stream_local_volume_get() != 16)
         {
             app_audio_control_streaming_volume_up();
         }

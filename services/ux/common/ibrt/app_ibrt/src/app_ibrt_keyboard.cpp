@@ -301,6 +301,7 @@ void app_ibrt_search_ui_handle_key_v2(bt_bdaddr_t *remote, APP_KEY_STATUS *statu
 #ifdef GFPS_ENABLED
 extern "C" void app_enter_fastpairing_mode(void);
 #endif
+extern uint8_t edge_volume_flag;
 void app_ibrt_normal_ui_handle_key_v2(bt_bdaddr_t *remote, APP_KEY_STATUS *status, void *param)
 {
 #ifdef JX_29506_KEY_FUNC
@@ -374,6 +375,7 @@ void app_ibrt_normal_ui_handle_key_v2(bt_bdaddr_t *remote, APP_KEY_STATUS *statu
                 break;
 
             case APP_KEY_EVENT_UP:
+                edge_volume_flag = 0; 
                 break;
             
             case APP_KEY_EVENT_REPEAT:
