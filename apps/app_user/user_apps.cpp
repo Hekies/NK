@@ -327,7 +327,7 @@ void user_play_battery_low_tone(void)
 	static uint32_t T300s_count = 0;
 	uint16_t currvolt = user_get_battery_currvolt();
 	T300s_count++;
-	if(currvolt < 3400 && T300s_count % 1500 == 0)
+	if(currvolt < 3730 && T300s_count % 1500 == 0)
 	{
 		media_PlayAudio(AUD_ID_BT_BAT_LOW, 0);
 		T300s_count = 0;
