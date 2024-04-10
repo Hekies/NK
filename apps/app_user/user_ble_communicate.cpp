@@ -83,7 +83,7 @@ static void UserDeviceInformationOperation_1_Response(uint8_t *data)
     sendBuff[USER_BLE_IND_PAYLOAD_LENGTH0] = 0x8;
     sendBuff[USER_BLE_IND_PAYLOAD_LENGTH1] = 0x00;
     sendBuff[USER_BLE_IND_DATA0] = 0x01;//operation
-    sendBuff[USER_BLE_IND_DATA1] = 0x00;//Index
+    sendBuff[USER_BLE_IND_DATA1] = data[5];//Index
     sendBuff[USER_BLE_IND_DATA2] = 0x70;//Firmware Version
     sendBuff[USER_BLE_IND_DATA3] = 0x05;
     sendBuff[USER_BLE_IND_DATA4] = 0x42;
