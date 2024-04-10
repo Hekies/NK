@@ -1504,9 +1504,21 @@ void app_ibrt_customif_get_tws_side_handler(APP_TWS_SIDE_T* twsSide)
 
 void app_ibrt_customif_tws_ui_role_updated(uint8_t newRole)
 {
+    TRACE(0, "app_ibrt_customif_tws_ui_role_updated");
+    ibrt_mobile_info_t *p_mobile_info = app_ibrt_conn_get_mobile_info_ext();
     app_ibrt_middleware_ui_role_updated_handler(newRole);
 
     // to add custom implementation here
+    if(TWS_UI_MASTER == newRole && app_tws_ibrt_mobile_link_connected(&p_mobile_info->mobile_addr))
+    {
+        TRACE(0, "app_ibrt_customif_tws_ui_role_updated %d", newRole);
+        app_ble_start_three_adv_test();
+    }
+    else
+    {
+        TRACE(0, "app_ibrt_customif_tws_ui_role_updated %d", newRole);
+        user_set_ble_adv(false);
+    }
 }
 
 bool app_ibrt_customif_disallow_pagescan()
