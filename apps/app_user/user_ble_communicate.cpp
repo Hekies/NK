@@ -12,6 +12,8 @@
 #include "app_tws_ibrt_cmd_handler.h"
 #include "app_ibrt_customif_cmd.h"
 #include "user_factory_flash.h"
+#include "hal_bootmode.h"
+#include "apps.h"
 
 #define CUSTOM_BLE_DATA_LEN (218)
 
@@ -916,10 +918,14 @@ void UserBluetoothSinkResponse(uint8_t *data)
     }
 }
 
+extern int app_reset(void);
 void UserFactoryResetResponse(uint8_t *data)
 {
     uint8_t eq_off_req[6] = {0x6A, 0x44, 0x02, 0x00, 0x02, 0x00};
     app_datapath_server_send_data_via_notification(eq_off_req, 6);
+    user_box_clear_all_pair_event(NULL, NULL);
+    hal_sw_bootmode_set(HAL_SW_BOOTMODE_REBOOT_TWS_ON);
+    app_reset();
 }
 
 void UserBleSifiProtocolTunnelResponse(uint8_t *data, uint16_t len)
