@@ -59,6 +59,8 @@
 #include "spa_ext_tws_handler.h"
 #endif
 #include "user_box.h"
+#include "earbud_ux_api.h"
+#include "ota_bes.h"
 /*********************external function declaration*************************/
 #if defined(ANC_APP)
 extern "C" int32_t app_anc_tws_sync_change(uint8_t *buf, uint32_t len);
@@ -633,12 +635,30 @@ void app_ibrt_customif_action_status_send(uint8_t *p_buff, uint16_t cmd)
             send_buff[1] = user_ibrt_struct.user_audio_prompt;
             app_ibrt_send_cmd_without_rsp(APP_IBRT_CUSTOM_CMD_OTHER, send_buff, sizeof(send_buff));
         }
+#ifdef MOD_USER_ROLE_SWITCH
+        else if(action_cmd == SYNC_USER_RSSI)
+        {
+            TRACE(0, "%s SYNC_USER_RSSI", __func__);
+            send_buff[0] = SYNC_USER_RSSI;
+            send_buff[1] = p_buff[0];
+            app_ibrt_send_cmd_without_rsp(APP_IBRT_CUSTOM_CMD_OTHER, send_buff, sizeof(send_buff));
+        }
+#endif
     }
 }
 
+#ifdef MOD_USER_ROLE_SWITCH
+#define RSSI_THRESHOLD_MAX  (-60)
+#define RSSI_THRESHOLD_MIN  (-100)
+#define USER_ROLE_SWITCH_DEBOUNCE 1
+#endif
 void app_ibrt_customif_action_status_send_hander(uint16_t rsp_seq, uint8_t *p_buff, uint16_t length)
 {
     static uint8_t last_bat = 0;
+#ifdef MOD_USER_ROLE_SWITCH
+    uint8_t peer_rssi = 0;
+    static uint8_t user_role_switch_rssi_debounce = 0;
+#endif
     ibrt_ctrl_t *p_ibrt_ctrl = app_tws_ibrt_get_bt_ctrl_ctx();
     switch(p_buff[0]){
         case IN_OUT_BOX_STATUS:
@@ -684,6 +704,32 @@ void app_ibrt_customif_action_status_send_hander(uint16_t rsp_seq, uint8_t *p_bu
             user_ibrt_struct.user_audio_prompt = p_buff[1];
             break;
 
+#ifdef MOD_USER_ROLE_SWITCH
+        case SYNC_USER_RSSI:
+            peer_rssi = p_buff[1];
+            TRACE(0, "%s SYNC_USER_RSSI %d", __func__, peer_rssi);
+            if(app_tws_is_connected())
+            {
+                if((peer_rssi <= RSSI_THRESHOLD_MAX) \
+                    && (user_ibrt_struct.local_average_rssi >= RSSI_THRESHOLD_MIN) \
+                    && (user_ibrt_struct.local_average_rssi > peer_rssi + 20) \
+                    && (p_ibrt_ctrl->nv_role == IBRT_MASTER) \
+                    && (!app_is_in_ota_mode()))
+                {
+                    if(user_role_switch_rssi_debounce++ >= USER_ROLE_SWITCH_DEBOUNCE)
+                    {
+                        user_role_switch_rssi_debounce = 0;
+                        TRACE(0,"user_start_tws_role_switch,-------> RSSI");
+                        app_ui_user_role_switch(false);
+                    }
+                }
+                else
+                {
+                    user_role_switch_rssi_debounce = 0;
+                }
+            }
+            break;
+#endif
         default:
             break;
     }

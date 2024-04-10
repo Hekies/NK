@@ -142,7 +142,7 @@ extern "C"
 #endif
 
 #include "app_media_player.h"
-
+#include "app_ibrt_customif_cmd.h"
 extern "C" bool app_anc_work_status(void);
 
 extern uint8_t bt_media_current_music_get(void);
@@ -1496,6 +1496,9 @@ bool app_bt_checker_print_link_state(const char* tag, btif_remote_device_t *btm_
     uint8_t chlMap[10] = {0};
     char strChlMap[32];
     int pos = 0;
+#ifdef MOD_USER_ROLE_SWITCH
+    uint8_t sync_buff[1] = {0};
+#endif
 
     if (btm_conn && (cmgr_handler = btif_lock_free_cmgr_get_acl_handler(btm_conn)))
     {
@@ -1517,17 +1520,11 @@ bool app_bt_checker_print_link_state(const char* tag, btif_remote_device_t *btm_
             TRACE(3, "%s RSSI=%d,RX gain =%d,Piconet CLK=0x%x", tag ? tag : "",link_agc_info.rssi,
                 link_agc_info.rxgain,bt_syn_get_curr_ticks(conhdl));
 #ifdef MOD_USER_ROLE_SWITCH
-            if(strcmp(tag,"PEER TWS") == 0)
+            if(strcmp(tag,"MASTER MOBILE") == 0 || strcmp(tag,"SNOOP MOBILE") == 0)
             {
-                user_ibrt_struct.tws_rssi = link_agc_info.rssi;
-            }
-            if(strcmp(tag,"MASTER MOBILE") == 0)
-            {
-                user_ibrt_struct.mobile_rssi = link_agc_info.rssi;
-            }
-            if(strcmp(tag,"SNOOP MOBILE") == 0)
-            {
-                user_ibrt_struct.snoop_rssi = link_agc_info.rssi;
+                sync_buff[0] = link_agc_info.rssi;
+                user_ibrt_struct.local_average_rssi = link_agc_info.rssi;
+                app_ibrt_customif_action_status_send(sync_buff, SYNC_USER_RSSI);
             }
 #endif //MOD_USER_ROLE_SWITCH
 #if defined(__CONNECTIVITY_LOG_REPORT__)
@@ -1633,12 +1630,6 @@ void app_bt_ibrt_rssi_status_checker(void)
         {
             if (p_mobile_info->mobile_conhandle != 0 && p_mobile_info->mobile_conhandle != BT_INVALID_CONN_HANDLE)
             {
-#ifdef MOD_USER_ROLE_SWITCH
-                TRACE(0,"[user_role_switch_check] tws:%d,mobile:%d,snoop:%d,remote dev is:",
-                        user_ibrt_struct.tws_rssi,
-                        user_ibrt_struct.mobile_rssi,
-                        user_ibrt_struct.snoop_rssi);
-#endif //MOD_USER_ROLE_SWITCH
                 if((p_mobile_info->profile_exchanged))
                 {
                     is_need_get_peer_rssi = TRUE;
@@ -1653,20 +1644,6 @@ void app_bt_ibrt_rssi_status_checker(void)
     {
         tws_ctrl_send_cmd(APP_TWS_CMD_GET_PEER_MOBILE_RSSI, (uint8_t *)&mobile_addr, sizeof(bt_bdaddr_t)*BT_DEVICE_NUM);
     }
-#ifdef MOD_USER_ROLE_SWITCH
-    if(user_ibrt_struct.tws_rssi < -60 && user_ibrt_struct.mobile_rssi < -60 && app_tws_ibrt_tws_link_connected())
-    {
-        TRACE(0, "[%s][app_ibrt_if_is_any_mobile_connected]%d", __func__, app_ibrt_if_is_any_mobile_connected());
-        if(app_ibrt_if_is_any_mobile_connected())
-        {
-            if(!app_is_in_ota_mode())
-            {
-                TRACE(0,"user_start_tws_role_switch,-------> RSSI");
-                app_ui_user_role_switch(false);
-            }
-        }
-    }
-#endif //MOD_USER_ROLE_SWITCH
 }
 #endif
 

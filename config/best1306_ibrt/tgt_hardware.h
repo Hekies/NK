@@ -170,6 +170,8 @@ typedef struct
     int8_t tws_rssi;
     int8_t mobile_rssi;
     int8_t snoop_rssi;
+    int32_t local_average_rssi;
+    // int32_t peer_average_rssi;
 #endif //MOD_USER_ROLE_SWITCH
     bool full_charger_flag;
     bool secp_license_check_flag;
