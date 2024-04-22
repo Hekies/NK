@@ -541,14 +541,11 @@ extern const unsigned char __secp_effect_start[];
 extern unsigned char __secp_effect_start[];
 #endif
 extern unsigned char __secp_license_start[];
-#ifdef MALLEUS_SECP_OVERLAY_ENABLE
-volatile char SECP_Overlay_Bss[MALLEUS_SECP_OVERLAY_BSS_SIZE_BYTES];
-void SECP_Overlay_Bss_Enable(void)
-{
-	SECP_Overlay_Bss[0] = 0xFF;
-	SECP_Overlay_Bss[MALLEUS_SECP_OVERLAY_BSS_SIZE_BYTES-1] = 0xFF;
-}
 #endif
+
+#ifdef MALLEUS_SECP_TUNE
+#include "../../malleus/secp/SECP_APP.h"
+unsigned char SECP_Tuning_EffectBuff[MALLEUS_SECP_TUNE_MAX_SIZE];
 #endif
 
 uint32_t audio_process_need_audio_buf_size(void)
@@ -1019,7 +1016,10 @@ int SRAM_TEXT_LOC audio_process_run(uint8_t *buf, uint32_t len)
 #endif
 
 #ifdef MALLEUS_SECP_ENABLE
-	SECP_APP_Proc((int *)buf, audio_process.sample_rate, pcm_len >> 1, audio_process.sample_bits, 512, 512);
+	if((audio_process.sw_ch_num == 2) && (audio_process.hw_ch_num == 2))
+	{	
+		SECP_APP_Proc((int *)buf, audio_process.sample_rate, pcm_len >> 1, audio_process.sample_bits, 512, 512);
+	}
 #endif
 
     if (audio_process.sw_ch_num == audio_process.hw_ch_num) {
@@ -1342,16 +1342,12 @@ int audio_process_open(enum AUD_SAMPRATE_T sample_rate, enum AUD_BITS_T sample_b
 	int ret;
 	int effectIndex = 0;
 	
-#ifdef MALLEUS_SECP_OVERLAY_ENABLE	
-	SECP_Overlay_Bss_Enable();
-#endif
-
 #ifdef MALLEUS_SECP_LICENSE_MODE
 	ret = SECP_APP_Init(audio_process.sample_rate, effectIndex, (int)__secp_effect_start, (int)__secp_license_start);
 #else
 	ret = SECP_APP_Init(audio_process.sample_rate, effectIndex, (int)__secp_effect_start, 0);
 #endif
-    TRACE(0, "[SECP] SECP Lic status = %d", ret);
+	TRACE(0, "[SECP] SECP Lic status = %d", ret);	    
 #endif
 
 #if defined(__PC_CMD_UART__) && defined(USB_AUDIO_APP)
@@ -2070,11 +2066,15 @@ int audio_cmd_callback(uint8_t *buf, uint32_t len)
             break;
 
 #ifdef MALLEUS_SECP_TUNE
-#define CMD_TYPE_SECP_TUNING_CMD		0x6A
-		case CMD_TYPE_SECP_TUNING_CMD:
+#define CMD_TYPE_SECP_TUNING_CMD		0x6A							
+		case CMD_TYPE_SECP_TUNING_CMD:											
+			int outlen;
+			int ret;
+			ret = SECP_APP_TuneCallback(buf, len, 0, SECP_Tuning_EffectBuff, &outlen);
+			if(ret != 0)
 			{
-				SECP_APP_TuneCallback(buf, len, 0);
-			}
+				hal_cmd_set_res_playload((unsigned char*)ret, outlen); 
+			}	   	
 			break;
 #endif
 

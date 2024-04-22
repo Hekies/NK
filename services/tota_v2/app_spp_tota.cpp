@@ -187,10 +187,29 @@ static bt_sdp_record_attr_t TotaSppSdpAttributes2[] = { // list attr id in ascen
 };
 */
 
+#ifdef MALLEUS_SECP_TUNE
+#define MALLEUS_SECP_C_PLUSPLUS
+#include "../../malleus/secp/SECP_APP.h"
+extern "C" unsigned char SECP_Tuning_EffectBuff[MALLEUS_SECP_TUNE_MAX_SIZE];
+#endif
+
 static int tota_spp_handle_data_event_func(const bt_bdaddr_t *remote, bt_spp_event_t event, bt_spp_callback_param_t *param)
 {
     uint8_t *pData = (uint8_t *)param->rx_data_ptr;
     uint16_t dataLen = param->rx_data_len;
+
+#ifdef MALLEUS_SECP_TUNE
+	int outlen;
+	int ret;
+	ret = SECP_APP_TuneCallback(pData, dataLen, 1, SECP_Tuning_EffectBuff, &outlen);
+	if(ret != 0)
+	{
+		unsigned short *ptr = (unsigned short *)ret;
+		app_spp_tota_send_data((uint8_t *)&ptr[1], ptr[0]);
+		pData += outlen;
+		dataLen -= (uint16_t)outlen;
+	}
+#endif
 
     TOTA_LOG_DBG(1,"spp tota v2 rx:%d", dataLen);
     //TOTA_LOG_DUMP("[0x%x]", pData, dataLen);

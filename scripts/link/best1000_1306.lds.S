@@ -2283,6 +2283,13 @@ SECTIONS
 		.overlay_data1
 		{
 			LONG(0);
+#if defined(MALLEUS_SECP_OVERLAY_ENABLE)
+__label_libsecp_bss_start = .;
+			*:libsecp.o(.bss*)
+			*:audio_process.o(.bss.SECP_Tuning_EffectBuff)
+__label_libsecp_bss_end = .;
+#endif
+
 #if !defined(RB_CODEC)
 			*:fixedpoint.o(.data* .rodata*)
 			*:replaygain.o(.data* .rodata*)
@@ -2322,6 +2329,9 @@ SECTIONS
 		.overlay_data4
 		{
 			LONG(0);
+#if defined(MALLEUS_SECP_OVERLAY_ENABLE)
+			. = . + (__label_libsecp_bss_end - __label_libsecp_bss_start);
+#endif
 #if !defined(PROMPT_USE_AAC)
 #ifdef A2DP_SOURCE_AAC_ON
 			*:aacenc_lib.o(.data* .rodata*)

@@ -4,7 +4,8 @@
 //**************************************************************************************
 //* Definition
 //**************************************************************************************
-#define SECP_APP_COM_NUM_INT	32
+#define SECP_APP_COM_NUM_INT		(32)
+#define MALLEUS_SECP_TUNE_MAX_SIZE	(4096)
 
 //**************************************************************************************
 //* Enumeration
@@ -18,6 +19,9 @@ enum
 	ENUM_SECP_APP_Set_AppVol = 0x2002,
 };
 
+#ifdef MALLEUS_SECP_C_PLUSPLUS
+extern "C" {
+#endif
 //**************************************************************************************
 //* Function: SECP_APP_Init
 //* Desc.: SECP initialization function
@@ -37,7 +41,7 @@ enum
 //*			0x00000010: Success by license mode
 //*			0x00000001: Success by demo mode
 //*			0: Unknown
-//*			<0: Failure
+//*			(short) <0: Failure
 //**************************************************************************************
 int SECP_APP_Init(int SampleRate, int EffectIndex, int Effect_Ptr, int License_Ptr);
 
@@ -101,7 +105,7 @@ void SECP_APP_ChangeEffectByIndex(int EffectIndex);
 //*				version of library
 //*			2.	Type = ENUM_SECP_APP_Get_LicStatus:
 //*				license status, refer to the return of SECP_APP_Init
-//*		int OutBuf (output)
+//*		int *OutBuf (output)
 //*			Parameters returned
 //*		int *OutIntLen (output)
 //*			The number(in int) of valid data returned in OutBuf
@@ -129,7 +133,7 @@ int SECP_APP_GetParam(int Type, int OutBuf[SECP_APP_COM_NUM_INT], int *OutIntLen
 //*				speed of app volume-changing, range = 0x0~0x00007FFF
 //*			3.	Type = ENUM_SECP_APP_Set_AppVol:
 //*				array of 16 app unsigned short volumes, each range = 0x0~0xFFFF
-//*		int InBuf (input)
+//*		int *InBuf (input)
 //*			Parameters used
 //*		int *InIntLen (output)
 //*			The number(in int) of valid data used in InBuf
@@ -155,10 +159,12 @@ int SECP_APP_SetParam(int Type, int InBuf[SECP_APP_COM_NUM_INT], int *InIntLen);
 //*		unsigned char  *Buf		(input)
 //*		unsigned int    Len 	(input)
 //*		int    			Mode 	(input)
+//*		unsigned char  *SECP_Tuning_EffectBuff(input)
+//*		int            *Outlenbuf(output)
 //* Return:
-//*		0
+//*		int
 //**************************************************************************************
-int SECP_APP_TuneCallback(unsigned char *Buf, unsigned int Len, int Mode);
+int SECP_APP_TuneCallback(unsigned char *Buf, unsigned int Len, int Mode, unsigned char SECP_Tuning_EffectBuff[MALLEUS_SECP_TUNE_MAX_SIZE], int *Outlenbuf);
 
 //**************************************************************************************
 //* Function: SECP_APP_Check_License
@@ -174,5 +180,8 @@ int SECP_APP_TuneCallback(unsigned char *Buf, unsigned int Len, int Mode);
 //*         <0         : Failure
 //**************************************************************************************
 int SECP_APP_Check_License(int Effect_Ptr, int License_Ptr);
+#ifdef MALLEUS_SECP_C_PLUSPLUS
+}
+#endif
 
 #endif	//End of #ifndef __SECP_APP_H__

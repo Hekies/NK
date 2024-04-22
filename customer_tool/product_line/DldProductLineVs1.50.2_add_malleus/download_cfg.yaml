@@ -1,0 +1,38 @@
+Common:
+
+
+DEFAULT_LIST:
+    #DEFAULT_LIST item do not modified
+    #ADDR      : NULL, use file data last 4bytes as download address； 0x2c018000， download file at 0x2c018000
+    #FILE_NAME : download directory file name
+    #SIZE      : not use
+    #MAGIC     : write magic code flag
+    #DUAL_ENABLE    : download file dual chip mode
+    #SWITCH magic   : item On/OFF flag.
+    - remap_ctrl:
+          ADDR: 0x2c018000
+          FILE_NAME: remap_ctrl_a_noBurnAddr.bin
+
+    - ota_remap:
+          ADDR: 0x2c000000
+          FILE_NAME: ota_boot_remap.bin
+
+    - APP_FILE:
+          SIZE: 4096
+          MAGIC: true
+          DUAL_ENABLE: true
+    - OTA_FILE:
+          SIZE: 4096
+          MAGIC: true
+          DUAL_ENABLE: false
+
+FILE_LIST:
+    #ota file use config selection path
+    - FACTORY:
+          ADDR: 0x343fa000s
+          FILE_NAME: factory1.bin
+          SIZE: 4096
+          MAGIC: false
+          DUAL_ENABLE: false
+          SWITCH: false
+
