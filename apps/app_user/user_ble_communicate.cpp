@@ -845,36 +845,33 @@ static void user_audio_prompt_set(uint8_t onoff)
         user_ibrt_struct.user_audio_prompt = false;
         app_ibrt_customif_action_status_send(NULL, SYNC_USER_AUIO_PROMPT);
     }
-
 }
 
 static void UserAudioPromptOperation_1_Response(uint8_t *data)
 {
     TRACE(0, "%s", __func__);
-    user_audio_prompt_set(data[4]);
-    if(user_ibrt_struct.user_audio_prompt == true)
-    {
-        ble_cmd_rsp.ble_status = BLE_STATUS_GENERAL_SUCCESS;
-    }
-    else
-    {
-        ble_cmd_rsp.ble_status = BLE_STATUS_GENERAL_FAILURE;
-    }
+    user_audio_prompt_set(data[5]);
+    ble_cmd_rsp.ble_status = BLE_STATUS_GENERAL_SUCCESS;
     UserAcknowledgeFromDeviceResponse(data, ACK_DATA_LEN, ble_cmd_rsp.ble_status);
 }
 
-void UserAudioPromptResponse(uint8_t *data)
+void UserAudioPromptResponse(uint8_t *data, uint16_t length)
 {
     uint8_t operate = 0x00;
-    operate = data[3];
+    operate = data[4];
     switch(operate)
     {
+        //6a 48 01 00 00
         case 0x00:
             UserAudioPromptOperation_0_Response(data);
             break;
 
+        //6a 48 02 00 01 xx
         case 0x01:
-            UserAudioPromptOperation_1_Response(data);
+            if(length == GET_AUDIO_PROMPT_QUERY_CMD_LENGTH)
+            {
+                UserAudioPromptOperation_1_Response(data);
+            }
             break;
 
         default: break;

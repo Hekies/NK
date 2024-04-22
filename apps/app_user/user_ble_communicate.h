@@ -78,6 +78,11 @@ typedef enum
     BLE_STATUS_NUM,
 }user_ble_status;
 
+typedef enum
+{
+    GET_AUDIO_PROMPT_QUERY_CMD_LENGTH = 0x06,
+}Audio_Prompt_Length;
+
 typedef struct
 {
     user_ble_status ble_status;
@@ -91,7 +96,7 @@ void UserBatteryStatusResponse(uint8_t *data);
 void UserBluetoothFeatureControlResponse(uint8_t *data);
 void UserGraphicEqualizerResponse(uint8_t *data);
 void UserLowLatencyModeResponse(uint8_t *data);
-void UserAudioPromptResponse(uint8_t *data);
+void UserAudioPromptResponse(uint8_t *data, uint16_t length);
 void UserBluetoothSinkResponse(uint8_t *data);
 void UserFactoryResetResponse(uint8_t *data);
 void UserBleSifiProtocolTunnelResponse(uint8_t *data, uint16_t len);
