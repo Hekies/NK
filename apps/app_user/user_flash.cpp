@@ -1,6 +1,8 @@
 #ifdef CUSTOM_UI_RECORD
 #include <stdint.h>
 #include <string.h>
+#include <stdlib.h>
+#include <stdio.h>
 
 #include "user_flash.h"
 #include "cmsis_os.h"
@@ -10,22 +12,13 @@
 #include "pmu.h"
 #include "hal_norflash.h"
 #include "norflash_api.h"
-
-typedef enum
-{
-    FLASH_STATE_IDLE,
-    FLASH_STATE_ERASING,
-    FLASH_STATE_ERASED,
-    FLASH_STATE_WRITTING,
-    FLASH_STATE_WRITTEN,
-    FLASH_STATE_DONE,
-}FLASH_STATE;
+#include "creative_app.h"
+#include "iir_process.h"
+#include "crc16_c.h"
 
 typedef struct
 {
     bool need_update;
-    FLASH_STATE state;
-    uint32_t written_size;
 }user_flash_struct;
 
 user_flash_struct user_flash_externsion_config;
@@ -33,12 +26,23 @@ user_flash_struct user_flash_externsion_config;
 extern uint32_t __user_ui_start[];
 extern uint32_t __user_ui_end[];
 
-user_flash_ui user_flash_externsion;
-void app_freman_flag_init();
+extern const IIR_CFG_T audio_eq_user_defualt;
 
-static void app_battery_user_data_init(void)
+user_flash_ui user_flash_externsion;
+
+void app_battery_user_data_init(void)
 {
-	memcpy(&charging_info,&(user_flash_externsion.ui_data.battery_store),sizeof(battery_info_s));
+	memcpy(&charging_info, &(user_flash_externsion.ui_data.battery_store), sizeof(battery_info_s));
+}
+
+static void app_battery_user_data_default(void)
+{
+	TRACE(TR_LEVEL_DEBUG, "app_battery_user_data_default");
+	user_flash_externsion.ui_data.battery_store.charge_level_run = 0xff;
+	user_flash_externsion.ui_data.battery_store.discharging_level = 0x0a;
+	user_flash_externsion.ui_data.battery_store.charging_level = 0x0a;
+	user_flash_externsion.ui_data.battery_store.battery_report_level = 0x0a;
+	memcpy(&charging_info, &(user_flash_externsion.ui_data.battery_store), sizeof(battery_info_s));
 }
 
 static bool app_battery_user_data_write(void)
@@ -51,112 +55,89 @@ static bool app_battery_user_data_write(void)
 	return true;
 }
 
-void user_flash_init(void)
+static void app_keyinfo_user_data_default(void)
 {
-    enum NORFLASH_API_RET_T result;
-    uint32_t sector_size = 0;
-    uint32_t block_size = 0;
-    uint32_t page_size = 0;
+	TRACE(0, "rewrite default key data");
+	//创新app默认数据DateValid
+	user_flash_externsion.ui_data.left_double = WEARSDK_DOUBLE_PLAY_PAUSE;
+	user_flash_externsion.ui_data.right_double = WEARSDK_DOUBLE_PLAY_PAUSE;
+	TRACE(0, "%s LB=%d RB=%d", __func__, user_flash_externsion.ui_data.left_double, user_flash_externsion.ui_data.right_double);
 
-    hal_norflash_get_size(HAL_FLASH_ID_0,
-							NULL,
-							&block_size,
-							&sector_size,
-							&page_size);
-    result = norflash_api_register(NORFLASH_API_MODULE_ID_USER_UI,
-									HAL_FLASH_ID_0,
-									((uint32_t)__user_ui_start),
-									(uint32_t)__user_ui_end - (uint32_t)__user_ui_start,
-									block_size,
-									sector_size,
-									page_size,
-									USER_UI_SECTION_SIZE,
-									NULL);
-	
-	TRACE(1,"[USER][USER_FLASH]%s result=%d ",__func__,result);
-	TRACE(1,"[USER][USER_FLASH]%s user_flash_externsion_size = 0x%X ",__func__,sizeof(user_flash_ui));
-	user_flash_externsion_config.need_update = false;
-    ASSERT(result == NORFLASH_API_OK,"[USER][USER_FLASH]user_flash_init: module register failed! result = %d.",result);
+	user_flash_externsion.ui_data.left_triple = WEARSDK_TRIPLE_VOICE;
+	user_flash_externsion.ui_data.right_triple = WEARSDK_TRIPLE_NEXT_SONG;
+	TRACE(0, "%s LT=%d RT=%d", __func__, user_flash_externsion.ui_data.left_triple, user_flash_externsion.ui_data.right_triple);
 
-	bool res = user_flash_get();
-	if(!res)
+	user_flash_externsion.ui_data.left_longpress_2s = WEARSDK_LONGPRESS_2S_VOLUME_DOWN;
+	user_flash_externsion.ui_data.right_longpress_2s = WEARSDK_LONGPRESS_2S_VOLUME_UP;
+	TRACE(0, "%s LL=%d RL=%d", __func__, user_flash_externsion.ui_data.left_longpress_2s, user_flash_externsion.ui_data.right_longpress_2s);
+
+	if(user_flash_externsion.ui_data.left_double != WEARSDK_DOUBLE_PLAY_PAUSE 
+		&& user_flash_externsion.ui_data.left_double != WEARSDK_DOUBLE_VOICE 
+		&& user_flash_externsion.ui_data.left_double != WEARSDK_DOUBLE_NEXT_SONG 
+		&& user_flash_externsion.ui_data.left_double != WEARSDK_DOUBLE_BACK_SONG
+		&& user_flash_externsion.ui_data.left_double != WEARSDK_DOUBLE_GAME_NOMAL
+		&& user_flash_externsion.ui_data.left_double != WEARSDK_DOUBLE_NONE)
 	{
-		app_battery_user_data_init();
-		// app_ota_reboot_data_default();
-
-#ifdef MOD_USER_CRASH_REBOOT
-		app_reboot_user_data_init();
-#endif
+		user_flash_externsion.ui_data.left_double = WEARSDK_DOUBLE_PLAY_PAUSE;
 	}
-	TRACE(1,"[USER][USER_FLASH]----->user_flash_data_printf start!!!!");
-	DUMP8("%02x ",(uint8_t *)&user_flash_externsion, 100);
-	TRACE(1,"[USER][USER_FLASH] ----->user_flash_data_printf end!!!!");
+
+	if(user_flash_externsion.ui_data.right_double != WEARSDK_DOUBLE_PLAY_PAUSE 
+		&& user_flash_externsion.ui_data.right_double != WEARSDK_DOUBLE_VOICE 
+		&& user_flash_externsion.ui_data.right_double != WEARSDK_DOUBLE_NEXT_SONG 
+		&& user_flash_externsion.ui_data.right_double != WEARSDK_DOUBLE_BACK_SONG
+		&& user_flash_externsion.ui_data.right_double != WEARSDK_DOUBLE_GAME_NOMAL
+		&& user_flash_externsion.ui_data.right_double != WEARSDK_DOUBLE_NONE)
+	{
+		user_flash_externsion.ui_data.right_double = WEARSDK_DOUBLE_PLAY_PAUSE;
+	}
+
+	if(user_flash_externsion.ui_data.left_triple != WEARSDK_TRIPLE_GAME_NOMAL 
+		&& user_flash_externsion.ui_data.left_triple != WEARSDK_TRIPLE_NONE 
+		&& user_flash_externsion.ui_data.left_triple != WEARSDK_TRIPLE_NEXT_SONG 
+		&& user_flash_externsion.ui_data.left_triple != WEARSDK_TRIPLE_BACK_SONG
+		&& user_flash_externsion.ui_data.left_triple != WEARSDK_TRIPLE_VOICE)
+	{
+		user_flash_externsion.ui_data.left_triple = WEARSDK_TRIPLE_VOICE;
+	}
+
+	if(user_flash_externsion.ui_data.right_triple != WEARSDK_TRIPLE_GAME_NOMAL 
+		&& user_flash_externsion.ui_data.right_triple != WEARSDK_TRIPLE_NONE 
+		&& user_flash_externsion.ui_data.right_triple != WEARSDK_TRIPLE_BACK_SONG 
+		&& user_flash_externsion.ui_data.right_triple != WEARSDK_TRIPLE_NEXT_SONG
+		&& user_flash_externsion.ui_data.right_triple != WEARSDK_TRIPLE_VOICE)
+	{
+		user_flash_externsion.ui_data.right_triple = WEARSDK_TRIPLE_NEXT_SONG;
+	}
+
+	if(user_flash_externsion.ui_data.left_longpress_2s != WEARSDK_LONGPRESS_2S_VOLUME_UP 
+		&& user_flash_externsion.ui_data.left_longpress_2s != WEARSDK_LONGPRESS_2S_VOLUME_DOWN 
+		&& user_flash_externsion.ui_data.left_longpress_2s != WEARSDK_LONGPRESS_2S_NONE)
+	{
+		user_flash_externsion.ui_data.left_longpress_2s = WEARSDK_LONGPRESS_2S_VOLUME_DOWN;	//默认调低音量
+	}
+
+	if(user_flash_externsion.ui_data.right_longpress_2s != WEARSDK_LONGPRESS_2S_VOLUME_UP 
+		&& user_flash_externsion.ui_data.right_longpress_2s != WEARSDK_LONGPRESS_2S_VOLUME_DOWN 
+		&& user_flash_externsion.ui_data.right_longpress_2s != WEARSDK_LONGPRESS_2S_NONE)
+	{
+		user_flash_externsion.ui_data.right_longpress_2s = WEARSDK_LONGPRESS_2S_VOLUME_UP; //默认调高音量
+	}
 }
 
-bool user_flash_get(void)
+static void app_eq_user_data_default(void)
 {
-	uint32_t lock;		
-	enum NORFLASH_API_RET_T res;
-	
-	lock = int_lock_global();
-
-	res = norflash_api_read(NORFLASH_API_MODULE_ID_USER_UI,
-							(uint32_t)__user_ui_start,
-							(uint8_t *)&user_flash_externsion,sizeof(user_flash_ui));
-	
-	int_unlock_global(lock);
-	
-	TRACE(1,"[USER][USER_FLASH]%s res=%d ",__func__,res);
-
-	return res;
+	TRACE(TR_LEVEL_DEBUG, "app_eq_user_data_default");
+	memcpy(&user_flash_externsion.ui_data.eq_iir_cfg, &audio_eq_user_defualt, sizeof(IIR_CFG_T));
 }
 
-void user_flash_flush(void)
+void app_eq_iir_cfg_user_data_set(IIR_CFG_T *cfg)
 {
-	uint32_t lock;
-	enum NORFLASH_API_RET_T res1;
-	enum NORFLASH_API_RET_T res2;
-	
-	lock = int_lock_global();
-	pmu_flash_write_config();
-
-	res1 = norflash_api_erase(NORFLASH_API_MODULE_ID_USER_UI,
-								(uint32_t)__user_ui_start,
-								USER_UI_SECTION_SIZE, false);
-	
-	TRACE(1,"[USER][USER_FLASH] %s res1=%d ",__func__,res1);
-	res2 = norflash_api_write(NORFLASH_API_MODULE_ID_USER_UI,
-								(uint32_t)__user_ui_start,
-								(const uint8_t *)&user_flash_externsion,sizeof(user_flash_ui), false);
-	
-	TRACE(1,"[USER][USER_FLASH] %s res2=%d ",__func__,res2);
-	pmu_flash_read_config();
-	user_flash_externsion_config.need_update = false;
-	int_unlock_global(lock);
+	memcpy(&user_flash_externsion.ui_data.eq_iir_cfg, cfg, sizeof(IIR_CFG_T));
 }
 
-void user_flash_data_update(bool force_flash)
+IIR_CFG_T *app_eq_iir_cfg_user_data_get(void)
 {
-	TRACE(1,"[USER][USER_FLASH] %s force_flash[%d] ",__func__,force_flash);
-	if(force_flash)
-	{
-		app_battery_user_data_write();
-#ifdef MOD_USER_CRASH_REBOOT
-		app_reboot_user_data_write();
-#endif
-		user_flash_flush();
-	}
-	else
-	{
-		if(user_flash_externsion_config.need_update)
-		{
-			app_battery_user_data_write();
-#ifdef MOD_USER_CRASH_REBOOT
-			app_reboot_user_data_write();
-#endif
-			user_flash_flush();
-		}
-	}
+	return &user_flash_externsion.ui_data.eq_iir_cfg;
 }
 
 void app_ota_reboot_data_default(void)
@@ -164,7 +145,7 @@ void app_ota_reboot_data_default(void)
 	TRACE(0, "app_ota_reboot_data_default");
 	uint32_t lock;
 	lock = int_lock_global();
-	user_flash_externsion.ui_data.user_ota_reboot = 0;
+	user_flash_externsion.ui_data.user_ota_reboot = false;
 	int_unlock_global(lock);
 }
 
@@ -181,6 +162,114 @@ bool app_ota_reboot_set(uint8_t reboot)
 	int_unlock_global(lock);
 	TRACE(1,"app_ota_reboot_set:%d",user_flash_externsion.ui_data.user_ota_reboot);
 	return true;
+}
+
+static void nv_userdata_flash_get(void)
+{
+	uint32_t lock;		
+	enum NORFLASH_API_RET_T res;
+	lock = int_lock_global();
+
+	res = norflash_api_read(NORFLASH_API_MODULE_ID_USER_UI,
+							(uint32_t)__user_ui_start,
+							(uint8_t *)&user_flash_externsion,
+							sizeof(user_flash_ui));
+	int_unlock_global(lock);
+	TRACE(TR_LEVEL_DEBUG, "%s res=%d DateValid=%d", __func__, res, user_flash_externsion.ui_data.DateValid);
+	if(res == NORFLASH_API_OK)
+	{
+		if(user_flash_externsion.ui_data.DateValid != 0x01)
+		{
+			user_flash_externsion.ui_data.DateValid = 0x01;
+			app_battery_user_data_default();
+			app_keyinfo_user_data_default();
+			app_eq_user_data_default();
+			app_ota_reboot_data_default();
+
+#ifdef MOD_USER_CRASH_REBOOT
+			app_reboot_user_data_init();
+#endif
+		}
+	}
+	DUMP8("%02x", &user_flash_externsion, sizeof(user_flash_externsion));
+}
+
+void nv_userdata_init(void)
+{
+    enum NORFLASH_API_RET_T result;
+
+    uint32_t sector_size = 0;
+    uint32_t block_size = 0;
+    uint32_t page_size = 0;
+
+    hal_norflash_get_size(HAL_FLASH_ID_0, NULL, &block_size, &sector_size, &page_size);
+
+    result = norflash_api_register(NORFLASH_API_MODULE_ID_USER_UI,
+									HAL_FLASH_ID_0,
+									((uint32_t)__user_ui_start),
+									(uint32_t)__user_ui_end - (uint32_t)__user_ui_start,
+									block_size,
+									sector_size,
+									page_size,
+									USER_UI_SECTION_SIZE,
+									NULL);
+	
+	user_flash_externsion_config.need_update = false;
+    ASSERT(result == NORFLASH_API_OK,"[USER][USER_FLASH]nv_userdata_init: module register failed! result = %d.",result);
+
+	nv_userdata_flash_get();
+
+	TRACE(1,"[USER][USER_FLASH]----->user_flash_data_printf start!!!!");
+	DUMP8("%02x", (uint8_t *)&user_flash_externsion, 100);
+	TRACE(1,"[USER][USER_FLASH] ----->user_flash_data_printf end!!!!");
+}
+
+void nv_userdata_flash_flush(void)
+{
+	uint32_t lock;
+	enum NORFLASH_API_RET_T res1;
+	enum NORFLASH_API_RET_T res2;
+	
+	lock = int_lock_global();
+	pmu_flash_write_config();
+
+	res1 = norflash_api_erase(NORFLASH_API_MODULE_ID_USER_UI, (uint32_t)__user_ui_start, USER_UI_SECTION_SIZE, false);
+	res2 = norflash_api_write(NORFLASH_API_MODULE_ID_USER_UI, (uint32_t)__user_ui_start, (const uint8_t *)&user_flash_externsion, sizeof(user_flash_ui), false);
+	TRACE(TR_LEVEL_DEBUG, "[USER][USER_FLASH] %s res1=%d ", __func__, res1);
+	TRACE(TR_LEVEL_DEBUG, "[USER][USER_FLASH] %s res2=%d ", __func__, res2);
+
+	pmu_flash_read_config();
+	user_flash_externsion_config.need_update = false;
+	int_unlock_global(lock);
+}
+
+void user_flash_data_update(bool force_flash)
+{
+	TRACE(1,"[USER][USER_FLASH] %s force_flash[%d] ", __func__, force_flash);
+	if(force_flash)
+	{
+		app_battery_user_data_write();
+#ifdef MOD_USER_CRASH_REBOOT
+		app_reboot_user_data_write();
+#endif
+		nv_userdata_flash_flush();
+	}
+	else
+	{
+		if(user_flash_externsion_config.need_update)
+		{
+			app_battery_user_data_write();
+#ifdef MOD_USER_CRASH_REBOOT
+			app_reboot_user_data_write();
+#endif
+			nv_userdata_flash_flush();
+		}
+	}
+}
+
+void nv_userdata_reset(void)
+{
+	user_flash_externsion.ui_data.DateValid = 0x00;
 }
 
 #ifdef MOD_USER_CRASH_REBOOT
@@ -200,4 +289,80 @@ void app_reboot_user_data_init(void)
 }
 #endif
 
+void nv_userdata_set_update(bool need_update)
+{
+	user_flash_externsion_config.need_update = need_update;
+}
+
+uint32_t nv_userdata_get_left_double(void)
+{
+	TRACE(1, "%s %d", __func__, user_flash_externsion.ui_data.left_double);
+	return user_flash_externsion.ui_data.left_double;
+}
+
+void nv_userdata_set_left_double(uint32_t index)
+{
+	TRACE(1, "%s, mode: %d", __func__, index);
+	user_flash_externsion.ui_data.left_double = index;
+}
+
+uint32_t nv_userdata_get_right_double(void)
+{
+	TRACE(1, "%s %d", __func__, user_flash_externsion.ui_data.right_double);
+	return user_flash_externsion.ui_data.right_double;
+}
+
+void nv_userdata_set_right_double(uint32_t index)
+{
+	TRACE(1, "%s, mode: %d", __func__, index);
+	user_flash_externsion.ui_data.right_double = index;
+}
+
+uint32_t nv_userdata_get_left_triple(void)
+{
+	TRACE(1, "%s %d", __func__, user_flash_externsion.ui_data.left_triple);
+	return user_flash_externsion.ui_data.left_triple;
+}
+
+void nv_userdata_set_left_triple(uint32_t index)
+{
+	TRACE(1, "%s, mode: %d", __func__, index);
+	user_flash_externsion.ui_data.left_triple = index;
+}
+
+uint32_t nv_userdata_get_right_triple(void)
+{
+	TRACE(1, "%s %d", __func__, user_flash_externsion.ui_data.right_triple);
+	return user_flash_externsion.ui_data.right_triple;
+}
+
+void nv_userdata_set_right_triple(uint32_t index)
+{
+	TRACE(1, "%s, mode: %d", __func__, index);
+	user_flash_externsion.ui_data.right_triple = index;
+}
+
+void nv_userdata_set_left_longpress_2s(uint32_t index)
+{
+	TRACE(1, "nv_userdata_set_left_longpress_2s index: %d", index);
+	user_flash_externsion.ui_data.left_longpress_2s = index;
+}
+
+uint8_t nv_userdata_get_left_longpress_2s(void)
+{
+	TRACE(1, "nv_userdata_get_left_longpress_2s index:0x%08x", user_flash_externsion.ui_data.left_longpress_2s);
+	return user_flash_externsion.ui_data.left_longpress_2s;
+}
+
+void nv_userdata_set_right_longpress_2s(uint32_t index)
+{
+	TRACE(1, "nv_userdata_set_right_longpress_2s index: %d", index);
+	user_flash_externsion.ui_data.right_longpress_2s = index;
+}
+
+uint8_t nv_userdata_get_right_longpress_2s(void)
+{
+	TRACE(1, "nv_userdata_get_right_longpress_2s index:0x%08x", user_flash_externsion.ui_data.right_longpress_2s);
+	return user_flash_externsion.ui_data.right_longpress_2s;
+}
 #endif

@@ -2427,3 +2427,7 @@ POSSIBLY_UNUSED int32_t audio_eq_set_onoff(int32_t onoff, AUDIO_EQ_TYPE_T audio_
     return 0;
 }
 
+bool audio_eq_get_onoff(void)
+{
+    return audio_process.hw_dac_iir_enable;
+}

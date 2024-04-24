@@ -184,6 +184,14 @@ const uint8_t EN_BT_BAT_LOW[] = {
 const uint8_t EN_BT_TOUCH[] = {
 #include "res/en/JBL_touch_16000.txt"
 };
+
+const uint8_t EN_BT_LOW_LATENCY_ON[] = {
+#include "res/en/Low_Latency_On_16000.txt"
+};
+
+const uint8_t EN_BT_LOW_LATENCY_OFF[] = {
+#include "res/en/Low_Latency_Off_16000.txt"
+};
 #endif //JX_29506_PROMPT
 
 #endif

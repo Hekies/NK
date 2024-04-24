@@ -382,9 +382,7 @@ void app_ibrt_tws_send_ext_cmd_rsp(uint16_t cmdcode, app_tws_ext_cmd_head_t *cmd
 
 void app_tws_ibrt_allow_send_profile_init(app_tws_exchange_profile_immediate allow_send_profile_immediatelly);
 
-#ifdef __cplusplus
-}
-#endif
+
 
 void app_ibrt_sync_tota_leak_deteck(uint8_t *p_buff, uint16_t length);
 void app_ibrt_sync_tota_leak_deteck_handler(uint16_t rsp_seq, uint8_t *p_buff, uint16_t length);
@@ -399,4 +397,8 @@ void app_ibrt_sync_tota_button_settings_control_handler(uint16_t rsp_seq, uint8_
 void app_ibrt_customif_shutdown_send(uint8_t *p_buff, uint16_t length);
 void app_ibrt_customif_led_status_send(uint8_t *p_buff, uint16_t length);
 void app_ibrt_gamemode_cmd_send(uint8_t *p_buff, uint16_t length);
+
+#ifdef __cplusplus
+}
+#endif
 #endif/*__APP_TWS_IBRT_CMD_HANDLER__*/

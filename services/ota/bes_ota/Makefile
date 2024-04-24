@@ -79,6 +79,7 @@ subdir-ccflags-y += \
     -Iapps/app_user \
     -Iservices/ota \
     -Iinclude/watchdog \
+    -Iservices/multimedia/audio/process/filters/include \
     -Iservices/audio_manager
 
 ifeq ($(TEST_OVER_THE_AIR_v2),1)

@@ -43,6 +43,7 @@ int audio_eq_set_cfg(const FIR_CFG_T *fir_cfg,const FIR_CFG_T *fir_cfg_2,const I
 int audio_eq_set_cfg(const FIR_CFG_T *fir_cfg,const IIR_CFG_T *iir_cfg,AUDIO_EQ_TYPE_T audio_eq_type);
 #endif
 int32_t audio_eq_set_onoff(int32_t onoff, AUDIO_EQ_TYPE_T audio_eq_type);
+bool audio_eq_get_onoff(void);
 
 #ifdef USB_EQ_TUNING
 void audio_eq_usb_eq_update (void);

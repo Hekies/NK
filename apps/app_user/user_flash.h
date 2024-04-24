@@ -1,16 +1,32 @@
 #ifndef __USE_FLASH_H__
 #define __USE_FLASH_H__
+
 #ifdef CUSTOM_UI_RECORD
 #include "user_battery.h"
+#include "tgt_hardware.h"
+#include "iir_process.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif /* __cplusplus */
 
 typedef struct
 {
-	// unsigned char need_update_bt_name;
-	// char custom_bt_name[40];
-	// unsigned char custom_sensor_ratio;
-	// unsigned char custom_promt_tone_level;
-	// unsigned char custom_led_onff;
-	// unsigned char free_man_flag;
+	uint8_t DateValid;
+
+	/*********保存 creative app的设置********************/
+	uint32_t left_double;	//保存app设置的左耳双击
+	uint32_t right_double;  //保存app设置的右耳双击
+
+	uint32_t left_triple;	//保存app设置的左耳三击
+	uint32_t right_triple;  //保存app设置的右耳三击
+
+	uint32_t left_longpress_2s;	//保存app设置的左耳长按2s
+	uint32_t right_longpress_2s;//保存app设置的右耳长按2s
+	/**********************************************/
+
+	IIR_CFG_T eq_iir_cfg; //EQ配置
+
 	uint8_t user_ota_reboot;
 	battery_info_s battery_store;
 }user_record_ui;
@@ -20,23 +36,50 @@ typedef union
 	user_record_ui ui_data;
 }user_flash_ui ;
 
-#include "stdio.h"
-void user_flash_init(void);
-bool user_flash_get(void);
-void user_flash_flush(void);
-void user_flash_data_flush(uint8_t *write,uint8_t offset,int len);
-void user_flash_data_printf(uint8_t offset,int len);
+void nv_userdata_init(void);
+void nv_userdata_flash_flush(void);
 void user_flash_data_update(bool force_flash);
 void app_game_mode_user_data_write(bool game_mode);
 void app_game_mode_user_data_init();
+
+void app_eq_iir_cfg_user_data_set(IIR_CFG_T *cfg);
+IIR_CFG_T *app_eq_iir_cfg_user_data_get(void);
+
 uint8_t app_get_user_ota_reboot(void);
 bool app_ota_reboot_set(uint8_t reboot);
+
+void nv_userdata_set_update(bool need_update);
+
+void nv_userdata_reset(void);
 
 #ifdef MOD_USER_CRASH_REBOOT
 bool app_reboot_user_data_write(void);
 void app_reboot_user_data_init(void);
 #endif
+
+uint32_t nv_userdata_get_left_double(void);
+void nv_userdata_set_left_double(uint32_t index);
+
+uint32_t nv_userdata_get_right_double(void);
+void nv_userdata_set_right_double(uint32_t index);
+
+uint32_t nv_userdata_get_left_triple(void);
+void nv_userdata_set_left_triple(uint32_t index);
+
+uint32_t nv_userdata_get_right_triple(void);
+void nv_userdata_set_right_triple(uint32_t index);
+
+void nv_userdata_set_left_longpress_2s(uint32_t index);
+uint8_t nv_userdata_get_left_longpress_2s(void);
+
+void nv_userdata_set_right_longpress_2s(uint32_t index);
+uint8_t nv_userdata_get_right_longpress_2s(void);
+
 extern user_flash_ui user_flash_externsion;
+
+#ifdef __cplusplus
+}
+#endif /* __cplusplus */
 
 #endif
 #endif

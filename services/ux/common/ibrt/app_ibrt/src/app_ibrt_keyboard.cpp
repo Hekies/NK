@@ -42,6 +42,8 @@
 #include "app_bt_hid.h"
 #endif
 
+#include "user_key.h"
+
 #if defined(IBRT)
 
 #ifdef TILE_DATAPATH
@@ -304,6 +306,15 @@ extern "C" void app_enter_fastpairing_mode(void);
 extern uint8_t edge_volume_flag;
 void app_ibrt_normal_ui_handle_key_v2(bt_bdaddr_t *remote, APP_KEY_STATUS *status, void *param)
 {
+#if 1
+    key_event key_reg_event = KEY_MAX_NUM_EVENT;
+    uint32_t key_func_info = 0;
+
+    TRACE(0, "%s %d,%d", __func__, status->code, status->event);
+    key_reg_event = user_key_convert_event(status->event);
+    key_func_info = user_key_get_register_info(status->param, app_tws_ibrt_tws_link_connected(), key_reg_event);
+    user_key_func_proc(status->param, key_reg_event, key_func_info);
+#else
 #ifdef JX_29506_KEY_FUNC
 #else
     uint8_t conn_devices = 0;
@@ -388,6 +399,7 @@ void app_ibrt_normal_ui_handle_key_v2(bt_bdaddr_t *remote, APP_KEY_STATUS *statu
 #ifdef TILE_DATAPATH
     if(APP_KEY_CODE_TILE == status->code)
         app_tile_key_handler(status,NULL);
+#endif
 #endif
 }
 #endif

@@ -9,11 +9,345 @@
 #include "audio_policy.h"
 #include "app_ibrt_internal.h"
 #include "app_media_player.h"
+#include "creative_app.h"
+#include "user_flash.h"
+#include "tgt_hardware.h"
+#include "app_ibrt_customif_cmd.h"
+#include "app_tws_ibrt_cmd_handler.h"
+#include "earbud_profiles_api.h"
 
 uint16_t keyval_first_outbox_giveup = 0;
+extern int open_siri_flag;
 
-void app_tws_ibrt_key_search_ui(APP_KEY_STATUS *status, void *param);
-void app_play_touch_tone(APP_KEY_STATUS *status, void *param);
+osMutexDef(KEY_INFO_MUTEX);
+void *user_key_cfg_mutex = NULL;
+user_key_cfg g_user_key_cfg = {0};
+
+void user_switch_game_mode(void)
+{
+    media_PlayAudio(AUD_ID_BT_LOW_LATENCY_ON, 0);
+	user_ibrt_struct.music_or_game = GAME_MODE;
+	uint8_t status = GAME_MODE;
+	app_ibrt_gamemode_cmd_send(&status, 1);
+    TRACE(0, "Enter user_switch_game_mode");  
+}
+
+void user_switch_normal_mode(void)
+{
+    media_PlayAudio(AUD_ID_BT_LOW_LATENCY_OFF, 0);
+	uint8_t status = MUSIC_MODE;
+	user_ibrt_struct.music_or_game = MUSIC_MODE;
+	app_ibrt_gamemode_cmd_send(&status, 1);
+    TRACE(0, "Enter user_switch_normal_mode");
+}
+
+int user_key_common_handle(APP_KEY_STATUS *status, void *param)
+{
+	int ret = 0;
+
+	if(keyval_first_outbox_giveup)
+	{
+		TRACE(0, "first time out box not res key");
+		ret = 1;
+		return ret;
+	}
+	TRACE(0,"user_key_common_handle: %d", ret);
+	return ret;
+}
+
+const user_key_cfg g_user_key_default_cfg = {
+    /* ************** single mode************** */
+    //left val, rsp
+    0, 1, // click
+    KEY_PLAY_PAUSE | KEY_ANSWER, 1, // double click
+    KEY_VOICE_ASSIST, 1, // triple click
+    0, 0, // ultra click
+    0, 0, // five click
+    KEY_VOLUME_DOWN | KEY_RESIST_ANSWER  | KEY_DIAL_HUNG_UP | KEY_HUNG_UP, 1, // long press
+    0, 0, // long long press
+    KEY_VOLUME_DOWN, 1, // repeat press
+
+    //right val, rsp
+    0, 1, // click
+    KEY_PLAY_PAUSE | KEY_ANSWER | KEY_HUNG_UP, 1, // double click
+    0, 1, // triple click
+    0, 0, // ultra click
+    0, 0, // five click
+    KEY_VOLUME_UP | KEY_RESIST_ANSWER  | KEY_DIAL_HUNG_UP | KEY_HUNG_UP, 1, // long press
+    0, 0, // long long press
+    KEY_VOLUME_UP, 1, // repeat press
+
+    /* ************** tws mode************** */
+    //left val, rsp
+    0 , 1, // click
+    KEY_PLAY_PAUSE | KEY_ANSWER, 1, // double click
+    KEY_VOICE_ASSIST, 1, // triple click
+    0, 0, // ultra click
+    0, 0, // five click
+    KEY_VOLUME_DOWN | KEY_RESIST_ANSWER  | KEY_DIAL_HUNG_UP | KEY_HUNG_UP, 1, // long press
+    0, 0, // long long press
+    KEY_VOLUME_DOWN, 1, // repeat press
+
+    //right val, rsp
+    KEY_ANSWER | KEY_PLAY_PAUSE , 1, // click
+    KEY_NEXT_MUSIC | KEY_ANSWER | KEY_HUNG_UP, 1, // double click
+    0, 1, // triple click
+    0, 0, // ultra click
+    0, 0, // five click
+    KEY_VOLUME_UP | KEY_RESIST_ANSWER  | KEY_DIAL_HUNG_UP | KEY_HUNG_UP, 1, // long press
+    0, 0, // long long press
+    KEY_VOLUME_UP, 1, // repeat press
+};
+
+
+void app_play_touch_tone(APP_KEY_STATUS *status, void *param)
+{
+    media_PlayAudio(AUD_ID_BT_TOUCH, 0);
+}
+
+void app_tws_ibrt_key_search_ui(APP_KEY_STATUS *status, void *param)
+{
+    TRACE(0, "app_tws_ibrt_key_search_ui");
+    uint8_t device_id = app_bt_audio_get_device_for_user_action();
+    struct BT_DEVICE_T *curr_device = app_bt_get_device(device_id);
+
+	status->param = app_ibrt_middleware_is_right_side();
+
+	if(user_key_common_handle(status, param) == 1)
+	{
+		return;
+	}
+
+    if (IBRT_SLAVE == app_tws_get_ibrt_role(&curr_device->remote) && (status->event != HAL_KEY_EVENT_LONGLONGPRESS))
+    {
+        app_ibrt_if_keyboard_notify_v2(&curr_device->remote, status, param);
+    }
+    else
+    {
+        user_ibrt_struct.is_peer_key = false;
+        app_ibrt_normal_ui_handle_key_v2(&curr_device->remote, status, param);
+    }
+}
+
+//荣耀双击按键值做转换
+uint32_t user_key_honor_double_val_to_key_val(uint32_t val)
+{
+	uint32_t key_val = 0x0;
+	TRACE(1,"honor_double:%d", val);
+	switch (val) {
+		case WEARSDK_DOUBLE_NONE:
+			key_val |= KEY_FUNC_INVALID;
+			break;
+		case WEARSDK_DOUBLE_VOICE:
+			key_val |= KEY_VOICE_ASSIST;
+			break;
+		case WEARSDK_DOUBLE_PLAY_PAUSE:
+			key_val |= KEY_PLAY_PAUSE;
+			break;
+		case WEARSDK_DOUBLE_NEXT_SONG:
+			key_val |= KEY_NEXT_MUSIC;
+			break;
+		case WEARSDK_DOUBLE_BACK_SONG:
+			key_val |= KEY_LAST_MUSIC;
+			break;
+		case WEARSDK_DOUBLE_GAME_NOMAL:
+			key_val |= KEY_MUSIC_GAME;
+			break;
+		default:
+			TRACE(1,"doublekeyvalerr");
+			return 0x0;
+	}
+	return key_val;
+}
+
+//荣耀三击按键值做转换
+uint32_t user_key_honor_triple_val_to_key_val(uint32_t val)
+{
+	uint32_t key_val = 0x0;
+	TRACE(1,"honor_triple:%d", val);
+	switch (val) {
+		case WEARSDK_TRIPLE_NONE:
+			key_val |= KEY_FUNC_INVALID;
+			break;
+        case WEARSDK_TRIPLE_PLAY_PAUSE:
+            key_val |= KEY_PLAY_PAUSE;
+            break;
+		case WEARSDK_TRIPLE_GAME_NOMAL:
+			key_val |= KEY_MUSIC_GAME;
+			break;
+		case WEARSDK_TRIPLE_NEXT_SONG:
+			key_val |= KEY_NEXT_MUSIC;
+			break;
+		case WEARSDK_TRIPLE_BACK_SONG:
+			key_val |= KEY_LAST_MUSIC;
+			break;
+		default:
+			TRACE(1,"triplekeyvalerr");
+			return 0x0;
+	}
+	return key_val;
+}
+
+//荣耀长按2s按键值做转换
+uint32_t user_key_honor_longpress2s_val_to_key_val(uint32_t val)
+{
+	uint32_t key_val = 0x0;
+	TRACE(1,"longpress2s:%d", val);
+	switch (val) {
+		case WEARSDK_LONGPRESS_2S_NONE:
+			key_val |= KEY_FUNC_INVALID;
+			break;
+		case WEARSDK_LONGPRESS_2S_VOLUME_UP:
+			key_val |= KEY_VOLUME_UP;
+			break;
+		case WEARSDK_LONGPRESS_2S_VOLUME_DOWN:
+			key_val |= KEY_VOLUME_DOWN;
+			break;
+		default:
+			TRACE(1,"longpress2s keyval err");
+			return 0x0;
+	}
+	return key_val;
+}
+
+void user_key_honor_set_left_double(uint32_t val)
+{
+	uint32_t key_val = 0x0;
+	g_user_key_cfg.ear_mode[0].ear_role[0].key_attr[KEY_DOUBLECLICK_EVENT].key_val &= 0x00;
+	g_user_key_cfg.ear_mode[1].ear_role[0].key_attr[KEY_DOUBLECLICK_EVENT].key_val &= 0x00;
+	key_val = user_key_honor_double_val_to_key_val(val);
+    TRACE(0, "user_key_honor_set_left_double %d", key_val);
+	g_user_key_cfg.ear_mode[0].ear_role[0].key_attr[KEY_DOUBLECLICK_EVENT].key_val |= key_val;
+	g_user_key_cfg.ear_mode[1].ear_role[0].key_attr[KEY_DOUBLECLICK_EVENT].key_val |= key_val;
+    TRACE(0, "user_key_honor_set_left_double %d", g_user_key_cfg.ear_mode[0].ear_role[0].key_attr[KEY_DOUBLECLICK_EVENT].key_val);
+    TRACE(0, "user_key_honor_set_left_double %d", g_user_key_cfg.ear_mode[1].ear_role[0].key_attr[KEY_DOUBLECLICK_EVENT].key_val);
+}
+
+void user_key_honor_set_right_double(uint32_t val)
+{
+	uint32_t key_val = 0x0;
+	g_user_key_cfg.ear_mode[0].ear_role[1].key_attr[KEY_DOUBLECLICK_EVENT].key_val &= 0x00;
+	g_user_key_cfg.ear_mode[1].ear_role[1].key_attr[KEY_DOUBLECLICK_EVENT].key_val &= 0x00;
+	key_val = user_key_honor_double_val_to_key_val(val);
+    TRACE(0, "user_key_honor_set_right_double %d", key_val);
+	g_user_key_cfg.ear_mode[0].ear_role[1].key_attr[KEY_DOUBLECLICK_EVENT].key_val |= key_val;
+	g_user_key_cfg.ear_mode[1].ear_role[1].key_attr[KEY_DOUBLECLICK_EVENT].key_val |= key_val;
+}
+
+void user_key_honor_set_left_triple(uint32_t val)
+{
+	uint32_t key_val = 0x0;
+	g_user_key_cfg.ear_mode[0].ear_role[0].key_attr[KEY_TRIPLECLICK_EVENT].key_val &= 0x0;
+	g_user_key_cfg.ear_mode[1].ear_role[0].key_attr[KEY_TRIPLECLICK_EVENT].key_val &= 0x0;
+	key_val = user_key_honor_triple_val_to_key_val(val);
+    TRACE(0, "user_key_honor_set_left_triple %d", key_val);
+	g_user_key_cfg.ear_mode[0].ear_role[0].key_attr[KEY_TRIPLECLICK_EVENT].key_val |= key_val;
+	g_user_key_cfg.ear_mode[1].ear_role[0].key_attr[KEY_TRIPLECLICK_EVENT].key_val |= key_val;
+}
+
+void user_key_honor_set_right_triple(uint32_t val)
+{
+	uint32_t key_val = 0x0;
+	g_user_key_cfg.ear_mode[0].ear_role[1].key_attr[KEY_TRIPLECLICK_EVENT].key_val &= 0x0;
+	g_user_key_cfg.ear_mode[1].ear_role[1].key_attr[KEY_TRIPLECLICK_EVENT].key_val &= 0x0;
+	key_val = user_key_honor_triple_val_to_key_val(val);
+    TRACE(0, "user_key_honor_set_right_triple %d", key_val);
+	g_user_key_cfg.ear_mode[0].ear_role[1].key_attr[KEY_TRIPLECLICK_EVENT].key_val |= key_val;
+	g_user_key_cfg.ear_mode[1].ear_role[1].key_attr[KEY_TRIPLECLICK_EVENT].key_val |= key_val;
+}
+
+void user_key_honor_set_left_longpress_2s(uint32_t val)
+{
+	uint32_t key_val = 0x0;
+	g_user_key_cfg.ear_mode[0].ear_role[0].key_attr[KEY_LONGPRESS_EVENT].key_val &= (KEY_RESIST_ANSWER | KEY_DIAL_HUNG_UP);
+	g_user_key_cfg.ear_mode[1].ear_role[0].key_attr[KEY_LONGPRESS_EVENT].key_val &= (KEY_RESIST_ANSWER | KEY_DIAL_HUNG_UP);
+	key_val = user_key_honor_longpress2s_val_to_key_val(val);
+	g_user_key_cfg.ear_mode[0].ear_role[0].key_attr[KEY_LONGPRESS_EVENT].key_val |= key_val;
+	g_user_key_cfg.ear_mode[1].ear_role[0].key_attr[KEY_LONGPRESS_EVENT].key_val |= key_val;
+}
+
+void user_key_honor_set_right_longpress_2s(uint32_t val)
+{
+	uint32_t key_val = 0x0;
+	g_user_key_cfg.ear_mode[0].ear_role[1].key_attr[KEY_LONGPRESS_EVENT].key_val &= (KEY_RESIST_ANSWER | KEY_DIAL_HUNG_UP);
+	g_user_key_cfg.ear_mode[1].ear_role[1].key_attr[KEY_LONGPRESS_EVENT].key_val &= (KEY_RESIST_ANSWER | KEY_DIAL_HUNG_UP);
+	key_val = user_key_honor_longpress2s_val_to_key_val(val);
+	g_user_key_cfg.ear_mode[0].ear_role[1].key_attr[KEY_LONGPRESS_EVENT].key_val |= key_val;
+	g_user_key_cfg.ear_mode[1].ear_role[1].key_attr[KEY_LONGPRESS_EVENT].key_val |= key_val;
+}
+
+static void user_key_honor_params_load(void)
+{
+	uint32_t key_val = 0x0;
+
+	TRACE(0, "user_key_honor_params_load");
+	
+	//左耳双击按键
+	key_val = user_key_honor_double_val_to_key_val(nv_userdata_get_left_double());
+	TRACE(0, "user_key_honor_params_load default left double:%d", key_val);
+	g_user_key_cfg.ear_mode[0].ear_role[0].key_attr[KEY_DOUBLECLICK_EVENT].key_val |= key_val;
+	g_user_key_cfg.ear_mode[1].ear_role[0].key_attr[KEY_DOUBLECLICK_EVENT].key_val |= key_val;
+
+	//右耳双击按键
+	key_val = user_key_honor_double_val_to_key_val(nv_userdata_get_right_double());
+	TRACE(0, "user_key_honor_params_load default right double:%d", key_val);
+	g_user_key_cfg.ear_mode[0].ear_role[1].key_attr[KEY_DOUBLECLICK_EVENT].key_val |= key_val;
+	g_user_key_cfg.ear_mode[1].ear_role[1].key_attr[KEY_DOUBLECLICK_EVENT].key_val |= key_val;
+
+	//左耳三击
+	key_val = user_key_honor_triple_val_to_key_val(nv_userdata_get_left_triple());
+	TRACE(0, "user_key_honor_params_load default left triple:%d", key_val);
+	g_user_key_cfg.ear_mode[0].ear_role[0].key_attr[KEY_TRIPLECLICK_EVENT].key_val |= key_val;
+	g_user_key_cfg.ear_mode[1].ear_role[0].key_attr[KEY_TRIPLECLICK_EVENT].key_val |= key_val;
+
+	//右耳三击
+	key_val = user_key_honor_triple_val_to_key_val(nv_userdata_get_right_triple());
+	TRACE(0, "user_key_honor_params_load default right triple:%d", key_val);
+	g_user_key_cfg.ear_mode[0].ear_role[1].key_attr[KEY_TRIPLECLICK_EVENT].key_val |= key_val;
+	g_user_key_cfg.ear_mode[1].ear_role[1].key_attr[KEY_TRIPLECLICK_EVENT].key_val |= key_val;
+
+	//左耳长按2s
+	key_val = user_key_honor_longpress2s_val_to_key_val(nv_userdata_get_left_longpress_2s());
+	g_user_key_cfg.ear_mode[0].ear_role[0].key_attr[KEY_LONGPRESS_EVENT].key_val |= key_val;
+	g_user_key_cfg.ear_mode[1].ear_role[0].key_attr[KEY_LONGPRESS_EVENT].key_val |= key_val;
+
+	//右耳长按2s
+	key_val = user_key_honor_longpress2s_val_to_key_val(nv_userdata_get_right_longpress_2s());
+	g_user_key_cfg.ear_mode[0].ear_role[1].key_attr[KEY_LONGPRESS_EVENT].key_val |= key_val;
+	g_user_key_cfg.ear_mode[1].ear_role[1].key_attr[KEY_LONGPRESS_EVENT].key_val |= key_val;
+}
+
+static void user_key_default_func_load(void)
+{
+    osMutexWait((osMutexId)user_key_cfg_mutex, osWaitForever);
+
+    g_user_key_cfg = g_user_key_default_cfg;
+
+    osMutexRelease((osMutexId)user_key_cfg_mutex);
+}
+
+static void user_key_function_load_init(void)
+{
+    user_key_default_func_load();
+    user_key_honor_params_load();
+}
+
+// 重置为默认按键参数
+void user_key_reset_func(uint8_t tws_is_connected, uint8_t ear_side)
+{
+    osMutexWait((osMutexId)user_key_cfg_mutex, osWaitForever);
+
+    if (tws_is_connected)
+    {
+        g_user_key_cfg.ear_mode[EAR_MODE_TWS] = g_user_key_default_cfg.ear_mode[EAR_MODE_TWS];
+    }
+    else
+    {
+        g_user_key_cfg.ear_mode[EAR_MODE_SINGLE].ear_role[ear_side] = g_user_key_default_cfg.ear_mode[EAR_MODE_SINGLE].ear_role[ear_side];
+    }
+
+    osMutexRelease((osMutexId)user_key_cfg_mutex);
+}
 
 const APP_KEY_HANDLE user_ibrt_key_cfg[] = {
     {{APP_KEY_CODE_PWR,APP_KEY_EVENT_DOWN},"app_ibrt_service_test_key", app_play_touch_tone, NULL},
@@ -35,40 +369,189 @@ const APP_KEY_HANDLE user_ibrt_key_cfg[] = {
     {{APP_KEY_CODE_FN1,APP_KEY_EVENT_REPEAT},"app_ibrt_service_test_key", app_tws_ibrt_key_search_ui, NULL},
 };
 
-void app_play_touch_tone(APP_KEY_STATUS *status, void *param)
+static void user_key_handle_registration(void)
 {
-    media_PlayAudio(AUD_ID_BT_TOUCH, 0);
-}
-
-void app_tws_ibrt_key_search_ui(APP_KEY_STATUS *status, void *param)
-{
-    TRACE(0, "app_tws_ibrt_key_search_ui");
-    uint8_t device_id = app_bt_audio_get_device_for_user_action();
-    struct BT_DEVICE_T *curr_device = app_bt_get_device(device_id);
-
-    if(keyval_first_outbox_giveup)
-    {
-        return;
-    }
-
-    if (IBRT_SLAVE == app_tws_get_ibrt_role(&curr_device->remote) && (status->event != HAL_KEY_EVENT_LONGLONGPRESS))
-    {
-        app_ibrt_if_keyboard_notify_v2(&curr_device->remote, status, param);
-    }
-    else
-    {
-        user_ibrt_struct.is_peer_key = false;
-        app_ibrt_normal_ui_handle_key_v2(&curr_device->remote, status, param);
-    }
-}
-
-void usr_key_func_init(void)
-{
-    TRACE(0, "user_key_ibrt_handle_init");
+    TRACE(0, "user_key_handle_registration");
     app_key_handle_clear();
     for (uint8_t i = 0; i < ARRAY_SIZE(user_ibrt_key_cfg); i++)
     {
         app_key_handle_registration(&user_ibrt_key_cfg[i]);
     }
 }
+
+void usr_key_func_init(void)
+{
+	user_key_handle_registration();
+    user_key_function_load_init();
+}
+
+//app_key按键事件->user_key按键事件定义
+key_event user_key_convert_event(uint8_t event)
+{
+    switch(event)
+    {
+        case APP_KEY_EVENT_CLICK:                return KEY_CLICK_EVENT;
+        case APP_KEY_EVENT_DOUBLECLICK:          return KEY_DOUBLECLICK_EVENT;
+        case APP_KEY_EVENT_TRIPLECLICK:          return KEY_TRIPLECLICK_EVENT;
+        case APP_KEY_EVENT_ULTRACLICK:           return KEY_ULTRACLICK_EVENT;
+        case APP_KEY_EVENT_RAMPAGECLICK:         return KEY_FIVECLICK_EVENT;
+        case APP_KEY_EVENT_LONGPRESS:            return KEY_LONGPRESS_EVENT;
+        case APP_KEY_EVENT_LONGLONGPRESS:        return KEY_LONGLONGPRESS_EVNET;
+        case APP_KEY_EVENT_REPEAT:               return KEY_EVENT_REPEAT_EVNET;
+        default:                                 return KEY_MAX_NUM_EVENT;
+    }
+}
+
+uint32_t user_key_get_register_info(bool is_right_ear, bool is_tws_mode, key_event key_reg_event)
+{
+    osMutexWait((osMutexId)user_key_cfg_mutex, osWaitForever);
+
+    user_key_funtion *user_key_event = NULL;
+    u32  key_reg_info = 0;
+
+    if (is_right_ear) {
+        user_key_event = g_user_key_cfg.ear_mode[is_tws_mode].ear_role + 1;
+    } else {
+        user_key_event = g_user_key_cfg.ear_mode[is_tws_mode].ear_role;
+    }
+
+    for (uint8_t i = 0; i < KEY_MAX_NUM_EVENT; i++) {
+        if ((uint8_t)key_reg_event == i) {
+            key_reg_info = user_key_event->key_attr[i].key_val;
+            break;
+        }
+    }
+
+    osMutexRelease((osMutexId)user_key_cfg_mutex);
+
+    return key_reg_info;
+}
+
+static int user_key_func_play_proc(uint32_t key_func_info)
+{
+    int ret = 0;
+	POSSIBLY_UNUSED struct BT_DEVICE_T* a2dp_device = app_bt_get_device(app_bt_audio_get_curr_a2dp_device());
+    TRACE(0, "[%s]play_func:0x%08x", __func__, key_func_info);
+    // uint32_t play_func = key_func_info & 0x600FF;
+    // TRACE(0, "play_func:0x%08x", play_func);
+    switch(key_func_info) {
+        case KEY_PLAY_PAUSE:
+            if(a2dp_device && (a2dp_device->a2dp_play_pause_flag == 0)){
+                a2dp_handleKey(AVRCP_KEY_PLAY);
+            }else{
+                a2dp_handleKey(AVRCP_KEY_PAUSE);
+            }
+            break;
+        case KEY_NEXT_MUSIC:
+            a2dp_handleKey(AVRCP_KEY_FORWARD);
+            break;
+        case KEY_LAST_MUSIC:
+            a2dp_handleKey(AVRCP_KEY_BACKWARD);
+            break;
+		case KEY_MUSIC_GAME:
+			if(user_ibrt_struct.music_or_game == MUSIC_MODE)
+            {
+                user_switch_game_mode();
+            }else if(user_ibrt_struct.music_or_game == GAME_MODE)
+			{
+                user_switch_normal_mode();
+			}
+            break;
+        case KEY_VOLUME_UP:
+			TRACE(0, "KEY_VOLUME_UP!");
+			app_audio_control_streaming_volume_up();
+			break;
+        case KEY_VOLUME_DOWN:
+			TRACE(0, "KEY_VOLUME_DOWN!");
+			app_audio_control_streaming_volume_down();
+			break;
+        default:
+            TRACE(0, "PLAY FUNC NOT FOUND!");
+            ret = -1;
+            break;
+    }
+
+    return ret;
+}
+
+static void  user_key_func_call_proc(HFCALL_MACHINE_ENUM hfcall_machine, u32 key_func_info)
+{
+	TRACE(0, "call play_func:0x%08x", key_func_info);
+    switch(hfcall_machine)
+    {
+        case HFCALL_MACHINE_CURRENT_INCOMMING:
+            if (key_func_info & KEY_RESIST_ANSWER) {
+                hfp_handle_key(HFP_KEY_HANGUP_CALL);
+
+            } else if (key_func_info & KEY_ANSWER) {
+                hfp_handle_key(HFP_KEY_ANSWER_CALL);
+            }
+            break;
+        case HFCALL_MACHINE_CURRENT_OUTGOING:
+            if (key_func_info & KEY_DIAL_HUNG_UP) {
+                hfp_handle_key(HFP_KEY_HANGUP_CALL);
+            }
+            break;
+        case HFCALL_MACHINE_CURRENT_CALLING:
+			if (key_func_info & KEY_HUNG_UP) {
+                hfp_handle_key(HFP_KEY_HANGUP_CALL);
+            }
+            break;
+        case HFCALL_MACHINE_CURRENT_3WAY_INCOMMING:
+        //case HFCALL_MACHINE_CURRENT_3WAY_INCOMMING_OTHER_CASE:
+            if (key_func_info & KEY_3WAY_INCALLING_RESERVE_ANSWER) {
+                hfp_handle_key(HFP_KEY_THREEWAY_HOLD_AND_ANSWER);
+            } else if (key_func_info & KEY_3WAY_INCALLING_RESERVE_HUNG_UP) {
+                hfp_handle_key(HFP_KEY_THREEWAY_HOLD_REL_INCOMING);
+            }
+            break;
+        case HFCALL_MACHINE_CURRENT_3WAY_HOLD_CALLING:
+            if (key_func_info & KEY_3WAY_CALLING_HUNG_UP_SWITCH_OVER) {
+                hfp_handle_key(HFP_KEY_THREEWAY_HANGUP_AND_ANSWER);
+            } else if (key_func_info & KEY_3WAY_CALLING_SWITCH_OVER) {
+                hfp_handle_key(HFP_KEY_THREEWAY_HOLD_AND_ANSWER);
+            }
+            break;
+        default:
+            break;
+    }
+}
+
+static void user_key_func_voice_proc(void)
+{
+    HFCALL_MACHINE_ENUM hfcall_machine = app_get_hfcall_machine();
+
+    TRACE(0, "bt_key_handle_func_tripleclick");
+    TRACE(0, "hfcall_machine:%d---open_siri_flag:%d", hfcall_machine, open_siri_flag);
+
+    if(hfcall_machine == HFCALL_MACHINE_CURRENT_IDLE 
+        || hfcall_machine == HFCALL_MACHINE_CURRENT_IDLE_ANOTHER_IDLE
+        || hfcall_machine == HFCALL_MACHINE_NUM)
+    {
+        app_ibrt_if_enable_hfp_voice_assistant(true);
+        open_siri_flag = 1;
+    }
+}
+
+void user_key_func_proc(bool is_right_ear, key_event key_reg_event, uint32_t key_func_info)
+{
+    int ret = -1;
+    HFCALL_MACHINE_ENUM hfcall_machine = app_get_hfcall_machine();
+    TRACE(0,"%s enter...hfcall_machine %d, key_func_info 0x%08x",__func__, hfcall_machine, key_func_info);
+
+    if(hfcall_machine == HFCALL_MACHINE_CURRENT_IDLE || hfcall_machine == HFCALL_MACHINE_CURRENT_IDLE_ANOTHER_IDLE)
+    {
+		ret = user_key_func_play_proc(key_func_info); //音乐场景
+		if ((ret != 0) && (key_func_info & KEY_VOICE_ASSIST))
+		{
+			user_key_func_voice_proc(); //语音助手
+		}
+    }
+    else
+    {
+        user_key_func_call_proc(hfcall_machine, key_func_info); //通话场景
+    }
+}
+
+
 #endif

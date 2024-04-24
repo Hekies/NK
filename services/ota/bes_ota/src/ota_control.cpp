@@ -1579,8 +1579,8 @@ void ota_check_and_reboot_to_use_new_image(void)
     if (ota.permissionToApply && ota_control_env.isPendingForReboot == true)
     {
         TRACE(0, "ota_check_and_reboot_to_use_new_image");
-        app_ota_reboot_set(1);
-        user_flash_flush();
+        app_ota_reboot_set(true);
+        nv_userdata_flash_flush();
         app_start_postponed_reset();
     }
 }

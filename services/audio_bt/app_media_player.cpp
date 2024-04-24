@@ -259,6 +259,8 @@ enum sound_id {
     BT_VOL_MIN,
     BT_BAT_LOW,
     BT_TOUCH,
+    BT_LOW_LATENCY_ON,
+    BT_LOW_LATENCY_OFF,
 #endif //JX_29506_PROMPT
     CHARGE_PLEASE,
     CHARGE_FINISH,
@@ -382,6 +384,8 @@ static const media_sound_map_t media_sound_map_en[] =
     SOUND_ITEM_DEF(EN_, BT_VOL_MIN),
     SOUND_ITEM_DEF(EN_, BT_BAT_LOW),
     SOUND_ITEM_DEF(EN_, BT_TOUCH),
+    SOUND_ITEM_DEF(EN_, BT_LOW_LATENCY_ON),
+    SOUND_ITEM_DEF(EN_, BT_LOW_LATENCY_OFF),
 #endif //JX_29506_PROMPT
     SOUND_ITEM_DEF(EN_, CHARGE_PLEASE),
     SOUND_ITEM_DEF(EN_, CHARGE_FINISH),
@@ -1371,6 +1375,14 @@ void media_runtime_audio_prompt_update(uint16_t id, uint8_t** ptr, uint32_t* len
 
     case AUD_ID_BT_TOUCH:
         get_sound_id_info(BT_TOUCH, &sound_data, &length);
+        break;
+
+    case AUD_ID_BT_LOW_LATENCY_ON:
+        get_sound_id_info(BT_LOW_LATENCY_ON, &sound_data, &length);
+        break;
+    
+    case AUD_ID_BT_LOW_LATENCY_OFF:
+        get_sound_id_info(BT_LOW_LATENCY_OFF, &sound_data, &length);
         break;
 
 #endif //JX_29506_PROMPT

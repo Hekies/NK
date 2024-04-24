@@ -611,7 +611,9 @@ typedef enum {
     AUD_ID_BT_VOL_MIN = 0x30,
     AUD_ID_BT_BAT_LOW = 0x31,
     AUD_ID_BT_TOUCH = 0x32,
-    MAX_RECORD_NUM = 0x33,
+    AUD_ID_BT_LOW_LATENCY_ON = 0x33,
+    AUD_ID_BT_LOW_LATENCY_OFF = 0x34,
+    MAX_RECORD_NUM = 0x35,
 #else
     MAX_RECORD_NUM = 0x2F,
 #endif

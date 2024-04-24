@@ -55,6 +55,7 @@ extern "C" {
     X_MACRO(BLE_CMD_BATTERY , 0x27) \
     X_MACRO(BLE_CMD_BATTERY_STATUS , 0x28) \
     X_MACRO(BLE_CMD_BLUETOOTH_FEATURE_CONTROL , 0x42) \
+    X_MACRO(BLE_CMD_GESTURE_CONTROL , 0x43) \
     X_MACRO(BLE_CMD_GRAPHIC_EQUALIZER , 0x44) \
     X_MACRO(BLE_CMD_LOW_LATENCY_MODE , 0x46) \
     X_MACRO(BLE_CMD_AUDIO_PROMPT , 0x48) \
@@ -83,6 +84,22 @@ typedef enum
     GET_AUDIO_PROMPT_QUERY_CMD_LENGTH = 0x06,
 }Audio_Prompt_Length;
 
+typedef enum
+{
+    SET_GESTURE_CONTROL_CMD_LENGTH = 0x0d,
+}Gesture_Control_Length;
+
+typedef enum
+{
+    GET_GRAPHIC_EQUALIZER_QUERY_CMD_LENGTH = 0x05,
+    GET_TOTAL_NUMBER_OFBANDS_AVAILABLE_CMD_LENGTH = 0x05,
+    GET_BAND_RANG_QUERY_CMD_LENGTH = 0x05,
+    GET_INDIVIDUAL_BAND_LEVEL_QUERY_CMD_LENGTH = 0x06,
+    GET_ALL_BANDS_LEVEL_QUERY_CMD_LENGTH = 0x05,
+    SET_INDIVIDUAL_BAND_LEVEL_CMD_LENGTH = 0x0b,
+    SET_ALL_GRAPHIC_EQUALIZER_BAND_LEVEL_CMD_LENGTH = 0x39,
+}Graphic_Equalizer_Length;
+
 typedef struct
 {
     user_ble_status ble_status;
@@ -94,12 +111,17 @@ void UserDeviceInformationResponse(uint8_t *data);
 void UserBatteryResponse(uint8_t *data);
 void UserBatteryStatusResponse(uint8_t *data);
 void UserBluetoothFeatureControlResponse(uint8_t *data);
-void UserGraphicEqualizerResponse(uint8_t *data);
+void UserGestureControlResponse(uint8_t *data, uint16_t length);
+void UserGraphicEqualizerResponse(uint8_t *data, uint16_t length);
 void UserLowLatencyModeResponse(uint8_t *data);
 void UserAudioPromptResponse(uint8_t *data, uint16_t length);
 void UserBluetoothSinkResponse(uint8_t *data);
 void UserFactoryResetResponse(uint8_t *data);
 void UserBleSifiProtocolTunnelResponse(uint8_t *data, uint16_t len);
+
+int user_lowlatency_mode_set(uint8_t onoff);
+int user_lowlatency_mode_get(uint8_t *valuePtr);
+
 
 
 #ifdef __cplusplus

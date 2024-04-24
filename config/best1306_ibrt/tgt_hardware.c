@@ -398,3 +398,21 @@ const ReverbConfig audio_reverb_cfg = {
     .high_pass_f0 = 100,
     .gain = 0,
 };
+
+const IIR_CFG_T audio_eq_user_defualt = {
+    .gain0 = 0,
+    .gain1 = 0,
+    .num = 10,
+    .param = {
+        {IIR_TYPE_PEAK, 0.0,  31,   1.0},
+        {IIR_TYPE_PEAK, 0.0,  62,   1.0},
+        {IIR_TYPE_PEAK, 0.0, 125,   1.0},
+        {IIR_TYPE_PEAK, 0.0, 250,   1.0},
+        {IIR_TYPE_PEAK, 0.0, 500,   1.0},
+        {IIR_TYPE_PEAK, 0.0, 1000,  1.0},
+        {IIR_TYPE_PEAK, 0.0, 2000,  1.0},
+        {IIR_TYPE_PEAK, 0.0, 4000,  1.0},
+        {IIR_TYPE_PEAK, 0.0, 8000,  1.0},
+        {IIR_TYPE_PEAK, 0.0, 16000, 1.0},
+    }
+};

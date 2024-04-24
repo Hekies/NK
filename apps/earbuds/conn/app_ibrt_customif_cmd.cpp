@@ -61,6 +61,10 @@
 #include "user_box.h"
 #include "earbud_ux_api.h"
 #include "ota_bes.h"
+#include "user_flash.h"
+#include "user_key.h"
+#include "creative_app.h"
+#include "earbud_ux_api.h"
 /*********************external function declaration*************************/
 #if defined(ANC_APP)
 extern "C" int32_t app_anc_tws_sync_change(uint8_t *buf, uint32_t len);
@@ -589,6 +593,7 @@ void app_ibrt_customif_action_status_send(uint8_t *p_buff, uint16_t cmd)
 {
     uint8_t action_cmd = cmd;
     uint8_t send_buff[11] = {0};
+    uint32_t send_buff32[4] = {0};
     static uint8_t last_bat = 0;
     if (app_tws_ibrt_tws_link_connected())
     {
@@ -644,6 +649,33 @@ void app_ibrt_customif_action_status_send(uint8_t *p_buff, uint16_t cmd)
             app_ibrt_send_cmd_without_rsp(APP_IBRT_CUSTOM_CMD_OTHER, send_buff, sizeof(send_buff));
         }
 #endif
+        else if(action_cmd == SYNC_TWS_CONNECT_SYNC_INFO)
+        {
+			send_buff[0] = SYNC_TWS_CONNECT_SYNC_INFO;
+
+			send_buff[1] = nv_userdata_get_left_double();
+			send_buff[2] = nv_userdata_get_right_double();
+
+			send_buff[3] = nv_userdata_get_left_triple();
+			send_buff[4] = nv_userdata_get_right_triple();
+
+			send_buff[5] = nv_userdata_get_left_longpress_2s();
+			send_buff[6] = nv_userdata_get_right_longpress_2s();
+
+            TRACE(0, "SYNC_TWS_CONNECT_SYNC_INFO");
+            DUMP8("%02x", send_buff, 10);
+            app_ibrt_send_cmd_without_rsp(APP_IBRT_CUSTOM_CMD_OTHER, send_buff, sizeof(send_buff));
+        }
+        else if(action_cmd == SYNC_WEARSDK_PROPERTY && p_buff != NULL)
+        {
+            uint32_t *p_property = (uint32_t *)p_buff;
+            send_buff32[0] = SYNC_WEARSDK_PROPERTY;
+            send_buff32[1] = p_property[0];
+            send_buff32[2] = p_property[1];
+            send_buff32[3] = p_property[2];
+            TRACE(0, "SYNA_WEARSDK_PROPERTY");
+            app_ibrt_send_cmd_without_rsp(APP_IBRT_CUSTOM_CMD_OTHER, (uint8_t *)send_buff32, sizeof(send_buff32));
+        }
     }
 }
 
@@ -730,6 +762,44 @@ void app_ibrt_customif_action_status_send_hander(uint16_t rsp_seq, uint8_t *p_bu
             }
             break;
 #endif
+        case SYNC_TWS_CONNECT_SYNC_INFO:
+            // if(p_ibrt_ctrl->nv_role == IBRT_SLAVE)
+            if(app_ibrt_if_is_ui_slave())
+            {
+                TRACE(0, "%s SYNC_TWS_CONNECT_SYNC_INFO", __func__);
+                DUMP8("%02x", p_buff, 10);
+
+                nv_userdata_set_left_double(p_buff[1]);
+                user_key_honor_set_left_double(p_buff[1]);
+				
+				nv_userdata_set_right_double(p_buff[2]);
+				user_key_honor_set_right_double(p_buff[2]);
+				
+				nv_userdata_set_left_triple(p_buff[3]);
+				user_key_honor_set_left_triple(p_buff[3]);
+
+				nv_userdata_set_right_triple(p_buff[4]);
+				user_key_honor_set_right_triple(p_buff[4]);
+				
+				nv_userdata_set_left_longpress_2s(p_buff[5]);
+				user_key_honor_set_left_longpress_2s(p_buff[5]);
+
+				nv_userdata_set_right_longpress_2s(p_buff[6]);
+				user_key_honor_set_right_longpress_2s(p_buff[6]);
+            }
+            break;
+
+        case SYNC_WEARSDK_PROPERTY:
+            nv_userdata_set_update(true);
+            // if(app_ibrt_if_is_ui_slave())
+            if(app_tws_ibrt_tws_link_connected())
+            {
+                TRACE(0,"SYNC_WEARSDK_PROPERTY");
+                uint32_t *p_property = (uint32_t *)p_buff;
+                WearSdkPropertySetUint32(p_property[1], p_property[2], p_property[3]);
+            }
+            break;
+
         default:
             break;
     }

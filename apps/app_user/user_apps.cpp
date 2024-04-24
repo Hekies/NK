@@ -240,7 +240,7 @@ void user_app_init(void)
 	hal_gpio_pin_set_dir((enum HAL_GPIO_PIN_T)PGIO_OUT_16.pin, HAL_GPIO_DIR_OUT, 0);
 
 #ifdef CUSTOM_UI_RECORD
-	user_flash_init();
+	nv_userdata_init();
 #endif
     set_bt_drv_init_status(false);
 }
@@ -678,6 +678,7 @@ void user_check_hfp_status(void)
 void user_tws_connect_event(void)
 {
 	app_ibrt_customif_action_status_send(NULL, IN_OUT_BOX_STATUS);//TWS sync box status
+	app_ibrt_customif_action_status_send(NULL, SYNC_TWS_CONNECT_SYNC_INFO);
 }
 
 void user_tws_sync_game_mode(void)

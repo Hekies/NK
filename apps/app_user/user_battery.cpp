@@ -273,7 +273,7 @@ void user_charge_level_verify(void)
 			TRACE(0,"[BATTERY]%s ---->old_chg_level[%d]", __func__, old_chg_level);
 			if(charging_info.charging_level != old_chg_level)
 			{
-				user_flash_data_update(1);
+				user_flash_data_update(true);
 			}
 			charge_control.charge_time_cnt = 6;
 			old_chg_level = charging_info.charging_level;

@@ -19,6 +19,8 @@
 
 void user_ble_received_data_handle(uint8_t *data, uint16_t len)
 {
+    // TRACE(0, "user_ble_received_data_handle Receive length %d data: ", len);
+    // DUMP8("0x%02x ", data, len);
     if(data[0] != 0x6A)
     {
         TRACE(0, "ble head is error");
@@ -79,13 +81,19 @@ void user_ble_received_data_handle(uint8_t *data, uint16_t len)
         }
         break;
 
+        case BLE_CMD_GESTURE_CONTROL://0x43
+            TRACE(0, "BLE_CMD_GESTURE_CONTROL");
+            //6a 43 01 00 00
+            UserGestureControlResponse(data, len);
+        break;
+
         case BLE_CMD_GRAPHIC_EQUALIZER://0x44
         {
             //6a 44 01 00 02
-            if(len == BLE_CMD_GRAPHIC_EQUALIZER_LENGTH)
+            if(len >= BLE_CMD_GRAPHIC_EQUALIZER_LENGTH)
             {
                 TRACE(0, "BLE_CMD_GRAPHIC_EQUALIZER");
-                UserGraphicEqualizerResponse(data);
+                UserGraphicEqualizerResponse(data, len);
             }
         }
         break;
