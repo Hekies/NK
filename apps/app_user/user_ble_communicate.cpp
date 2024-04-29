@@ -183,6 +183,7 @@ static void UserDeviceInformationOperation_9_Response(uint8_t *data)
 
 static void UserBatteryOperation_2_Response(uint8_t *data)
 {
+    TRACE(TR_LEVEL_DEBUG, "UserBatteryOperation_2_Response");
     uint8_t lenSend = 8;
     uint8_t sendBuff[lenSend] = {0};
 
@@ -195,6 +196,7 @@ static void UserBatteryOperation_2_Response(uint8_t *data)
     sendBuff[USER_BLE_IND_DATA2] = 0x00;//Minimum Battery Level
     sendBuff[USER_BLE_IND_DATA3] = 0x05;//Step value
 
+    DUMP8("%02x ", sendBuff, lenSend);
     app_datapath_server_send_data_via_notification(sendBuff, lenSend);
 }
 
@@ -269,6 +271,7 @@ static void UserBatteryOperation_3_Response(uint8_t *data)
 
 static void UserBatteryStatusOperation_2_Response(uint8_t *data)
 {
+    TRACE(TR_LEVEL_DEBUG, "UserBatteryStatusOperation_2_Response");
     uint8_t lenSend = 9;
 
     uint8_t sendBuff[lenSend] = {0};
@@ -280,15 +283,16 @@ static void UserBatteryStatusOperation_2_Response(uint8_t *data)
     sendBuff[USER_BLE_IND_DATA1] = 0x00;
     sendBuff[USER_BLE_IND_DATA2] = 0x00;
     sendBuff[USER_BLE_IND_DATA3] = 0x00;
-    if(user_get_battery_currvolt() <= 3400)
+    if(user_get_battery_currvolt() <= DISCHARGE_VOLT_20)
     {
         sendBuff[USER_BLE_IND_DATA4] = 0x01;
     }
     else
     {
         sendBuff[USER_BLE_IND_DATA4] = 0x00;
-    }   
-
+    }
+      
+    DUMP8("%02x ", sendBuff, lenSend);
     app_datapath_server_send_data_via_notification(sendBuff, lenSend);
 }
 
@@ -1056,8 +1060,9 @@ static void UserGraphicEqualizerOperation_3_Response(uint8_t *data)
     sendBuff[USER_BLE_IND_DATA18] = 0x1f;
     sendBuff[USER_BLE_IND_DATA19] = 0x40;
     sendBuff[USER_BLE_IND_DATA20] = 0x3e;
-    sendBuff[USER_BLE_IND_DATA21] = 0x80;    
+    sendBuff[USER_BLE_IND_DATA21] = 0x80;
 
+    DUMP8("%02x", sendBuff, lenSend);
     app_datapath_server_send_data_via_notification(sendBuff, lenSend);
 }
 
@@ -1139,7 +1144,7 @@ static void UserGraphicEqualizerOperation_6_Response(uint8_t *data)
 
     sendBuff[USER_BLE_IND_HEAD] = USER_BLE_HEAD;
     sendBuff[USER_BLE_IND_CMD] = data[USER_BLE_IND_CMD];
-    sendBuff[USER_BLE_IND_PAYLOAD_LENGTH0] = 0x38;
+    sendBuff[USER_BLE_IND_PAYLOAD_LENGTH0] = 0x34;
     sendBuff[USER_BLE_IND_PAYLOAD_LENGTH1] = 0;
 
     sendBuff[USER_BLE_IND_DATA0] = 6;

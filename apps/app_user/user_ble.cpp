@@ -62,6 +62,7 @@ void user_ble_received_data_handle(uint8_t *data, uint16_t len)
 
         case BLE_CMD_BATTERY_STATUS://0x28
         {
+            //6a 28 01 00 xx
             if(len == BLE_CMD_BATTERY_STATUS_LENGTH)
             {
                 TRACE(0, "BLE_CMD_BATTERY_STATUS");
@@ -72,7 +73,7 @@ void user_ble_received_data_handle(uint8_t *data, uint16_t len)
 
         case BLE_CMD_BLUETOOTH_FEATURE_CONTROL://0x42
         {
-            //6a 42 00 00 00
+            //6a 42 00 00
             if(len == BLE_CMD_BLUETOOTH_FEATURE_CONTROL_LENGTH)
             {
                 TRACE(0, "BLE_CMD_BLUETOOTH_FEATURE_CONTROL");
