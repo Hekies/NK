@@ -9,7 +9,7 @@
 battery_info_s charging_info = {0};
 charge_control_s charge_control;
 
-#define USER_BATTERY_LEVEL_10 (4200)
+#define USER_BATTERY_LEVEL_10 (4190)
 #define USER_BATTERY_LEVEL_9 (4085)
 #define USER_BATTERY_LEVEL_8 (3993)
 #define USER_BATTERY_LEVEL_7 (3925)
