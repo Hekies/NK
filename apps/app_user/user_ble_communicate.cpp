@@ -593,6 +593,7 @@ static uint8_t edf_connect_if_bt_status_get(void)
 
 static void UserBluethoothSinkOperation_1_Response(uint8_t *data)
 {
+    TRACE(TR_LEVEL_DEBUG, "UserBluethoothSinkOperation_1_Response");
     uint8_t lenSend = 7;
     uint8_t BluethoothStatus = 0;
     uint8_t sendBuff[lenSend] = {0};
@@ -607,6 +608,7 @@ static void UserBluethoothSinkOperation_1_Response(uint8_t *data)
     sendBuff[USER_BLE_IND_DATA1] = BluethoothStatus;
     sendBuff[USER_BLE_IND_DATA2] = 0x01;
 
+    DUMP8("%02x ", sendBuff, lenSend);
     app_datapath_server_send_data_via_notification(sendBuff, lenSend);
 }
 
@@ -1031,9 +1033,11 @@ static void UserGraphicEqualizerOperation_2_Response(uint8_t *data)
 
 static void UserGraphicEqualizerOperation_3_Response(uint8_t *data)
 {
-    TRACE(0, "UserGraphicEqualizerOperation_3_Response");
+    TRACE(TR_LEVEL_DEBUG, "UserGraphicEqualizerOperation_3_Response");
     uint8_t lenSend = 26;
     uint8_t sendBuff[lenSend] = {0};
+
+    float fc_num[10] = {31.0, 62.0, 125.0, 250.0, 500.0, 1000.0, 2000.0, 4000.0, 8000.0, 16000.0};
 
     sendBuff[USER_BLE_IND_HEAD] = USER_BLE_HEAD;
     sendBuff[USER_BLE_IND_CMD] = data[USER_BLE_IND_CMD];
@@ -1041,26 +1045,13 @@ static void UserGraphicEqualizerOperation_3_Response(uint8_t *data)
     sendBuff[USER_BLE_IND_PAYLOAD_LENGTH1] = 0;
     sendBuff[USER_BLE_IND_DATA0] = 3;
     sendBuff[USER_BLE_IND_DATA1] = 0x0a;
-    sendBuff[USER_BLE_IND_DATA2] = 0;
-    sendBuff[USER_BLE_IND_DATA3] = 0x1f;
-    sendBuff[USER_BLE_IND_DATA4] = 0;
-    sendBuff[USER_BLE_IND_DATA5] = 0x3e;
-    sendBuff[USER_BLE_IND_DATA6] = 0;
-    sendBuff[USER_BLE_IND_DATA7] = 0x7d;
-    sendBuff[USER_BLE_IND_DATA8] = 0;
-    sendBuff[USER_BLE_IND_DATA9] = 0xfa;
-    sendBuff[USER_BLE_IND_DATA10] = 1;
-    sendBuff[USER_BLE_IND_DATA11] = 0xf4;
-    sendBuff[USER_BLE_IND_DATA12] = 3;
-    sendBuff[USER_BLE_IND_DATA13] = 0xe8;
-    sendBuff[USER_BLE_IND_DATA14] = 7;
-    sendBuff[USER_BLE_IND_DATA15] = 0xd0;
-    sendBuff[USER_BLE_IND_DATA16] = 0x0f;
-    sendBuff[USER_BLE_IND_DATA17] = 0xa0;
-    sendBuff[USER_BLE_IND_DATA18] = 0x1f;
-    sendBuff[USER_BLE_IND_DATA19] = 0x40;
-    sendBuff[USER_BLE_IND_DATA20] = 0x3e;
-    sendBuff[USER_BLE_IND_DATA21] = 0x80;
+
+    for(uint8_t i = 0, j = 0; i < 10; i++)
+    {
+        sendBuff[USER_BLE_IND_DATA2 + j++] = (uint16_t)fc_num[i] & 0xff;//Band Frequency n
+        sendBuff[USER_BLE_IND_DATA2 + j++] = (uint16_t)fc_num[i] >> 8;//
+        TRACE(TR_LEVEL_DEBUG, "%s fc_num[%d]=%d", __func__, i, (uint16_t)fc_num[i]);
+    }
 
     DUMP8("%02x", sendBuff, lenSend);
     app_datapath_server_send_data_via_notification(sendBuff, lenSend);
@@ -1440,6 +1431,7 @@ void UserBluetoothSinkResponse(uint8_t *data)
             UserBluethoothSinkOperation_0_Response(data);
             break;
 
+        //6a 60 01 00 01
         case 0x01:
             UserBluethoothSinkOperation_1_Response(data);
             break;
