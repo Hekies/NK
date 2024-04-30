@@ -815,34 +815,34 @@ static void UserGestureControlOperation_0_Response(uint8_t *data)
     uint32_t GeatureControlMask = 0;
     uint32_t GeatureActionMask = 0;
 
-    GeatureControlMask |= NOT_SUPPORTED;
-    GeatureControlMask |= SINGLE_TAP_LEFT;
-    GeatureControlMask |= SINGLE_TAP_RIGHT;
+    GeatureControlMask |= NOT_DEFINE;//NOT_SUPPORTED;
+    GeatureControlMask |= NOT_DEFINE;//SINGLE_TAP_LEFT;
+    GeatureControlMask |= NOT_DEFINE;//SINGLE_TAP_RIGHT;
     GeatureControlMask |= DOUBLE_TAP_LEFT;
     GeatureControlMask |= DOUBLE_TAP_RIGHT;
     GeatureControlMask |= TIRPLE_TAP_LEFT;
     GeatureControlMask |= TRIPLE_TAP_RIGHT;
     GeatureControlMask |= LONG_TAP_LEFT;
     GeatureControlMask |= LONG_TAP_RIGHT;
-    GeatureControlMask |= LONG_LONG_TAP_LEFT;
-    GeatureControlMask |= LONG_LONG_TAP_RIGHT;
-    GeatureControlMask |= PRESS_CONTINUOUSLY_LEFT;
-    GeatureControlMask |= PRESS_CONTINUOUSLY_RIGHT;
+    GeatureControlMask |= NOT_DEFINE;//LONG_LONG_TAP_LEFT;
+    GeatureControlMask |= NOT_DEFINE;//LONG_LONG_TAP_RIGHT;
+    GeatureControlMask |= NOT_DEFINE;//PRESS_CONTINUOUSLY_LEFT;
+    GeatureControlMask |= NOT_DEFINE;//PRESS_CONTINUOUSLY_RIGHT;
 
     GeatureActionMask |= ACTION_NONE;
     GeatureActionMask |= PLAY_PAUSE;
     GeatureActionMask |= PREVIOUS_TRACK;
     GeatureActionMask |= NEXT_TRACK;
-    GeatureActionMask |= NOISE_CONTROL;
+    GeatureActionMask |= NOT_DEFINE;//NOISE_CONTROL;
     GeatureActionMask |= VOICE_ASSISTANT;
     GeatureActionMask |= VOLUME_DOWN;
     GeatureActionMask |= VOLUME_UP;
-    GeatureActionMask |= ENTER_EXIT_LE_BROADCAST;
-    GeatureActionMask |= GAMING_MODE_ON_OFF;
-    GeatureActionMask |= NOISE_CONTROL_GAIA;
-    GeatureActionMask |= ANC_ON_OFF;
-    GeatureActionMask |= AMBIENT_ON_OFF;
-    GeatureActionMask |= SXFI_ON_OFF;
+    GeatureActionMask |= NOT_DEFINE;//ENTER_EXIT_LE_BROADCAST;
+    GeatureActionMask |= NOT_DEFINE;//GAMING_MODE_ON_OFF;
+    GeatureActionMask |= NOT_DEFINE;//NOISE_CONTROL_GAIA;
+    GeatureActionMask |= NOT_DEFINE;//ANC_ON_OFF;
+    GeatureActionMask |= NOT_DEFINE;//AMBIENT_ON_OFF;
+    GeatureActionMask |= NOT_DEFINE;//SXFI_ON_OFF;
     GeatureActionMask |= LOW_LATENCY;
 
     TRACE(0, "GeatureControlMask:%d GeatureActionMask:%d", GeatureControlMask, GeatureActionMask);
