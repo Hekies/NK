@@ -848,6 +848,12 @@ void media_PlayAudio(AUD_ID_ENUM id,uint8_t device_id)
         return;
     }
 
+    if(is_bt_in_box())
+    {
+        TRACE(0, "[media_PlayAudio][in box, return]");
+        return;
+    }
+
     bool isLocalPlaying = true;
 
 #ifdef IBRT
