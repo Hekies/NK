@@ -20,11 +20,12 @@ typedef enum {
 
 typedef enum {
     KEY_PLAY_PAUSE    = 0x00000002,     // 音乐暂停播放
-    KEY_VOLUME_UP     = 0x00000080,     // 增大音量
-    KEY_VOLUME_DOWN   = 0x00000040,     // 减小音量
-    KEY_NEXT_MUSIC    = 0x00000008,     // 音乐下一首
     KEY_LAST_MUSIC    = 0x00000004,     // 音乐上一首
+    KEY_NEXT_MUSIC    = 0x00000008,     // 音乐下一首
     KEY_VOICE_ASSIST  = 0x00000020,     // 语音助手
+    KEY_VOLUME_DOWN   = 0x00000040,     // 减小音量
+    KEY_VOLUME_UP     = 0x00000080,     // 增大音量
+    
     KEY_EQ_SWITCH     = 0x00000040,     // EQ切换
     KEY_ANC           = 0x00000010,     // trans
     KEY_ANSWER        = 0x00000100,     // 电话接听
@@ -77,8 +78,8 @@ void user_key_honor_set_right_double(uint32_t val);
 void user_key_honor_set_left_triple(uint32_t val);
 void user_key_honor_set_right_triple(uint32_t val);
 
-void user_key_honor_set_left_longpress_2s(uint32_t val);
-void user_key_honor_set_right_longpress_2s(uint32_t val);
+void user_key_honor_set_left_longpress_repeat(uint32_t val);
+void user_key_honor_set_right_longpress_repeat(uint32_t val);
 
 key_event user_key_convert_event(uint8_t event);
 uint32_t user_key_get_register_info(bool is_right_ear, bool is_tws_mode, key_event key_reg_event);

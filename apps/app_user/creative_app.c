@@ -76,48 +76,41 @@ int Honor_set_right_triple_click(uint32_t value)
     return WEARSDK_SUCCESS;
 }
 
-int Honor_get_right_triple_click(uint32_t *valuePtr)
+static int Honor_get_right_triple_click(uint32_t *valuePtr)
 {
     *valuePtr = nv_userdata_get_right_triple();
     return WEARSDK_SUCCESS;
 }
 
-int Honor_set_left_longpress_2s(uint32_t value)
+static int Honor_set_left_longpress_repeat(uint32_t value)
 {
-    nv_userdata_set_left_longpress_2s(value);
-	user_key_honor_set_left_longpress_2s(value);
+    nv_userdata_set_left_longpress_repeat(value);
+	user_key_honor_set_left_longpress_repeat(value);
     return WEARSDK_SUCCESS;
 }
 
-int Honor_get_left_longpress_2s(uint32_t *valuePtr)
+static int Honor_get_left_longpress_repeat(uint32_t *valuePtr)
 {
-    *valuePtr = nv_userdata_get_left_longpress_2s();
+    *valuePtr = nv_userdata_get_left_longpress_repeat();
     return WEARSDK_SUCCESS;
 }
 
-int Honor_set_right_longpress_2s(uint32_t value)
+static int Honor_set_right_longpress_repeat(uint32_t value)
 {
-    nv_userdata_set_right_longpress_2s(value);
-	user_key_honor_set_right_longpress_2s(value);
+    nv_userdata_set_right_longpress_repeat(value);
+	user_key_honor_set_right_longpress_repeat(value);
     return WEARSDK_SUCCESS;
 }
 
-int Honor_get_right_longpress_2s(uint32_t *valuePtr)
+static int Honor_get_right_longpress_repeat(uint32_t *valuePtr)
 {
-    *valuePtr = nv_userdata_get_right_longpress_2s();
+    *valuePtr = nv_userdata_get_right_longpress_repeat();
     return WEARSDK_SUCCESS;
 }
-
-// int Honor_set_none_key_setting(uint32_t value)
-// {
-//     nv_userdata_set_none_key(value);
-//     user_key_honor_set_none_key(value);
-//     return WEARSDK_SUCCESS;
-// }
 
 int Creative_get_none_key_setting(uint32_t *valuePtr)
 {
-    *valuePtr = ACTION_NONE;
+    *valuePtr = CONTROL_ACTION_NOT_DEFINE;//ACTION_NONE;
     return WEARSDK_SUCCESS;
 }
 
@@ -128,13 +121,13 @@ DevCtrlNumberType g_devCtrlNumberTypeArray[] = {
     { KEY_SET_SERVICE, TIRPLE_TAP_LEFT,  Honor_set_left_triple_click,  Honor_get_left_triple_click },	//左边三击
     { KEY_SET_SERVICE, TRIPLE_TAP_RIGHT, Honor_set_right_triple_click, Honor_get_right_triple_click },//右边三击
 
-    { KEY_SET_SERVICE, LONG_TAP_LEFT,  Honor_set_left_longpress_2s,  Honor_get_left_longpress_2s },	//左边长按2s
-    { KEY_SET_SERVICE, LONG_TAP_RIGHT, Honor_set_right_longpress_2s, Honor_get_right_longpress_2s },//右边长按2s
+    { KEY_SET_SERVICE, LONG_TAP_LEFT,  Honor_set_left_longpress_repeat,  Honor_get_left_longpress_repeat },	//左边持续长按
+    { KEY_SET_SERVICE, LONG_TAP_RIGHT, Honor_set_right_longpress_repeat, Honor_get_right_longpress_repeat },//右边持续长按
 };
 
 int WearSdkPropertyGetUint32(uint32_t propertyIndex, uint32_t *valueUint32)
 {
-    TRACE(0, "%s", __func__);
+    TRACE(0, "WearSdkPropertyGetUint32");
     unsigned int total = sizeof(g_devCtrlNumberTypeArray) / sizeof(DevCtrlNumberType);
     TRACE(0, "---- %d / %u", total, propertyIndex);
     for(unsigned int index = 0; index < total; index++)
@@ -169,8 +162,8 @@ DevCtrlNumberType g_devCtrlNumberTypeArrayAll[] = {
     { KEY_SET_SERVICE, TIRPLE_TAP_LEFT,  Honor_set_left_triple_click,  Honor_get_left_triple_click },	//左边三击 //0x20
     { KEY_SET_SERVICE, TRIPLE_TAP_RIGHT, Honor_set_right_triple_click, Honor_get_right_triple_click },//右边三击 //0x40
 
-    { KEY_SET_SERVICE, LONG_TAP_LEFT,  Honor_set_left_longpress_2s,  Honor_get_left_longpress_2s },	//左边长按2s 0x80
-    { KEY_SET_SERVICE, LONG_TAP_RIGHT, Honor_set_right_longpress_2s, Honor_get_right_longpress_2s },//右边长按2s 0x0100
+    { KEY_SET_SERVICE, LONG_TAP_LEFT,  Honor_set_left_longpress_repeat,  Honor_get_left_longpress_repeat },	//左边持续长按 0x80
+    { KEY_SET_SERVICE, LONG_TAP_RIGHT, Honor_set_right_longpress_repeat, Honor_get_right_longpress_repeat },//右边持续长按 0x0100
 
     { KEY_SET_SERVICE, LONG_LONG_TAP_LEFT,  NULL,  Creative_get_none_key_setting }, //0x0200
     { KEY_SET_SERVICE, LONG_LONG_TAP_RIGHT,  NULL,  Creative_get_none_key_setting }, //0x0400
@@ -184,19 +177,19 @@ void WearSdkPropertyGetAllUint32(uint32_t propertyIndex, uint32_t *valueUint32_b
 {
     TRACE(0, "%s", __func__);
     uint32_t gesture_control_mask = 0;
-    unsigned int total = sizeof(g_devCtrlNumberTypeArrayAll) / sizeof(DevCtrlNumberType);
+    unsigned int total = sizeof(g_devCtrlNumberTypeArray) / sizeof(DevCtrlNumberType);
     for(unsigned int index = 0; index < total; index++)
     {
-        gesture_control_mask = propertyIndex & (NOT_SUPPORTED << index);
+        gesture_control_mask = propertyIndex & (DOUBLE_TAP_LEFT << index);
 
-        if(gesture_control_mask == g_devCtrlNumberTypeArrayAll[index].propertyIndex)
+        if(gesture_control_mask == g_devCtrlNumberTypeArray[index].propertyIndex)
         {
             TRACE(0, "WearSdkPropertyGetAllUint32 %d  0x%08x", __LINE__, gesture_control_mask);
             gesture_control_mask_control[index * 2] = gesture_control_mask;
 
             (*number_gesture)++;
 
-            g_devCtrlNumberTypeArrayAll[index].getPropFunc(valueUint32_buff);
+            g_devCtrlNumberTypeArray[index].getPropFunc(valueUint32_buff);
             TRACE(0, "WearSdkPropertyGetAllUint32 %d  0x%08x", __LINE__, (*valueUint32_buff));
             gesture_control_mask_control[(index * 2) + 1] = (*valueUint32_buff);
             TRACE(0, "WearSdkPropertyGetAllUint32 %d  0x%08x", __LINE__, (gesture_control_mask_control[(index * 2) + 1]));

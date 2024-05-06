@@ -21,8 +21,11 @@ typedef struct
 	uint32_t left_triple;	//保存app设置的左耳三击
 	uint32_t right_triple;  //保存app设置的右耳三击
 
-	uint32_t left_longpress_2s;	//保存app设置的左耳长按2s
-	uint32_t right_longpress_2s;//保存app设置的右耳长按2s
+	// uint32_t left_longpress_2s;	//保存app设置的左耳长按2s
+	// uint32_t right_longpress_2s;//保存app设置的右耳长按2s
+
+	uint32_t left_longpress_repeat; //保存app设置的左耳持续长按
+	uint32_t right_longpress_repeat; //保存app设置的右耳持续长按
 	/**********************************************/
 
 	IIR_CFG_T eq_iir_cfg; //EQ配置
@@ -69,11 +72,11 @@ void nv_userdata_set_left_triple(uint32_t index);
 uint32_t nv_userdata_get_right_triple(void);
 void nv_userdata_set_right_triple(uint32_t index);
 
-void nv_userdata_set_left_longpress_2s(uint32_t index);
-uint8_t nv_userdata_get_left_longpress_2s(void);
+void nv_userdata_set_left_longpress_repeat(uint32_t index);
+uint8_t nv_userdata_get_left_longpress_repeat(void);
 
-void nv_userdata_set_right_longpress_2s(uint32_t index);
-uint8_t nv_userdata_get_right_longpress_2s(void);
+void nv_userdata_set_right_longpress_repeat(uint32_t index);
+uint8_t nv_userdata_get_right_longpress_repeat(void);
 
 extern user_flash_ui user_flash_externsion;
 

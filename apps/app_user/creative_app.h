@@ -127,6 +127,7 @@ typedef enum{
 } Gesture_Control;
 
 typedef enum{
+    CONTROL_ACTION_NOT_DEFINE = 0x00000000, //无定义
 	ACTION_NONE = 0x00000001, //无
 	PLAY_PAUSE = 0x00000002, //播放暂停
 	PREVIOUS_TRACK = 0x00000004, //上一曲

@@ -31,6 +31,7 @@ extern uint32_t bt_audio_set_eq(AUDIO_EQ_TYPE_T audio_eq_type,uint8_t index);
 
 static void UserAcknowledgeFromDeviceResponse(uint8_t *data, uint16_t len, user_ble_status ble_status)
 {
+    TRACE(TR_LEVEL_DEBUG, "UserAcknowledgeFromDeviceResponse");
     uint8_t lenSend = len;
     uint8_t sendBuff[lenSend] = {0};
 
@@ -41,7 +42,7 @@ static void UserAcknowledgeFromDeviceResponse(uint8_t *data, uint16_t len, user_
     sendBuff[USER_BLE_IND_DATA0] = data[USER_BLE_IND_CMD];//cmd
     sendBuff[USER_BLE_IND_DATA1] = ble_status;//status
     sendBuff[USER_BLE_IND_DATA2] = data[4];//operation
-
+    DUMP8("%02x ", sendBuff, lenSend);
     app_datapath_server_send_data_via_notification(sendBuff, lenSend);
 }
 
@@ -914,9 +915,7 @@ static void UserGestureControlOperation_2_Response(uint8_t *data)
     uint8_t num_of_gesture_controls = 0;
     uint32_t Control_Mask = 0;
     uint32_t Action_Mask_Buff = 0;
-    // uint8_t Action_Mask_Buff_Len = 0;
 
-    // Control_Mask = ((data[5] << 24) | (data[6] << 16) | (data[7] << 8) | data[8]);
     Control_Mask = ((data[8] << 24) | (data[7] << 16) | (data[6] << 8) | data[5]);
     TRACE(0, "GeatureControlMask:0x%08x ", Control_Mask);
 
@@ -940,9 +939,8 @@ static void UserGestureControlOperation_2_Response(uint8_t *data)
 
     //max 13*8
     memcpy(sendBuff + 6, gesture_control_mask_control, control_action_len);
+    DUMP8("%02x ", sendBuff, lenSend);
     app_datapath_server_send_data_via_notification(sendBuff, lenSend);
-
-    DUMP8("%02x", sendBuff, lenSend);
 }
 
 static void UserGestureControlOperation_3_Response(uint8_t *data)
@@ -1007,7 +1005,7 @@ void UserGestureControlResponse(uint8_t *data, uint16_t length)
 
 static void UserGraphicEqualizerOperation_2_Response(uint8_t *data)
 {
-    TRACE(0, "UserGraphicEqualizerOperation_2_Response");
+    TRACE(TR_LEVEL_DEBUG, "UserGraphicEqualizerOperation_2_Response");
     uint8_t lenSend = 6;
     uint8_t sendBuff[lenSend] = {0};
     uint8_t current_eq_state = 0;
@@ -1246,6 +1244,7 @@ static void UserGraphicEqualizerOperation_8_Response(uint8_t *data, uint16_t len
 
 static void UserGraphicEqualizerOperation_9_Response(uint8_t *data)
 {
+    TRACE(TR_LEVEL_DEBUG, "UserGraphicEqualizerOperation_9_Response");
     uint8_t EQ_State = 0;
 
     EQ_State = data[5];//ON:1  Off:0
@@ -1258,7 +1257,6 @@ static void UserGraphicEqualizerOperation_9_Response(uint8_t *data)
     }else{
         ble_cmd_rsp.ble_status = BLE_STATUS_GENERAL_FAILURE;
     }
-
     UserAcknowledgeFromDeviceResponse(data, ACK_DATA_LEN, ble_cmd_rsp.ble_status);
 }
 

@@ -67,9 +67,9 @@ static void app_keyinfo_user_data_default(void)
 	user_flash_externsion.ui_data.right_triple = WEARSDK_TRIPLE_NEXT_SONG;
 	TRACE(0, "%s LT=%d RT=%d", __func__, user_flash_externsion.ui_data.left_triple, user_flash_externsion.ui_data.right_triple);
 
-	user_flash_externsion.ui_data.left_longpress_2s = WEARSDK_LONGPRESS_2S_VOLUME_DOWN;
-	user_flash_externsion.ui_data.right_longpress_2s = WEARSDK_LONGPRESS_2S_VOLUME_UP;
-	TRACE(0, "%s LL=%d RL=%d", __func__, user_flash_externsion.ui_data.left_longpress_2s, user_flash_externsion.ui_data.right_longpress_2s);
+	user_flash_externsion.ui_data.left_longpress_repeat = WEARSDK_LONGPRESS_REPEAT_VOLUME_DOWN;
+	user_flash_externsion.ui_data.right_longpress_repeat = WEARSDK_LONGPRESS_REPEAT_VOLUME_UP;
+	TRACE(0, "%s LL=%d RL=%d", __func__, user_flash_externsion.ui_data.left_longpress_repeat, user_flash_externsion.ui_data.right_longpress_repeat);
 
 	if(user_flash_externsion.ui_data.left_double != WEARSDK_DOUBLE_PLAY_PAUSE 
 		&& user_flash_externsion.ui_data.left_double != WEARSDK_DOUBLE_VOICE 
@@ -109,18 +109,18 @@ static void app_keyinfo_user_data_default(void)
 		user_flash_externsion.ui_data.right_triple = WEARSDK_TRIPLE_NEXT_SONG;
 	}
 
-	if(user_flash_externsion.ui_data.left_longpress_2s != WEARSDK_LONGPRESS_2S_VOLUME_UP 
-		&& user_flash_externsion.ui_data.left_longpress_2s != WEARSDK_LONGPRESS_2S_VOLUME_DOWN 
-		&& user_flash_externsion.ui_data.left_longpress_2s != WEARSDK_LONGPRESS_2S_NONE)
+	if(user_flash_externsion.ui_data.left_longpress_repeat != WEARSDK_LONGPRESS_REPEAT_VOLUME_DOWN 
+		&& user_flash_externsion.ui_data.left_longpress_repeat != WEARSDK_LONGPRESS_REPEAT_VOLUME_UP 
+		&& user_flash_externsion.ui_data.left_longpress_repeat != WEARSDK_LONGPRESS_REPEAT_NONE)
 	{
-		user_flash_externsion.ui_data.left_longpress_2s = WEARSDK_LONGPRESS_2S_VOLUME_DOWN;	//默认调低音量
+		user_flash_externsion.ui_data.left_longpress_repeat = WEARSDK_LONGPRESS_REPEAT_VOLUME_DOWN;	//默认调低音量
 	}
 
-	if(user_flash_externsion.ui_data.right_longpress_2s != WEARSDK_LONGPRESS_2S_VOLUME_UP 
-		&& user_flash_externsion.ui_data.right_longpress_2s != WEARSDK_LONGPRESS_2S_VOLUME_DOWN 
-		&& user_flash_externsion.ui_data.right_longpress_2s != WEARSDK_LONGPRESS_2S_NONE)
+	if(user_flash_externsion.ui_data.right_longpress_repeat != WEARSDK_LONGPRESS_REPEAT_VOLUME_DOWN 
+		&& user_flash_externsion.ui_data.right_longpress_repeat != WEARSDK_LONGPRESS_REPEAT_VOLUME_UP 
+		&& user_flash_externsion.ui_data.right_longpress_repeat != WEARSDK_LONGPRESS_REPEAT_NONE)
 	{
-		user_flash_externsion.ui_data.right_longpress_2s = WEARSDK_LONGPRESS_2S_VOLUME_UP; //默认调高音量
+		user_flash_externsion.ui_data.right_longpress_repeat = WEARSDK_LONGPRESS_REPEAT_VOLUME_UP; //默认调高音量
 	}
 }
 
@@ -132,6 +132,7 @@ static void app_eq_user_data_default(void)
 
 void app_eq_iir_cfg_user_data_set(IIR_CFG_T *cfg)
 {
+	TRACE(TR_LEVEL_DEBUG, "app_eq_iir_cfg_user_data_set");
 	memcpy(&user_flash_externsion.ui_data.eq_iir_cfg, cfg, sizeof(IIR_CFG_T));
 }
 
@@ -296,73 +297,74 @@ void nv_userdata_set_update(bool need_update)
 
 uint32_t nv_userdata_get_left_double(void)
 {
-	TRACE(1, "%s %d", __func__, user_flash_externsion.ui_data.left_double);
+	TRACE(TR_LEVEL_DEBUG, "%s %d", __func__, user_flash_externsion.ui_data.left_double);
 	return user_flash_externsion.ui_data.left_double;
 }
 
 void nv_userdata_set_left_double(uint32_t index)
 {
-	TRACE(1, "%s, mode: %d", __func__, index);
+	TRACE(TR_LEVEL_DEBUG, "%s, mode: %d", __func__, index);
 	user_flash_externsion.ui_data.left_double = index;
 }
 
 uint32_t nv_userdata_get_right_double(void)
 {
-	TRACE(1, "%s %d", __func__, user_flash_externsion.ui_data.right_double);
+	TRACE(TR_LEVEL_DEBUG, "%s %d", __func__, user_flash_externsion.ui_data.right_double);
 	return user_flash_externsion.ui_data.right_double;
 }
 
 void nv_userdata_set_right_double(uint32_t index)
 {
-	TRACE(1, "%s, mode: %d", __func__, index);
+	TRACE(TR_LEVEL_DEBUG, "%s, mode: %d", __func__, index);
 	user_flash_externsion.ui_data.right_double = index;
 }
 
 uint32_t nv_userdata_get_left_triple(void)
 {
-	TRACE(1, "%s %d", __func__, user_flash_externsion.ui_data.left_triple);
+	TRACE(TR_LEVEL_DEBUG, "%s %d", __func__, user_flash_externsion.ui_data.left_triple);
 	return user_flash_externsion.ui_data.left_triple;
 }
 
 void nv_userdata_set_left_triple(uint32_t index)
 {
-	TRACE(1, "%s, mode: %d", __func__, index);
+	TRACE(TR_LEVEL_DEBUG, "%s, mode: %d", __func__, index);
 	user_flash_externsion.ui_data.left_triple = index;
 }
 
 uint32_t nv_userdata_get_right_triple(void)
 {
-	TRACE(1, "%s %d", __func__, user_flash_externsion.ui_data.right_triple);
+	TRACE(TR_LEVEL_DEBUG, "%s %d", __func__, user_flash_externsion.ui_data.right_triple);
 	return user_flash_externsion.ui_data.right_triple;
 }
 
 void nv_userdata_set_right_triple(uint32_t index)
 {
-	TRACE(1, "%s, mode: %d", __func__, index);
+	TRACE(TR_LEVEL_DEBUG, "%s, mode: %d", __func__, index);
 	user_flash_externsion.ui_data.right_triple = index;
 }
 
-void nv_userdata_set_left_longpress_2s(uint32_t index)
+void nv_userdata_set_left_longpress_repeat(uint32_t index)
 {
-	TRACE(1, "nv_userdata_set_left_longpress_2s index: %d", index);
-	user_flash_externsion.ui_data.left_longpress_2s = index;
+	TRACE(TR_LEVEL_DEBUG, "nv_userdata_set_left_longpress_repeat index: %d", index);
+	user_flash_externsion.ui_data.left_longpress_repeat = index;
 }
 
-uint8_t nv_userdata_get_left_longpress_2s(void)
+uint8_t nv_userdata_get_left_longpress_repeat(void)
 {
-	TRACE(1, "nv_userdata_get_left_longpress_2s index:0x%08x", user_flash_externsion.ui_data.left_longpress_2s);
-	return user_flash_externsion.ui_data.left_longpress_2s;
+	TRACE(TR_LEVEL_DEBUG, "nv_userdata_get_left_longpress_repeat index:0x%08x", user_flash_externsion.ui_data.left_longpress_repeat);
+	return user_flash_externsion.ui_data.left_longpress_repeat;
 }
 
-void nv_userdata_set_right_longpress_2s(uint32_t index)
+void nv_userdata_set_right_longpress_repeat(uint32_t index)
 {
-	TRACE(1, "nv_userdata_set_right_longpress_2s index: %d", index);
-	user_flash_externsion.ui_data.right_longpress_2s = index;
+	TRACE(TR_LEVEL_DEBUG, "nv_userdata_set_right_longpress_repeat index: %d", index);
+	user_flash_externsion.ui_data.right_longpress_repeat = index;
 }
 
-uint8_t nv_userdata_get_right_longpress_2s(void)
+uint8_t nv_userdata_get_right_longpress_repeat(void)
 {
-	TRACE(1, "nv_userdata_get_right_longpress_2s index:0x%08x", user_flash_externsion.ui_data.right_longpress_2s);
-	return user_flash_externsion.ui_data.right_longpress_2s;
+	TRACE(TR_LEVEL_DEBUG, "nv_userdata_get_right_longpress_repeat index:0x%08x", user_flash_externsion.ui_data.right_longpress_repeat);
+	return user_flash_externsion.ui_data.right_longpress_repeat;
 }
+
 #endif

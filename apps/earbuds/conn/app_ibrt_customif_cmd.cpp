@@ -659,8 +659,8 @@ void app_ibrt_customif_action_status_send(uint8_t *p_buff, uint16_t cmd)
 			send_buff[3] = nv_userdata_get_left_triple();
 			send_buff[4] = nv_userdata_get_right_triple();
 
-			send_buff[5] = nv_userdata_get_left_longpress_2s();
-			send_buff[6] = nv_userdata_get_right_longpress_2s();
+			send_buff[5] = nv_userdata_get_left_longpress_repeat();
+			send_buff[6] = nv_userdata_get_right_longpress_repeat();
 
             TRACE(0, "SYNC_TWS_CONNECT_SYNC_INFO");
             DUMP8("%02x", send_buff, 10);
@@ -763,8 +763,8 @@ void app_ibrt_customif_action_status_send_hander(uint16_t rsp_seq, uint8_t *p_bu
             break;
 #endif
         case SYNC_TWS_CONNECT_SYNC_INFO:
-            // if(p_ibrt_ctrl->nv_role == IBRT_SLAVE)
-            if(app_ibrt_if_is_ui_slave())
+            // (IBRT_SLAVE == app_tws_get_ibrt_role(&curr_device->remote)))
+            // if(app_ibrt_if_is_ui_slave())
             {
                 TRACE(0, "%s SYNC_TWS_CONNECT_SYNC_INFO", __func__);
                 DUMP8("%02x", p_buff, 10);
@@ -781,11 +781,11 @@ void app_ibrt_customif_action_status_send_hander(uint16_t rsp_seq, uint8_t *p_bu
 				nv_userdata_set_right_triple(p_buff[4]);
 				user_key_honor_set_right_triple(p_buff[4]);
 				
-				nv_userdata_set_left_longpress_2s(p_buff[5]);
-				user_key_honor_set_left_longpress_2s(p_buff[5]);
+				nv_userdata_set_left_longpress_repeat(p_buff[5]);
+				user_key_honor_set_left_longpress_repeat(p_buff[5]);
 
-				nv_userdata_set_right_longpress_2s(p_buff[6]);
-				user_key_honor_set_right_longpress_2s(p_buff[6]);
+				nv_userdata_set_right_longpress_repeat(p_buff[6]);
+				user_key_honor_set_right_longpress_repeat(p_buff[6]);
             }
             break;
 

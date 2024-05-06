@@ -677,6 +677,7 @@ void user_check_hfp_status(void)
 
 void user_tws_connect_event(void)
 {
+	TRACE(TR_LEVEL_DEBUG, "user_tws_connect_event");
 	app_ibrt_customif_action_status_send(NULL, IN_OUT_BOX_STATUS);//TWS sync box status
 	app_ibrt_customif_action_status_send(NULL, SYNC_TWS_CONNECT_SYNC_INFO);
 }

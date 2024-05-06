@@ -58,43 +58,43 @@ int user_key_common_handle(APP_KEY_STATUS *status, void *param)
 const user_key_cfg g_user_key_default_cfg = {
     /* ************** single mode************** */
     //left val, rsp
-    0, 1, // click
+    0, 0, // click
     KEY_PLAY_PAUSE | KEY_ANSWER, 1, // double click
     KEY_VOICE_ASSIST, 1, // triple click
     0, 0, // ultra click
     0, 0, // five click
-    KEY_VOLUME_DOWN | KEY_RESIST_ANSWER  | KEY_DIAL_HUNG_UP | KEY_HUNG_UP, 1, // long press
+    KEY_RESIST_ANSWER  | KEY_DIAL_HUNG_UP | KEY_HUNG_UP, 1, // long press
     0, 0, // long long press
     KEY_VOLUME_DOWN, 1, // repeat press
 
     //right val, rsp
-    0, 1, // click
+    0, 0, // click
     KEY_PLAY_PAUSE | KEY_ANSWER | KEY_HUNG_UP, 1, // double click
     0, 1, // triple click
     0, 0, // ultra click
     0, 0, // five click
-    KEY_VOLUME_UP | KEY_RESIST_ANSWER  | KEY_DIAL_HUNG_UP | KEY_HUNG_UP, 1, // long press
+    KEY_RESIST_ANSWER  | KEY_DIAL_HUNG_UP | KEY_HUNG_UP, 1, // long press
     0, 0, // long long press
     KEY_VOLUME_UP, 1, // repeat press
 
     /* ************** tws mode************** */
     //left val, rsp
-    0 , 1, // click
+    0, 0, // click
     KEY_PLAY_PAUSE | KEY_ANSWER, 1, // double click
     KEY_VOICE_ASSIST, 1, // triple click
     0, 0, // ultra click
     0, 0, // five click
-    KEY_VOLUME_DOWN | KEY_RESIST_ANSWER  | KEY_DIAL_HUNG_UP | KEY_HUNG_UP, 1, // long press
+    KEY_RESIST_ANSWER  | KEY_DIAL_HUNG_UP | KEY_HUNG_UP, 1, // long press
     0, 0, // long long press
     KEY_VOLUME_DOWN, 1, // repeat press
 
     //right val, rsp
     KEY_ANSWER | KEY_PLAY_PAUSE , 1, // click
     KEY_NEXT_MUSIC | KEY_ANSWER | KEY_HUNG_UP, 1, // double click
-    0, 1, // triple click
+    0, 0, // triple click
     0, 0, // ultra click
     0, 0, // five click
-    KEY_VOLUME_UP | KEY_RESIST_ANSWER  | KEY_DIAL_HUNG_UP | KEY_HUNG_UP, 1, // long press
+    KEY_RESIST_ANSWER  | KEY_DIAL_HUNG_UP | KEY_HUNG_UP, 1, // long press
     0, 0, // long long press
     KEY_VOLUME_UP, 1, // repeat press
 };
@@ -130,7 +130,7 @@ void app_tws_ibrt_key_search_ui(APP_KEY_STATUS *status, void *param)
 }
 
 //荣耀双击按键值做转换
-uint32_t user_key_honor_double_val_to_key_val(uint32_t val)
+static uint32_t user_key_honor_double_val_to_key_val(uint32_t val)
 {
 	uint32_t key_val = 0x0;
 	TRACE(1,"honor_double:%d", val);
@@ -138,20 +138,20 @@ uint32_t user_key_honor_double_val_to_key_val(uint32_t val)
 		case WEARSDK_DOUBLE_NONE:
 			key_val |= KEY_FUNC_INVALID;
 			break;
-		case WEARSDK_DOUBLE_VOICE:
-			key_val |= KEY_VOICE_ASSIST;
-			break;
 		case WEARSDK_DOUBLE_PLAY_PAUSE:
 			key_val |= KEY_PLAY_PAUSE;
-			break;
-		case WEARSDK_DOUBLE_NEXT_SONG:
-			key_val |= KEY_NEXT_MUSIC;
 			break;
 		case WEARSDK_DOUBLE_BACK_SONG:
 			key_val |= KEY_LAST_MUSIC;
 			break;
+		case WEARSDK_DOUBLE_NEXT_SONG:
+			key_val |= KEY_NEXT_MUSIC;
+			break;
 		case WEARSDK_DOUBLE_GAME_NOMAL:
 			key_val |= KEY_MUSIC_GAME;
+			break;
+		case WEARSDK_DOUBLE_VOICE:
+			key_val |= KEY_VOICE_ASSIST;
 			break;
 		default:
 			TRACE(1,"doublekeyvalerr");
@@ -161,7 +161,7 @@ uint32_t user_key_honor_double_val_to_key_val(uint32_t val)
 }
 
 //荣耀三击按键值做转换
-uint32_t user_key_honor_triple_val_to_key_val(uint32_t val)
+static uint32_t user_key_honor_triple_val_to_key_val(uint32_t val)
 {
 	uint32_t key_val = 0x0;
 	TRACE(1,"honor_triple:%d", val);
@@ -181,6 +181,9 @@ uint32_t user_key_honor_triple_val_to_key_val(uint32_t val)
 		case WEARSDK_TRIPLE_BACK_SONG:
 			key_val |= KEY_LAST_MUSIC;
 			break;
+        case WEARSDK_TRIPLE_VOICE:
+            key_val |= KEY_VOICE_ASSIST;
+            break;
 		default:
 			TRACE(1,"triplekeyvalerr");
 			return 0x0;
@@ -188,23 +191,23 @@ uint32_t user_key_honor_triple_val_to_key_val(uint32_t val)
 	return key_val;
 }
 
-//荣耀长按2s按键值做转换
-uint32_t user_key_honor_longpress2s_val_to_key_val(uint32_t val)
+//创新持续长按按键值做转换
+static uint32_t user_key_honor_longpress_repeat_val_to_key_val(uint32_t val)
 {
 	uint32_t key_val = 0x0;
-	TRACE(1,"longpress2s:%d", val);
+	TRACE(1,"longpress_repeat:%d", val);
 	switch (val) {
-		case WEARSDK_LONGPRESS_2S_NONE:
+		case WEARSDK_LONGPRESS_REPEAT_NONE:
 			key_val |= KEY_FUNC_INVALID;
 			break;
-		case WEARSDK_LONGPRESS_2S_VOLUME_UP:
+        case WEARSDK_LONGPRESS_REPEAT_VOLUME_DOWN:
+            key_val |= KEY_VOLUME_DOWN;
+            break;
+		case WEARSDK_LONGPRESS_REPEAT_VOLUME_UP:
 			key_val |= KEY_VOLUME_UP;
 			break;
-		case WEARSDK_LONGPRESS_2S_VOLUME_DOWN:
-			key_val |= KEY_VOLUME_DOWN;
-			break;
 		default:
-			TRACE(1,"longpress2s keyval err");
+			TRACE(1,"longpress_repeat keyval err");
 			return 0x0;
 	}
 	return key_val;
@@ -256,24 +259,26 @@ void user_key_honor_set_right_triple(uint32_t val)
 	g_user_key_cfg.ear_mode[1].ear_role[1].key_attr[KEY_TRIPLECLICK_EVENT].key_val |= key_val;
 }
 
-void user_key_honor_set_left_longpress_2s(uint32_t val)
+void user_key_honor_set_left_longpress_repeat(uint32_t val)
 {
 	uint32_t key_val = 0x0;
-	g_user_key_cfg.ear_mode[0].ear_role[0].key_attr[KEY_LONGPRESS_EVENT].key_val &= (KEY_RESIST_ANSWER | KEY_DIAL_HUNG_UP);
-	g_user_key_cfg.ear_mode[1].ear_role[0].key_attr[KEY_LONGPRESS_EVENT].key_val &= (KEY_RESIST_ANSWER | KEY_DIAL_HUNG_UP);
-	key_val = user_key_honor_longpress2s_val_to_key_val(val);
-	g_user_key_cfg.ear_mode[0].ear_role[0].key_attr[KEY_LONGPRESS_EVENT].key_val |= key_val;
-	g_user_key_cfg.ear_mode[1].ear_role[0].key_attr[KEY_LONGPRESS_EVENT].key_val |= key_val;
+	g_user_key_cfg.ear_mode[0].ear_role[0].key_attr[KEY_EVENT_REPEAT_EVNET].key_val &= 0x0;
+	g_user_key_cfg.ear_mode[1].ear_role[0].key_attr[KEY_EVENT_REPEAT_EVNET].key_val &= 0x0;
+	key_val = user_key_honor_longpress_repeat_val_to_key_val(val);
+    TRACE(0, "user_key_honor_set_left_longpress_repeat %d", key_val);
+	g_user_key_cfg.ear_mode[0].ear_role[0].key_attr[KEY_EVENT_REPEAT_EVNET].key_val |= key_val;
+	g_user_key_cfg.ear_mode[1].ear_role[0].key_attr[KEY_EVENT_REPEAT_EVNET].key_val |= key_val;
 }
 
-void user_key_honor_set_right_longpress_2s(uint32_t val)
+void user_key_honor_set_right_longpress_repeat(uint32_t val)
 {
 	uint32_t key_val = 0x0;
-	g_user_key_cfg.ear_mode[0].ear_role[1].key_attr[KEY_LONGPRESS_EVENT].key_val &= (KEY_RESIST_ANSWER | KEY_DIAL_HUNG_UP);
-	g_user_key_cfg.ear_mode[1].ear_role[1].key_attr[KEY_LONGPRESS_EVENT].key_val &= (KEY_RESIST_ANSWER | KEY_DIAL_HUNG_UP);
-	key_val = user_key_honor_longpress2s_val_to_key_val(val);
-	g_user_key_cfg.ear_mode[0].ear_role[1].key_attr[KEY_LONGPRESS_EVENT].key_val |= key_val;
-	g_user_key_cfg.ear_mode[1].ear_role[1].key_attr[KEY_LONGPRESS_EVENT].key_val |= key_val;
+	g_user_key_cfg.ear_mode[0].ear_role[1].key_attr[KEY_EVENT_REPEAT_EVNET].key_val &= 0x0;
+	g_user_key_cfg.ear_mode[1].ear_role[1].key_attr[KEY_EVENT_REPEAT_EVNET].key_val &= 0x0;
+	key_val = user_key_honor_longpress_repeat_val_to_key_val(val);
+    TRACE(0, "user_key_honor_set_right_longpress_repeat %d", key_val);
+	g_user_key_cfg.ear_mode[0].ear_role[1].key_attr[KEY_EVENT_REPEAT_EVNET].key_val |= key_val;
+	g_user_key_cfg.ear_mode[1].ear_role[1].key_attr[KEY_EVENT_REPEAT_EVNET].key_val |= key_val;
 }
 
 static void user_key_honor_params_load(void)
@@ -306,15 +311,17 @@ static void user_key_honor_params_load(void)
 	g_user_key_cfg.ear_mode[0].ear_role[1].key_attr[KEY_TRIPLECLICK_EVENT].key_val |= key_val;
 	g_user_key_cfg.ear_mode[1].ear_role[1].key_attr[KEY_TRIPLECLICK_EVENT].key_val |= key_val;
 
-	//左耳长按2s
-	key_val = user_key_honor_longpress2s_val_to_key_val(nv_userdata_get_left_longpress_2s());
-	g_user_key_cfg.ear_mode[0].ear_role[0].key_attr[KEY_LONGPRESS_EVENT].key_val |= key_val;
-	g_user_key_cfg.ear_mode[1].ear_role[0].key_attr[KEY_LONGPRESS_EVENT].key_val |= key_val;
+	//左耳持续长按
+	key_val = user_key_honor_longpress_repeat_val_to_key_val(nv_userdata_get_left_longpress_repeat());
+    TRACE(0, "user_key_honor_params_load default left longpress repeat:%d", key_val);
+	g_user_key_cfg.ear_mode[0].ear_role[0].key_attr[KEY_EVENT_REPEAT_EVNET].key_val |= key_val;
+	g_user_key_cfg.ear_mode[1].ear_role[0].key_attr[KEY_EVENT_REPEAT_EVNET].key_val |= key_val;
 
-	//右耳长按2s
-	key_val = user_key_honor_longpress2s_val_to_key_val(nv_userdata_get_right_longpress_2s());
-	g_user_key_cfg.ear_mode[0].ear_role[1].key_attr[KEY_LONGPRESS_EVENT].key_val |= key_val;
-	g_user_key_cfg.ear_mode[1].ear_role[1].key_attr[KEY_LONGPRESS_EVENT].key_val |= key_val;
+	//右耳持续长按
+	key_val = user_key_honor_longpress_repeat_val_to_key_val(nv_userdata_get_right_longpress_repeat());
+    TRACE(0, "user_key_honor_params_load default right longpress repeat:%d", key_val);
+	g_user_key_cfg.ear_mode[0].ear_role[1].key_attr[KEY_EVENT_REPEAT_EVNET].key_val |= key_val;
+	g_user_key_cfg.ear_mode[1].ear_role[1].key_attr[KEY_EVENT_REPEAT_EVNET].key_val |= key_val;
 }
 
 static void user_key_default_func_load(void)
@@ -381,6 +388,7 @@ static void user_key_handle_registration(void)
 
 void usr_key_func_init(void)
 {
+    TRACE(TR_LEVEL_DEBUG, "usr_key_func_init");
 	user_key_handle_registration();
     user_key_function_load_init();
 }
@@ -432,8 +440,8 @@ static int user_key_func_play_proc(uint32_t key_func_info)
     int ret = 0;
 	POSSIBLY_UNUSED struct BT_DEVICE_T* a2dp_device = app_bt_get_device(app_bt_audio_get_curr_a2dp_device());
     TRACE(0, "[%s]play_func:0x%08x", __func__, key_func_info);
-    // uint32_t play_func = key_func_info & 0x600FF;
-    // TRACE(0, "play_func:0x%08x", play_func);
+    uint32_t play_func = key_func_info & 0x6FFFF;
+    TRACE(0, "play_func:0x%08x", play_func);
     switch(key_func_info) {
         case KEY_PLAY_PAUSE:
             if(a2dp_device && (a2dp_device->a2dp_play_pause_flag == 0)){
@@ -457,7 +465,7 @@ static int user_key_func_play_proc(uint32_t key_func_info)
                 user_switch_normal_mode();
 			}
             break;
-        case KEY_VOLUME_UP:
+        case KEY_VOLUME_UP://0x00000008
 			TRACE(0, "KEY_VOLUME_UP!");
 			app_audio_control_streaming_volume_up();
 			break;
