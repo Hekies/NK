@@ -446,16 +446,8 @@ int user_lowlatency_mode_get(uint8_t *valuePtr)
 
 static void UserLowLatencyModeOperation_1_Response(uint8_t *data)
 {
-    TRACE(0, "%s", __func__);
     user_lowlatency_mode_set(data[5]);
-    if(user_ibrt_struct.music_or_game == GAME_MODE)
-    {
-        ble_cmd_rsp.ble_status = BLE_STATUS_GENERAL_SUCCESS;
-    }
-    else
-    {
-        ble_cmd_rsp.ble_status = BLE_STATUS_GENERAL_FAILURE;
-    }
+    ble_cmd_rsp.ble_status = BLE_STATUS_GENERAL_SUCCESS;
     UserAcknowledgeFromDeviceResponse(data, ACK_DATA_LEN, ble_cmd_rsp.ble_status);
 }
 
