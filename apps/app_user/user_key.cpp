@@ -51,6 +51,13 @@ int user_key_common_handle(APP_KEY_STATUS *status, void *param)
 		ret = 1;
 		return ret;
 	}
+
+    if(status->event == APP_KEY_EVENT_LONGLONGPRESS)
+    {
+        bt_key_handle_func_longlongpress();
+        ret = 1;
+        return ret;
+    }
 	TRACE(0,"user_key_common_handle: %d", ret);
 	return ret;
 }
