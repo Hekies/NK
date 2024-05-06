@@ -1509,7 +1509,7 @@ void app_ibrt_customif_tws_ui_role_updated(uint8_t newRole)
     app_ibrt_middleware_ui_role_updated_handler(newRole);
 
     // to add custom implementation here
-    if(TWS_UI_MASTER == newRole && app_tws_ibrt_mobile_link_connected(&p_mobile_info->mobile_addr))
+    if((TWS_UI_MASTER == newRole && app_tws_ibrt_mobile_link_connected(&p_mobile_info->mobile_addr)) || TWS_UI_UNKNOWN == newRole)
     {
         TRACE(0, "app_ibrt_customif_tws_ui_role_updated %d", newRole);
         app_ble_start_three_adv_test();
