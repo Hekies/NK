@@ -841,7 +841,6 @@ void bt_key_handle_customer_volume(void)
 #endif //JX_29506_KEY_FUNC
 }
 
-uint8_t edge_volume_flag = 0; 
 void bt_key_handle_func_repeat(void)
 {
     auto_test_state_t.bt_stream_state.local_volume = app_bt_stream_local_volume_get();

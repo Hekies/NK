@@ -303,7 +303,7 @@ void app_ibrt_search_ui_handle_key_v2(bt_bdaddr_t *remote, APP_KEY_STATUS *statu
 #ifdef GFPS_ENABLED
 extern "C" void app_enter_fastpairing_mode(void);
 #endif
-extern uint8_t edge_volume_flag;
+uint8_t edge_volume_flag = 0;
 void app_ibrt_normal_ui_handle_key_v2(bt_bdaddr_t *remote, APP_KEY_STATUS *status, void *param)
 {
 #if 1
@@ -311,6 +311,10 @@ void app_ibrt_normal_ui_handle_key_v2(bt_bdaddr_t *remote, APP_KEY_STATUS *statu
     uint32_t key_func_info = 0;
 
     TRACE(0, "%s %d,%d", __func__, status->code, status->event);
+    if(status->event == APP_KEY_EVENT_UP)
+    {
+        edge_volume_flag = 0;
+    }
     key_reg_event = user_key_convert_event(status->event);
     key_func_info = user_key_get_register_info(status->param, app_tws_ibrt_tws_link_connected(), key_reg_event);
     user_key_func_proc(status->param, key_reg_event, key_func_info);
