@@ -4,7 +4,10 @@
 #include "hal_trace.h"
 #include "user_ble.h"
 #include "user_ble_communicate.h"
-
+#include "cmsis_os.h"
+#include "app_tws_ibrt.h"
+#include "app_ibrt_middleware.h"
+#include "ble_datapath.h"
 #ifdef JX29506_BLE
 
 #define BLE_CMD_MAX_PAYLOAD_SIZE_LENGTH 4
@@ -146,6 +149,176 @@ void user_ble_received_data_handle(uint8_t *data, uint16_t len)
         break;
 
         default: break;
+    }
+}
+
+typedef void (*APP_STATE_CB_T)(void);
+typedef struct
+{
+    uint8_t timer_id;
+    uint8_t timer_en;
+    uint8_t timer_count;
+    uint8_t timer_period;
+    APP_STATE_CB_T cb;
+}APP_STATE_STRUCT;
+#define INIT_APP_STATE(_id, _en, _count, _period, _cb) \
+    { \
+        .timer_id = _id, \
+        .timer_en = _en, \
+        .timer_count = _count, \
+        .timer_period = _period, \
+        .cb = _cb, \
+    }
+APP_STATE_STRUCT app_state_array[] =
+{
+    INIT_APP_STATE(APP_STATE_BT_FEATURE_CONTROL_id, unen, 0, Cnt_time, app_state_bt_feature_control_cb),
+};
+void app_state_handle_stop(uint8_t timer_id)
+{
+    APP_STATE_STRUCT *timer = &app_state_array[timer_id];
+
+    timer->timer_en = 0;
+    timer->timer_count = 0;
+
+}
+
+void app_state_handle_start(uint8_t timer_id)
+{
+    APP_STATE_STRUCT *timer = &app_state_array[timer_id];
+
+    timer->timer_en = 1;
+    timer->timer_count = 0;
+
+    user_state_start_time();
+}
+
+void app_state_set_handle(uint8_t timer_id, uint8_t enable, uint8_t period)
+{
+    APP_STATE_STRUCT *timer = &app_state_array[timer_id];
+
+    timer->timer_en = enable;
+    timer->timer_count = period;
+}
+void app_state_check(void)
+{
+    TRACE(0, "app_state_timer_check");
+    APP_STATE_STRUCT *timer = app_state_array;
+    unsigned int i;
+
+    if((timer[APP_STATE_BT_FEATURE_CONTROL_id].timer_en == 0))
+    {
+        timer[APP_STATE_BT_FEATURE_CONTROL_id].timer_count = 0;
+        user_state_stop_time();
+        return;
+    }
+
+    for(i = 0; i < ARRAY_SIZE(app_state_array); i++) {
+        TRACE(0, "id:%d,en:%d,count:%d,period:%d",timer->timer_id,timer->timer_en,timer->timer_count,timer->timer_period);
+        if (timer->timer_en) {
+            timer->timer_count++;
+            if (timer->cb)
+                    timer->cb();
+            if (timer->timer_count >= timer->timer_period) {
+                timer->timer_en = 0;
+                timer->timer_count = 0;
+            }
+        }
+        timer++;
+    }
+}
+
+static void app_state_handler_time(void const *param);
+osTimerDef (APP_STATE_HANDLE, app_state_handler_time);
+static osTimerId app_state_cb_timer = NULL;
+#define APPS_STATE_FREFRESH_TIMER 200
+
+static void app_state_handler_time(void const *param)
+{
+ 
+    app_state_check();
+    if(app_state_cb_timer != NULL)
+	{
+		osTimerStop(app_state_cb_timer);
+		osTimerStart(app_state_cb_timer, APPS_STATE_FREFRESH_TIMER);
+	}
+}
+void user_state_start_time(void)
+{
+    TRACE(0,"user_state_start_time");
+	if(app_state_cb_timer == NULL)
+	{
+		app_state_cb_timer = osTimerCreate(osTimer(APP_STATE_HANDLE), osTimerPeriodic, NULL);
+	}
+	
+	if(app_state_cb_timer != NULL)
+	{
+		osTimerStart(app_state_cb_timer, APPS_STATE_FREFRESH_TIMER);
+    }
+}
+void user_state_stop_time(void){
+	if(app_state_cb_timer != NULL)
+	{
+		osTimerStop(app_state_cb_timer);
+		osTimerDelete(app_state_cb_timer);
+		app_state_cb_timer = NULL; 
+	}
+
+}
+void app_state_bt_feature_control_cb(void)
+{
+    APP_STATE_STRUCT *timer = app_state_array;
+
+    uint8_t latency_failure_data_cb[6] = {0x6A,0x42,0x01,0x00,0x00};
+    uint8_t lenSend = 8;
+    uint8_t sendBuff[lenSend] = {0};
+    uint32_t FeatureMask = 0;
+
+    FeatureMask |= (0x00000001);//Battery Status Query
+    FeatureMask |= (0x00000001 << 1);//Gesture Control
+    FeatureMask |= (0x00000001 << 2);//Graphic Equalizer
+    FeatureMask |= (0x00000001 << 3);//Noise Control
+    FeatureMask |= (0x00000001 << 4);//Low Latency Mode
+    FeatureMask |= (0x00000001 << 5);//Volume Control
+
+    if(app_tws_ibrt_tws_link_connected())
+    {
+        FeatureMask |= (0x00000001 << 6);//OTA Firmware Upgrade
+        FeatureMask |= (0x00000001 << 7);//Left earbud
+        FeatureMask |= (0x00000001 << 8);//Right earbud
+    }else{
+        if(true == app_ibrt_middleware_is_right_side())
+        {
+            FeatureMask |= (0x00000001 << 8);//Right earbud
+        }else{
+            FeatureMask |= (0x00000001 << 7);//Left earbud
+        }
+    }
+    // FeatureMask |= (0x00000001 << 9);//Spatial Audio
+    FeatureMask |= (0x00000001 << 10);//Audio Prompt
+    // FeatureMask |= (0x00000001 << 11);//Product Color
+
+    sendBuff[USER_BLE_IND_HEAD] = USER_BLE_HEAD;
+    sendBuff[USER_BLE_IND_CMD] = 0x42;
+    sendBuff[USER_BLE_IND_PAYLOAD_LENGTH0] = 0x4;
+    sendBuff[USER_BLE_IND_PAYLOAD_LENGTH1] = 0;
+    sendBuff[USER_BLE_IND_DATA0] = FeatureMask &0xff;
+    sendBuff[USER_BLE_IND_DATA1] = FeatureMask >> 8;
+    sendBuff[USER_BLE_IND_DATA2] = FeatureMask >> 16;
+    sendBuff[USER_BLE_IND_DATA3] = FeatureMask >> 24;
+    TRACE(3,"%s bt_feature_control_cb:%d,FeatureMask:0x%x",__func__,ble_cmd_rsp.bt_fearure_control_cb,FeatureMask);
+    if(ble_cmd_rsp.bt_fearure_control_cb == 1)
+    {
+        app_datapath_server_send_data_via_notification(sendBuff, lenSend);
+        ble_cmd_rsp.bt_fearure_control_cb = 0;
+        timer[APP_STATE_BT_FEATURE_CONTROL_id].timer_en = 0;
+    }
+
+    if(timer[APP_STATE_BT_FEATURE_CONTROL_id].timer_en == 1 && \
+    timer[APP_STATE_BT_FEATURE_CONTROL_id].timer_count == timer[APP_STATE_BT_FEATURE_CONTROL_id].timer_period)
+    {
+        UserAcknowledgeFromDeviceResponse(latency_failure_data_cb,7,BLE_STATUS_GENERAL_FAILURE);
+        timer[APP_STATE_BT_FEATURE_CONTROL_id].timer_en = 0;
+        TRACE(1,"%s bt_fearure_control_cb failfure",__func__);
     }
 }
 #endif

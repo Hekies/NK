@@ -78,6 +78,11 @@
 #endif
 #endif
 
+#ifdef JX29506_BLE
+#include "user_ble_communicate.h"
+#include "user_ble.h"
+#endif
+
 extern ibrt_link_status_changed_cb_t* client_cb;
 
 uint32_t app_ibrt_customif_set_profile_delaytime_on_spp_connect(const uint8_t *uuid_data_ptr, uint8_t uuid_len);
@@ -586,6 +591,14 @@ void app_ibrt_customif_on_mobile_acl_state_changed(const bt_bdaddr_t *addr, ibrt
     if (client_cb && client_cb->ibrt_mobile_acl_state_changed) {
         client_cb->ibrt_mobile_acl_state_changed(addr, state, reason_code);
     }
+#ifdef JX29506_BLE
+    if ((state->state.acl_state == IBRT_CONN_ACL_CONNECTED) || (state->state.acl_state == IBRT_CONN_ACL_DISCONNECTED))
+    {
+        ble_cmd_rsp.bt_fearure_control_cb = 1;
+        app_state_handle_start(APP_STATE_BT_FEATURE_CONTROL_id);
+    }
+#endif
+
 }
 
 void app_ibrt_customif_sco_state_changed(const bt_bdaddr_t *addr, ibrt_sco_conn_state_event *state, uint8_t reason_code)

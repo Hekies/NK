@@ -102,9 +102,11 @@ typedef enum
 
 typedef struct
 {
+    uint8_t bt_fearure_control_cb;
     user_ble_status ble_status;
     uint8_t nt_manual;
 }user_ble_cmd_rsp_s;
+extern user_ble_cmd_rsp_s ble_cmd_rsp;
 
 void UserBleMaxPayloadSizeResponse(uint8_t *data);
 void UserDeviceInformationResponse(uint8_t *data);
@@ -122,7 +124,7 @@ void UserBleSifiProtocolTunnelResponse(uint8_t *data, uint16_t len);
 int user_lowlatency_mode_set(uint8_t onoff);
 int user_lowlatency_mode_get(uint8_t *valuePtr);
 
-
+void UserAcknowledgeFromDeviceResponse(uint8_t *data, uint16_t len, user_ble_status ble_status);
 
 #ifdef __cplusplus
 }

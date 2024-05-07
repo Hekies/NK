@@ -22,14 +22,14 @@
 #include "apps.h"
 #include "bes_gap_api.h"
 #include "user_key.h"
-
+#include "user_ble.h"
 #define CUSTOM_BLE_DATA_LEN (218)
 
 user_ble_cmd_rsp_s ble_cmd_rsp;
 
 extern void bt_audio_updata_eq(uint8_t index);
 
-static void UserAcknowledgeFromDeviceResponse(uint8_t *data, uint16_t len, user_ble_status ble_status)
+void UserAcknowledgeFromDeviceResponse(uint8_t *data, uint16_t len, user_ble_status ble_status)
 {
     TRACE(TR_LEVEL_DEBUG, "UserAcknowledgeFromDeviceResponse");
     uint8_t lenSend = len;
@@ -773,33 +773,35 @@ void UserBatteryStatusResponse(uint8_t *data)
 
 void UserBluetoothFeatureControlResponse(uint8_t *data)
 {
-    uint8_t lenSend = 8;
-    uint8_t sendBuff[lenSend] = {0};
-    uint32_t FeatureMask = 0;
+    ble_cmd_rsp.bt_fearure_control_cb = 1;
+    app_state_handle_start(APP_STATE_BT_FEATURE_CONTROL_id);
+    // uint8_t lenSend = 8;
+    // uint8_t sendBuff[lenSend] = {0};
+    // uint32_t FeatureMask = 0;
 
-    FeatureMask |= (0x00000001);//Battery Status Query
-    FeatureMask |= (0x00000001 << 1);//Gesture Control
-    FeatureMask |= (0x00000001 << 2);//Graphic Equalizer
-    FeatureMask |= (0x00000001 << 3);//noise control
-    FeatureMask |= (0x00000001 << 4);//Low Latency Mode
-    FeatureMask |= (0x00000001 << 5);//Volume Control
-    FeatureMask |= (0x00000001 << 6);//OTA Firmware Upgrade
-    FeatureMask |= (0x00000001 << 7);//Left earbud
-    FeatureMask |= (0x00000001 << 8);//Right earbud
-    FeatureMask |= (0x00000001 << 9);//space audio
-    FeatureMask |= (0x00000001 << 10);//Audio Prompt
-    FeatureMask |= (0x00000001 << 11);//Product Color
+    // FeatureMask |= (0x00000001);//Battery Status Query
+    // FeatureMask |= (0x00000001 << 1);//Gesture Control
+    // FeatureMask |= (0x00000001 << 2);//Graphic Equalizer
+    // FeatureMask |= (0x00000001 << 3);//noise control
+    // FeatureMask |= (0x00000001 << 4);//Low Latency Mode
+    // FeatureMask |= (0x00000001 << 5);//Volume Control
+    // FeatureMask |= (0x00000001 << 6);//OTA Firmware Upgrade
+    // FeatureMask |= (0x00000001 << 7);//Left earbud
+    // FeatureMask |= (0x00000001 << 8);//Right earbud
+    // FeatureMask |= (0x00000001 << 9);//space audio
+    // FeatureMask |= (0x00000001 << 10);//Audio Prompt
+    // FeatureMask |= (0x00000001 << 11);//Product Color
 
-    sendBuff[USER_BLE_IND_HEAD] = USER_BLE_HEAD;
-    sendBuff[USER_BLE_IND_CMD] = data[USER_BLE_IND_CMD];
-    sendBuff[USER_BLE_IND_PAYLOAD_LENGTH0] = 0x04;
-    sendBuff[USER_BLE_IND_PAYLOAD_LENGTH1] = 0x00;
-    sendBuff[USER_BLE_IND_DATA0] = 0xd7;//FeatureMask & 0xff;
-    sendBuff[USER_BLE_IND_DATA1] = 0x05;//FeatureMask >> 8;
-    sendBuff[USER_BLE_IND_DATA2] = 0x00;//FeatureMask >> 16;
-    sendBuff[USER_BLE_IND_DATA3] = 0x00;//FeatureMask >> 24;
+    // sendBuff[USER_BLE_IND_HEAD] = USER_BLE_HEAD;
+    // sendBuff[USER_BLE_IND_CMD] = data[USER_BLE_IND_CMD];
+    // sendBuff[USER_BLE_IND_PAYLOAD_LENGTH0] = 0x04;
+    // sendBuff[USER_BLE_IND_PAYLOAD_LENGTH1] = 0x00;
+    // sendBuff[USER_BLE_IND_DATA0] = 0xd7;//FeatureMask & 0xff;
+    // sendBuff[USER_BLE_IND_DATA1] = 0x05;//FeatureMask >> 8;
+    // sendBuff[USER_BLE_IND_DATA2] = 0x00;//FeatureMask >> 16;
+    // sendBuff[USER_BLE_IND_DATA3] = 0x00;//FeatureMask >> 24;
 
-    app_datapath_server_send_data_via_notification(sendBuff, lenSend);
+    // app_datapath_server_send_data_via_notification(sendBuff, lenSend);
 }
 
 static void UserGestureControlOperation_0_Response(uint8_t *data)

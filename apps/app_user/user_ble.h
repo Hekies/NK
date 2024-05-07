@@ -5,7 +5,20 @@
 extern "C" {
 #endif
 
+#define APP_STATE_BT_FEATURE_CONTROL_id 0
+#define unen 0
+#define Cnt_time 50
+
+
 void user_ble_received_data_handle(uint8_t *data, uint16_t len);
+
+void app_state_handle_stop(uint8_t timer_id);
+void app_state_handle_start(uint8_t timer_id);
+void app_state_set_handle(uint8_t timer_id, uint8_t enable, uint8_t period);
+void user_state_start_time(void);
+void user_state_stop_time(void);
+
+void app_state_bt_feature_control_cb(void);
 
 #ifdef __cplusplus
 }
