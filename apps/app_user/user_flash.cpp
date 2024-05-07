@@ -26,7 +26,7 @@ user_flash_struct user_flash_externsion_config;
 extern uint32_t __user_ui_start[];
 extern uint32_t __user_ui_end[];
 
-extern const IIR_CFG_T audio_eq_user_defualt;
+extern IIR_CFG_T audio_eq_hw_dac_iir_cfg;
 
 user_flash_ui user_flash_externsion;
 
@@ -127,18 +127,28 @@ static void app_keyinfo_user_data_default(void)
 static void app_eq_user_data_default(void)
 {
 	TRACE(TR_LEVEL_DEBUG, "app_eq_user_data_default");
-	memcpy(&user_flash_externsion.ui_data.eq_iir_cfg, &audio_eq_user_defualt, sizeof(IIR_CFG_T));
+	float fc_num[10] = {31.0, 62.0, 125.0, 250.0, 500.0, 1000.0, 2000.0, 4000.0, 8000.0, 16000.0};
+	user_flash_externsion.ui_data.audio_eq_hw_dac_iir_cfg_list_flash_save[0].gain0 = 0;
+	user_flash_externsion.ui_data.audio_eq_hw_dac_iir_cfg_list_flash_save[0].gain1 = 0;
+	user_flash_externsion.ui_data.audio_eq_hw_dac_iir_cfg_list_flash_save[0].num = 10;
+	for(uint8_t i = 0; i < 10; i++)
+	{
+		user_flash_externsion.ui_data.audio_eq_hw_dac_iir_cfg_list_flash_save[0].param[i].fc = fc_num[i];
+		user_flash_externsion.ui_data.audio_eq_hw_dac_iir_cfg_list_flash_save[0].param[i].gain = 0;
+		user_flash_externsion.ui_data.audio_eq_hw_dac_iir_cfg_list_flash_save[0].param[i].Q = 0;
+		user_flash_externsion.ui_data.audio_eq_hw_dac_iir_cfg_list_flash_save[0].param[i].type = IIR_TYPE_PEAK;
+	}
 }
 
 void app_eq_iir_cfg_user_data_set(IIR_CFG_T *cfg)
 {
 	TRACE(TR_LEVEL_DEBUG, "app_eq_iir_cfg_user_data_set");
-	memcpy(&user_flash_externsion.ui_data.eq_iir_cfg, cfg, sizeof(IIR_CFG_T));
+	memcpy(user_flash_externsion.ui_data.audio_eq_hw_dac_iir_cfg_list_flash_save, cfg, sizeof(IIR_CFG_T));
 }
 
 IIR_CFG_T *app_eq_iir_cfg_user_data_get(void)
 {
-	return &user_flash_externsion.ui_data.eq_iir_cfg;
+	return user_flash_externsion.ui_data.audio_eq_hw_dac_iir_cfg_list_flash_save;
 }
 
 void app_ota_reboot_data_default(void)
@@ -192,7 +202,7 @@ static void nv_userdata_flash_get(void)
 #endif
 		}
 	}
-	DUMP8("%02x", &user_flash_externsion, sizeof(user_flash_externsion));
+	DUMP8("%02x ", &user_flash_externsion, sizeof(user_flash_externsion));
 }
 
 void nv_userdata_init(void)
@@ -221,7 +231,7 @@ void nv_userdata_init(void)
 	nv_userdata_flash_get();
 
 	TRACE(1,"[USER][USER_FLASH]----->user_flash_data_printf start!!!!");
-	DUMP8("%02x", (uint8_t *)&user_flash_externsion, 100);
+	DUMP8("%02x ", (uint8_t *)&user_flash_externsion, 100);
 	TRACE(1,"[USER][USER_FLASH] ----->user_flash_data_printf end!!!!");
 }
 
@@ -238,6 +248,8 @@ void nv_userdata_flash_flush(void)
 	res2 = norflash_api_write(NORFLASH_API_MODULE_ID_USER_UI, (uint32_t)__user_ui_start, (const uint8_t *)&user_flash_externsion, sizeof(user_flash_ui), false);
 	TRACE(TR_LEVEL_DEBUG, "[USER][USER_FLASH] %s res1=%d ", __func__, res1);
 	TRACE(TR_LEVEL_DEBUG, "[USER][USER_FLASH] %s res2=%d ", __func__, res2);
+
+	DUMP8("%02x ", (uint8_t *)&user_flash_externsion, 100);
 
 	pmu_flash_read_config();
 	user_flash_externsion_config.need_update = false;
@@ -270,6 +282,7 @@ void user_flash_data_update(bool force_flash)
 
 void nv_userdata_reset(void)
 {
+	TRACE(0, "nv_userdata_reset");
 	user_flash_externsion.ui_data.DateValid = 0x00;
 }
 

@@ -309,23 +309,25 @@ const FIR_CFG_T * const audio_eq_hw_fir_cfg_list[EQ_HW_FIR_LIST_NUM]={
 };
 
 //hardware dac iir eq
-const IIR_CFG_T audio_eq_hw_dac_iir_cfg = {
+IIR_CFG_T audio_eq_hw_dac_iir_cfg = {
     .gain0 = 0,
     .gain1 = 0,
-    .num = 8,
+    .num = 10,
     .param = {
-        {IIR_TYPE_PEAK, 0,   1000.0,   0.7},
-        {IIR_TYPE_PEAK, 0,   1000.0,   0.7},
-        {IIR_TYPE_PEAK, 0,   1000.0,   0.7},
-        {IIR_TYPE_PEAK, 0,   1000.0,   0.7},
-        {IIR_TYPE_PEAK, 0,   1000.0,   0.7},
-        {IIR_TYPE_PEAK, 0,   1000.0,   0.7},
-        {IIR_TYPE_PEAK, 0,   1000.0,   0.7},
-        {IIR_TYPE_PEAK, 0,   1000.0,   0.7},
+        {IIR_TYPE_PEAK, 0.0,  31,   1.0},
+        {IIR_TYPE_PEAK, 0.0,  62,   1.0},
+        {IIR_TYPE_PEAK, 0.0, 125,   1.0},
+        {IIR_TYPE_PEAK, 0.0, 250,   1.0},
+        {IIR_TYPE_PEAK, 0.0, 500,   1.0},
+        {IIR_TYPE_PEAK, 0.0, 1000,  1.0},
+        {IIR_TYPE_PEAK, 0.0, 2000,  1.0},
+        {IIR_TYPE_PEAK, 0.0, 4000,  1.0},
+        {IIR_TYPE_PEAK, 0.0, 8000,  1.0},
+        {IIR_TYPE_PEAK, 0.0, 16000, 1.0},
     }
 };
 
-const IIR_CFG_T * const POSSIBLY_UNUSED audio_eq_hw_dac_iir_cfg_list[EQ_HW_DAC_IIR_LIST_NUM]={
+IIR_CFG_T * audio_eq_hw_dac_iir_cfg_list[EQ_HW_DAC_IIR_LIST_NUM]={
     &audio_eq_hw_dac_iir_cfg,
 };
 
@@ -397,22 +399,4 @@ const ReverbConfig audio_reverb_cfg = {
     .bypass = 0,
     .high_pass_f0 = 100,
     .gain = 0,
-};
-
-const IIR_CFG_T audio_eq_user_defualt = {
-    .gain0 = 0,
-    .gain1 = 0,
-    .num = 10,
-    .param = {
-        {IIR_TYPE_PEAK, 0.0,  31,   1.0},
-        {IIR_TYPE_PEAK, 0.0,  62,   1.0},
-        {IIR_TYPE_PEAK, 0.0, 125,   1.0},
-        {IIR_TYPE_PEAK, 0.0, 250,   1.0},
-        {IIR_TYPE_PEAK, 0.0, 500,   1.0},
-        {IIR_TYPE_PEAK, 0.0, 1000,  1.0},
-        {IIR_TYPE_PEAK, 0.0, 2000,  1.0},
-        {IIR_TYPE_PEAK, 0.0, 4000,  1.0},
-        {IIR_TYPE_PEAK, 0.0, 8000,  1.0},
-        {IIR_TYPE_PEAK, 0.0, 16000, 1.0},
-    }
 };

@@ -27,11 +27,10 @@
 #include "app_battery.h"
 #include "pmu.h"
 #include "ota_bes.h"
-//#include "app_ibrt_customif_ui.h"
+#include "user_flash.h"
 #if defined(IBRT_CORE_V2_ENABLE)
 #include "app_tws_ibrt_conn_api.h"
 #endif
-//#include "app_ibrt_if.h"
 #include "app_ibrt_nvrecord.h"
 #include "app_bt_cmd.h"
 
@@ -675,8 +674,7 @@ POSSIBLY_UNUSED static void user_box_uart_data_handle(uint8_t *buf, uint8_t len)
 
                 break;
             case BOX_UART_TWS_PAIR:
-               // user_box_enter_bt_pair_event(NULL,NULL);
-                //app_ibrt_start_power_on_tws_pairing();
+                nv_userdata_reset();
                 user_box_clear_all_pair_event(NULL, NULL);
                 hal_sw_bootmode_set(HAL_SW_BOOTMODE_REBOOT_TWS_ON);
                 app_reset();

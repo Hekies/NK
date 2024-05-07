@@ -28,7 +28,7 @@ typedef struct
 	uint32_t right_longpress_repeat; //保存app设置的右耳持续长按
 	/**********************************************/
 
-	IIR_CFG_T eq_iir_cfg; //EQ配置
+	IIR_CFG_T audio_eq_hw_dac_iir_cfg_list_flash_save[EQ_HW_DAC_IIR_LIST_NUM]; //EQ配置
 
 	uint8_t user_ota_reboot;
 	battery_info_s battery_store;

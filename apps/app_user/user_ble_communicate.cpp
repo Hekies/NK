@@ -27,7 +27,7 @@
 
 user_ble_cmd_rsp_s ble_cmd_rsp;
 
-extern uint32_t bt_audio_set_eq(AUDIO_EQ_TYPE_T audio_eq_type,uint8_t index);
+extern void bt_audio_updata_eq(uint8_t index);
 
 static void UserAcknowledgeFromDeviceResponse(uint8_t *data, uint16_t len, user_ble_status ble_status)
 {
@@ -1131,7 +1131,6 @@ static void UserGraphicEqualizerOperation_6_Response(uint8_t *data)
     sendBuff[USER_BLE_IND_DATA0] = 6;
     sendBuff[USER_BLE_IND_DATA1] = 0x0a;
 
-    // Creative_App_Get_All_Freq_Gain();
     for(uint8_t index = 0, tmp = 0; index < (uint8_t)cfg->num; index++)
     {
         all_eq_bands = Creative_App_Get_Single_Freq_Gain(index);
@@ -1142,7 +1141,7 @@ static void UserGraphicEqualizerOperation_6_Response(uint8_t *data)
         sendBuff[USER_BLE_IND_DATA2 + (tmp++)] = *(ptr + 2);
         sendBuff[USER_BLE_IND_DATA2 + (tmp++)] = *(ptr + 3);
     }
-    DUMP8("%02x", sendBuff, lenSend);
+    DUMP8("%02x ", sendBuff, lenSend);
     app_datapath_server_send_data_via_notification(sendBuff, lenSend);
 }
 
@@ -1164,11 +1163,11 @@ static void UserGraphicEqualizerOperation_7_Response(uint8_t *data)
     app_gain = *ptr;
 
     ble_cmd_rsp.ble_status = Creative_App_Set_Single_Freq_Gain(band_index, app_gain);
-    bt_audio_set_eq(AUDIO_EQ_TYPE_HW_DAC_IIR, 0);
     if(data[10] == 0x01)
     {
         nv_userdata_flash_flush();
     }
+    bt_audio_updata_eq(0);
     UserAcknowledgeFromDeviceResponse(data, ACK_DATA_LEN, ble_cmd_rsp.ble_status);
 }
 
@@ -1231,6 +1230,7 @@ static void UserGraphicEqualizerOperation_8_Response(uint8_t *data, uint16_t len
         ble_cmd_rsp.ble_status = Creative_App_Set_Single_Freq_Gain(band_index, app_gain);
     }
     nv_userdata_flash_flush();
+    bt_audio_updata_eq(0);
     UserAcknowledgeFromDeviceResponse(data, ACK_DATA_LEN, ble_cmd_rsp.ble_status);
 }
 

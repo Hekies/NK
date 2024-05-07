@@ -22,6 +22,8 @@
 #include "audio_process.h"
 #include "creative_app.h"
 
+extern IIR_CFG_T * audio_eq_hw_dac_iir_cfg_list[EQ_HW_DAC_IIR_LIST_NUM];
+
 static uint32_t g_left_double_click = 0; // 固件的左边双击键值
 int Honor_set_left_double_click(uint32_t value)
 {
@@ -240,7 +242,7 @@ uint8_t WearSdkPropertySetUint32(unsigned int serviceIndex, uint32_t propertyInd
 float Creative_App_Get_Single_Freq_Gain(uint8_t freq_point)
 {
     IIR_CFG_T *cfg = app_eq_iir_cfg_user_data_get();
-    for(int index = 0; index < (int)cfg->num; index++)
+    for(int index = 0; index < (uint8_t)cfg->num; index++)
     {
         if(index != freq_point)
         {
@@ -256,5 +258,11 @@ user_ble_status Creative_App_Set_Single_Freq_Gain(uint8_t freq_point, float gain
     IIR_CFG_T *cfg = app_eq_iir_cfg_user_data_get();
     cfg->param[freq_point].gain = gain;
     app_eq_iir_cfg_user_data_set(cfg);
+
+    for(uint8_t i = 0; i < audio_eq_hw_dac_iir_cfg_list[0]->num; i++)
+    {
+        audio_eq_hw_dac_iir_cfg_list[0]->param[i].fc = user_flash_externsion.ui_data.audio_eq_hw_dac_iir_cfg_list_flash_save->param[i].fc;
+        audio_eq_hw_dac_iir_cfg_list[0]->param[i].gain = user_flash_externsion.ui_data.audio_eq_hw_dac_iir_cfg_list_flash_save->param[i].gain;
+    }
     return BLE_STATUS_GENERAL_SUCCESS;
 }
