@@ -1373,12 +1373,12 @@ static void user_audio_prompt_set(uint8_t onoff)
     if(0x01 == onoff)
     {
         user_ibrt_struct.user_audio_prompt = true;
-        app_ibrt_customif_action_status_send(NULL, SYNC_USER_AUIO_PROMPT);
+        // app_ibrt_customif_action_status_send(NULL, SYNC_USER_AUIO_PROMPT);
     }
     else
     {
         user_ibrt_struct.user_audio_prompt = false;
-        app_ibrt_customif_action_status_send(NULL, SYNC_USER_AUIO_PROMPT);
+        // app_ibrt_customif_action_status_send(NULL, SYNC_USER_AUIO_PROMPT);
     }
 }
 

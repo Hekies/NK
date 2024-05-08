@@ -65,6 +65,7 @@
 #include "user_key.h"
 #include "creative_app.h"
 #include "earbud_ux_api.h"
+#include "user_ble.h"
 /*********************external function declaration*************************/
 #if defined(ANC_APP)
 extern "C" int32_t app_anc_tws_sync_change(uint8_t *buf, uint32_t len);
@@ -387,6 +388,7 @@ static void app_ibrt_codec_user_info_sync_handler(uint16_t rsp_seq, uint8_t *p_b
 void app_ibrt_customif_action_status_send_hander(uint16_t rsp_seq, uint8_t *p_buff, uint16_t length);
 void app_ibrt_customif_led_status_send_handler(uint16_t rsp_seq, uint8_t *p_buff, uint16_t length);
 void app_ibrt_gamemode_sync_receive_handler(uint16_t rsp_seq, uint8_t *p_buff, uint16_t length);
+void app_app_cmd_send_sync_handle(uint16_t rsp_seq, uint8_t *p_buff, uint16_t length);
 static const app_tws_cmd_instance_t g_ibrt_custom_cmd_handler_table[]=
 {
 #ifdef GFPS_ENABLED
@@ -585,6 +587,12 @@ static const app_tws_cmd_instance_t g_ibrt_custom_cmd_handler_table[]=
         APP_IBRT_CUSTOM_CMD_GAMEMODE_SYNC,                 "TWS_CMD_GAME_MODE",
         app_ibrt_gamemode_cmd_send,
         app_ibrt_gamemode_sync_receive_handler,             0,
+        app_ibrt_custom_cmd_rsp_timeout_handler_null,   app_ibrt_custom_cmd_rsp_handler_null
+    },
+    {
+        APP_IBRT_APP_CMD_SYNC,                              "APP_CMD_SYNC",
+        app_app_cmd_send,
+        app_app_cmd_send_sync_handle,             0,
         app_ibrt_custom_cmd_rsp_timeout_handler_null,   app_ibrt_custom_cmd_rsp_handler_null
     },
 };
@@ -855,8 +863,23 @@ void app_ibrt_gamemode_sync_receive_handler(uint16_t rsp_seq, uint8_t *p_buff, u
     }
     TRACE(0,"%s  mode: %d music:0 game:1", __func__, user_ibrt_struct.music_or_game);
 }
-
-
+void app_app_cmd_send(uint8_t *p_buff, uint16_t length)
+{
+    TRACE(1,"%s", __func__);
+    if(app_tws_ibrt_tws_link_connected())
+    {
+        app_ibrt_send_cmd_without_rsp(APP_IBRT_APP_CMD_SYNC, p_buff, length);
+    }
+    else
+    {
+        TRACE(0, "%s TWS_NOT_LINK----------->ERROR!!!", __func__);
+    }
+}
+void app_app_cmd_send_sync_handle(uint16_t rsp_seq, uint8_t *p_buff, uint16_t length)
+{
+    TRACE(1,"%s", __func__);
+    user_ble_received_data_handle((uint8_t *)p_buff, length);
+}
 #if defined(CUSTOM_BITRATE) && !defined(FREEMAN_ENABLED_STERO)
 #include "nvrecord_extension.h"
 extern void a2dp_avdtpcodec_aac_user_configure_set(uint32_t bitrate,uint8_t user_configure);

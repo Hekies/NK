@@ -224,11 +224,11 @@ uint8_t WearSdkPropertySetUint32(unsigned int serviceIndex, uint32_t propertyInd
         TRACE(0, "[%s][%d|0x%02x]", __func__, __LINE__, app_tws_get_ibrt_role(&curr_device->remote));
         if(IBRT_MASTER == app_tws_get_ibrt_role(&curr_device->remote))
 		{
-			unsigned int buff[3] = {0};
-			buff[0] = serviceIndex;
-			buff[1] = propertyIndex;
-			buff[2] = valueUint32;
-			app_ibrt_customif_action_status_send((uint8_t *)buff, SYNC_WEARSDK_PROPERTY);
+			// unsigned int buff[3] = {0};
+			// buff[0] = serviceIndex;
+			// buff[1] = propertyIndex;
+			// buff[2] = valueUint32;
+			// app_ibrt_customif_action_status_send((uint8_t *)buff, SYNC_WEARSDK_PROPERTY);
 		}
 		
         g_devCtrlNumberTypeArrayAll[index].setPropFunc(valueUint32);

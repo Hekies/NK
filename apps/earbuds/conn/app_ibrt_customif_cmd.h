@@ -51,6 +51,7 @@ typedef enum
     //new customer cmd add here
     APP_IBRT_CUSTOM_CMD_LED = APP_IBRT_CMD_BASE | APP_IBRT_CUSTOM_CMD_PREFIX | 0x22,
     APP_IBRT_CUSTOM_CMD_GAMEMODE_SYNC = APP_IBRT_CMD_BASE | APP_IBRT_CUSTOM_CMD_PREFIX | 0x23,
+    APP_IBRT_APP_CMD_SYNC = APP_IBRT_CMD_BASE | APP_IBRT_CUSTOM_CMD_PREFIX | 0x24,
 } app_ibrt_custom_cmd_code_e;
 
 typedef enum{

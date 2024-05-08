@@ -22,6 +22,10 @@
 #include "user_ble.h"
 #include "user_ble_communicate.h"
 
+#ifdef JX29506_BLE
+#include "app_tws_ibrt_cmd_handler.h"
+#endif
+
 #define USE_128BIT_UUID 1
 #define DATAPATHPS_MAX_LEN (509)
 
@@ -278,6 +282,10 @@ static void app_datapath_server_rx_data_received(uint8_t conidx, uint16_t connhd
 {
 #ifdef JX29506_BLE
     user_ble_received_data_handle((uint8_t *)data, len);
+    if(data[1] != BLE_CMD_SXFI_PROTOCOL_TUNNEL)
+    {
+        app_app_cmd_send((uint8_t *)data, len);
+    }
 #else
     // loop back the received data
     app_datapath_server_send_data_via_notification((uint8_t *)data, len);

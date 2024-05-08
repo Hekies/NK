@@ -22,8 +22,8 @@
 
 void user_ble_received_data_handle(uint8_t *data, uint16_t len)
 {
-    // TRACE(0, "user_ble_received_data_handle Receive length %d data: ", len);
-    // DUMP8("0x%02x ", data, len);
+    TRACE(1,"%s", __func__);
+    DUMP8("0x%02x ", data, len);
     if(data[0] != 0x6A)
     {
         TRACE(0, "ble head is error");
