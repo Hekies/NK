@@ -215,6 +215,7 @@ static void app_datapath_server_connected(uint8_t conidx, uint16_t connhdl)
         dp_event_callback(DP_CONN_DONE, (ble_if_app_dp_param_u *)&conidx);
     }
 #ifdef JX29506_BLE
+    user_ibrt_struct.datapath_link_flag = 1;
     ble_cmd_rsp.bt_fearure_control_cb = 1;
     app_state_handle_start(APP_STATE_BT_FEATURE_CONTROL_id);
 #endif
@@ -240,6 +241,11 @@ static void app_datapath_server_disconnected(uint8_t conidx, uint16_t connhdl)
     {
         dp_event_callback(DP_DISCONN_DONE, (ble_if_app_dp_param_u *)&conidx);
     }
+#ifdef JX29506_BLE
+    user_ibrt_struct.datapath_link_flag = 0;
+    TRACE(1,"%s costomble open",__func__);
+    app_ble_start_three_adv_test();
+#endif
 }
 
 static void app_datapath_server_tx_ccc_changed(uint8_t conidx, uint16_t connhdl, bool notify_enabled)

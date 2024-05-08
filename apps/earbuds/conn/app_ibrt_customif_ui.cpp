@@ -498,10 +498,10 @@ void app_ibrt_customif_tws_on_acl_state_changed(ibrt_conn_tws_conn_state_event *
         case IBRT_CONN_ACL_CONNECTED:
             break;
         case IBRT_CONN_ACL_PROFILES_CONNECTED:
-            if(app_ibrt_if_is_ui_master())
-            {
-                app_ble_start_three_adv_test();
-            }
+            // if(!app_ibrt_if_is_ui_slave())
+            // {
+            //     app_ble_start_three_adv_test();
+            // }
             user_tws_connect_event();
             user_tws_sync_game_mode();
             break;
@@ -517,6 +517,14 @@ void app_ibrt_customif_tws_on_acl_state_changed(ibrt_conn_tws_conn_state_event *
     if (client_cb && client_cb->ibrt_tws_acl_state_changed) {
         client_cb->ibrt_tws_acl_state_changed(state, reason_code);
     }
+#ifdef JX29506_BLE
+    //tws状态改变时更新左右耳机活动状态
+    if ((state->state.acl_state == IBRT_CONN_ACL_CONNECTED) || (state->state.acl_state == IBRT_CONN_ACL_DISCONNECTED))
+    {
+        ble_cmd_rsp.bt_fearure_control_cb = 1;
+        app_state_handle_start(APP_STATE_BT_FEATURE_CONTROL_id);
+    }
+#endif
 }
 
 void app_ibrt_customif_on_mobile_acl_state_changed(const bt_bdaddr_t *addr, ibrt_mobile_conn_state_event *state, uint8_t reason_code)
@@ -592,10 +600,18 @@ void app_ibrt_customif_on_mobile_acl_state_changed(const bt_bdaddr_t *addr, ibrt
         client_cb->ibrt_mobile_acl_state_changed(addr, state, reason_code);
     }
 #ifdef JX29506_BLE
-    if ((state->state.acl_state == IBRT_CONN_ACL_CONNECTED) || (state->state.acl_state == IBRT_CONN_ACL_DISCONNECTED))
+    //连接手机后开启广播
+    TWS_UI_ROLE_E local_role = app_ui_get_current_role();
+    if(state->state.acl_state == IBRT_CONN_ACL_CONNECTED)
     {
-        ble_cmd_rsp.bt_fearure_control_cb = 1;
-        app_state_handle_start(APP_STATE_BT_FEATURE_CONTROL_id);
+       if(TWS_UI_SLAVE != local_role)
+        {
+            TRACE(1, "%s costomble open",__func__);
+            app_ble_start_three_adv_test();
+        }else{
+            TRACE(1, "%s costomble close",__func__);
+            user_set_ble_adv(false);
+        }
     }
 #endif
 
@@ -1518,20 +1534,36 @@ void app_ibrt_customif_get_tws_side_handler(APP_TWS_SIDE_T* twsSide)
 void app_ibrt_customif_tws_ui_role_updated(uint8_t newRole)
 {
     TRACE(0, "app_ibrt_customif_tws_ui_role_updated");
-    ibrt_mobile_info_t *p_mobile_info = app_ibrt_conn_get_mobile_info_ext();
+    // ibrt_mobile_info_t *p_mobile_info = app_ibrt_conn_get_mobile_info_ext();
     app_ibrt_middleware_ui_role_updated_handler(newRole);
 
     // to add custom implementation here
-    if((TWS_UI_MASTER == newRole && app_tws_ibrt_mobile_link_connected(&p_mobile_info->mobile_addr)) || TWS_UI_UNKNOWN == newRole)
+    // if((TWS_UI_MASTER == newRole && app_tws_ibrt_mobile_link_connected(&p_mobile_info->mobile_addr)) || TWS_UI_UNKNOWN == newRole)
+    // {
+    //     TRACE(0, "app_ibrt_customif_tws_ui_role_updated %d", newRole);
+    //     app_ble_start_three_adv_test();
+    // }
+    // else
+    // {
+    //     TRACE(0, "app_ibrt_customif_tws_ui_role_updated %d", newRole);
+    //     user_set_ble_adv(false);
+    // }
+
+    //未连接APP时主从切换不会开关广播
+    if(user_ibrt_struct.datapath_link_flag != 1)
     {
-        TRACE(0, "app_ibrt_customif_tws_ui_role_updated %d", newRole);
-        app_ble_start_three_adv_test();
+        if(TWS_UI_SLAVE == newRole)
+        {
+            TRACE(0, "app_ibrt_customif_tws_ui_role_updated %d costomble close", newRole);
+            user_set_ble_adv(false);
+        }
+        if(TWS_UI_MASTER == newRole)
+        {
+            TRACE(0, "app_ibrt_customif_tws_ui_role_updated %d costomble open", newRole);
+            app_ble_start_three_adv_test();
+        }
     }
-    else
-    {
-        TRACE(0, "app_ibrt_customif_tws_ui_role_updated %d", newRole);
-        user_set_ble_adv(false);
-    }
+    
 }
 
 bool app_ibrt_customif_disallow_pagescan()

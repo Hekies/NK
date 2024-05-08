@@ -210,6 +210,7 @@ void user_box_close_box_event(APP_KEY_STATUS *status, void *param)
     }
 
     user_ibrt_struct.open_box_recconnect_flag = false;
+    TRACE(1, "%s costomble close",__func__);
     user_set_ble_adv(false);
     if(app_status_indication_get() != APP_STATUS_INDICATION_POWEROFF)
     {

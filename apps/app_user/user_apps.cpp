@@ -128,6 +128,7 @@ void user_app_init(void)
 	user_ibrt_struct.earbud_battery_pd_flag = false;
 	user_ibrt_struct.music_or_game = MUSIC_MODE;
 	user_ibrt_struct.user_audio_prompt = true;
+	user_ibrt_struct.datapath_link_flag = 0;
 	//user_battery_charge_init();
 	
 	const struct HAL_IOMUX_PIN_FUNCTION_MAP PGIO_OUT_0 = {
@@ -739,7 +740,7 @@ void user_close_ble(void)
 		if(T1s_count == 0)
 		{
 			T1s_count = 1;
-			TRACE(0, "user_close_ble");
+			TRACE(1, "%s costomble close",__func__);
 			user_set_ble_adv(false);
 		}
 	}
