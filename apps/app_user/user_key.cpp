@@ -66,42 +66,42 @@ const user_key_cfg g_user_key_default_cfg = {
     /* ************** single mode************** */
     //left val, rsp
     0, 0, // click
-    KEY_PLAY_PAUSE | KEY_ANSWER, 1, // double click
-    KEY_VOICE_ASSIST, 1, // triple click
+    KEY_PLAY_PAUSE | KEY_ANSWER | KEY_HUNG_UP | KEY_DIAL_HUNG_UP | KEY_3WAY_INCALLING_RESERVE_ANSWER, 1, // double click
+    KEY_VOICE_ASSIST | KEY_3WAY_INCALLING_HUNGUP_ANSWER | KEY_3WAY_CALLING_SWITCH_OVER, 1, // triple click
     0, 0, // ultra click
     0, 0, // five click
-    KEY_RESIST_ANSWER  | KEY_DIAL_HUNG_UP | KEY_HUNG_UP, 1, // long press
+    KEY_RESIST_ANSWER | KEY_3WAY_INCALLING_RESERVE_HUNG_UP, 1, // long press
     0, 0, // long long press
     KEY_VOLUME_DOWN, 1, // repeat press
 
     //right val, rsp
     0, 0, // click
-    KEY_PLAY_PAUSE | KEY_ANSWER | KEY_HUNG_UP, 1, // double click
-    0, 1, // triple click
+    KEY_PLAY_PAUSE | KEY_ANSWER | KEY_HUNG_UP | KEY_DIAL_HUNG_UP | KEY_3WAY_INCALLING_RESERVE_ANSWER, 1, // double click
+    KEY_3WAY_INCALLING_HUNGUP_ANSWER | KEY_3WAY_CALLING_SWITCH_OVER, 1, // triple click
     0, 0, // ultra click
     0, 0, // five click
-    KEY_RESIST_ANSWER  | KEY_DIAL_HUNG_UP | KEY_HUNG_UP, 1, // long press
+    KEY_RESIST_ANSWER | KEY_3WAY_INCALLING_RESERVE_HUNG_UP, 1, // long press
     0, 0, // long long press
     KEY_VOLUME_UP, 1, // repeat press
 
     /* ************** tws mode************** */
     //left val, rsp
     0, 0, // click
-    KEY_PLAY_PAUSE | KEY_ANSWER, 1, // double click
-    KEY_VOICE_ASSIST, 1, // triple click
+    KEY_PLAY_PAUSE | KEY_ANSWER | KEY_HUNG_UP | KEY_DIAL_HUNG_UP | KEY_3WAY_INCALLING_RESERVE_ANSWER, 1, // double click
+    KEY_VOICE_ASSIST | KEY_3WAY_INCALLING_HUNGUP_ANSWER | KEY_3WAY_CALLING_SWITCH_OVER, 1, // triple click
     0, 0, // ultra click
     0, 0, // five click
-    KEY_RESIST_ANSWER  | KEY_DIAL_HUNG_UP | KEY_HUNG_UP, 1, // long press
+    KEY_RESIST_ANSWER | KEY_3WAY_INCALLING_RESERVE_HUNG_UP, 1, // long press
     0, 0, // long long press
     KEY_VOLUME_DOWN, 1, // repeat press
 
     //right val, rsp
-    KEY_ANSWER | KEY_PLAY_PAUSE , 1, // click
-    KEY_NEXT_MUSIC | KEY_ANSWER | KEY_HUNG_UP, 1, // double click
-    0, 0, // triple click
+    0, 0, // click
+    KEY_PLAY_PAUSE | KEY_ANSWER | KEY_HUNG_UP | KEY_DIAL_HUNG_UP | KEY_3WAY_INCALLING_RESERVE_ANSWER, 1, // double click
+    KEY_3WAY_INCALLING_HUNGUP_ANSWER | KEY_3WAY_CALLING_SWITCH_OVER, 1, // triple click
     0, 0, // ultra click
     0, 0, // five click
-    KEY_RESIST_ANSWER  | KEY_DIAL_HUNG_UP | KEY_HUNG_UP, 1, // long press
+    KEY_RESIST_ANSWER | KEY_3WAY_INCALLING_RESERVE_HUNG_UP, 1, // long press
     0, 0, // long long press
     KEY_VOLUME_UP, 1, // repeat press
 };
@@ -223,10 +223,10 @@ static uint32_t user_key_honor_longpress_repeat_val_to_key_val(uint32_t val)
 void user_key_honor_set_left_double(uint32_t val)
 {
 	uint32_t key_val = 0x0;
-	g_user_key_cfg.ear_mode[0].ear_role[0].key_attr[KEY_DOUBLECLICK_EVENT].key_val &= 0x00;
-	g_user_key_cfg.ear_mode[1].ear_role[0].key_attr[KEY_DOUBLECLICK_EVENT].key_val &= 0x00;
+	g_user_key_cfg.ear_mode[0].ear_role[0].key_attr[KEY_DOUBLECLICK_EVENT].key_val &= KEY_ANSWER | KEY_HUNG_UP | KEY_DIAL_HUNG_UP | KEY_3WAY_INCALLING_RESERVE_ANSWER;
+	g_user_key_cfg.ear_mode[1].ear_role[0].key_attr[KEY_DOUBLECLICK_EVENT].key_val &= KEY_ANSWER | KEY_HUNG_UP | KEY_DIAL_HUNG_UP | KEY_3WAY_INCALLING_RESERVE_ANSWER;
 	key_val = user_key_honor_double_val_to_key_val(val);
-    TRACE(0, "user_key_honor_set_left_double %d", key_val);
+    TRACE(0, "user_key_honor_set_left_double 0x%08x", key_val);
 	g_user_key_cfg.ear_mode[0].ear_role[0].key_attr[KEY_DOUBLECLICK_EVENT].key_val |= key_val;
 	g_user_key_cfg.ear_mode[1].ear_role[0].key_attr[KEY_DOUBLECLICK_EVENT].key_val |= key_val;
     TRACE(0, "user_key_honor_set_left_double %d", g_user_key_cfg.ear_mode[0].ear_role[0].key_attr[KEY_DOUBLECLICK_EVENT].key_val);
@@ -236,8 +236,8 @@ void user_key_honor_set_left_double(uint32_t val)
 void user_key_honor_set_right_double(uint32_t val)
 {
 	uint32_t key_val = 0x0;
-	g_user_key_cfg.ear_mode[0].ear_role[1].key_attr[KEY_DOUBLECLICK_EVENT].key_val &= 0x00;
-	g_user_key_cfg.ear_mode[1].ear_role[1].key_attr[KEY_DOUBLECLICK_EVENT].key_val &= 0x00;
+	g_user_key_cfg.ear_mode[0].ear_role[1].key_attr[KEY_DOUBLECLICK_EVENT].key_val &= KEY_ANSWER | KEY_HUNG_UP | KEY_DIAL_HUNG_UP | KEY_3WAY_INCALLING_RESERVE_ANSWER;
+	g_user_key_cfg.ear_mode[1].ear_role[1].key_attr[KEY_DOUBLECLICK_EVENT].key_val &= KEY_ANSWER | KEY_HUNG_UP | KEY_DIAL_HUNG_UP | KEY_3WAY_INCALLING_RESERVE_ANSWER;
 	key_val = user_key_honor_double_val_to_key_val(val);
     TRACE(0, "user_key_honor_set_right_double %d", key_val);
 	g_user_key_cfg.ear_mode[0].ear_role[1].key_attr[KEY_DOUBLECLICK_EVENT].key_val |= key_val;
@@ -247,8 +247,8 @@ void user_key_honor_set_right_double(uint32_t val)
 void user_key_honor_set_left_triple(uint32_t val)
 {
 	uint32_t key_val = 0x0;
-	g_user_key_cfg.ear_mode[0].ear_role[0].key_attr[KEY_TRIPLECLICK_EVENT].key_val &= 0x0;
-	g_user_key_cfg.ear_mode[1].ear_role[0].key_attr[KEY_TRIPLECLICK_EVENT].key_val &= 0x0;
+	g_user_key_cfg.ear_mode[0].ear_role[0].key_attr[KEY_TRIPLECLICK_EVENT].key_val &= KEY_3WAY_INCALLING_HUNGUP_ANSWER | KEY_3WAY_CALLING_SWITCH_OVER;
+	g_user_key_cfg.ear_mode[1].ear_role[0].key_attr[KEY_TRIPLECLICK_EVENT].key_val &= KEY_3WAY_INCALLING_HUNGUP_ANSWER | KEY_3WAY_CALLING_SWITCH_OVER;
 	key_val = user_key_honor_triple_val_to_key_val(val);
     TRACE(0, "user_key_honor_set_left_triple %d", key_val);
 	g_user_key_cfg.ear_mode[0].ear_role[0].key_attr[KEY_TRIPLECLICK_EVENT].key_val |= key_val;
@@ -258,8 +258,8 @@ void user_key_honor_set_left_triple(uint32_t val)
 void user_key_honor_set_right_triple(uint32_t val)
 {
 	uint32_t key_val = 0x0;
-	g_user_key_cfg.ear_mode[0].ear_role[1].key_attr[KEY_TRIPLECLICK_EVENT].key_val &= 0x0;
-	g_user_key_cfg.ear_mode[1].ear_role[1].key_attr[KEY_TRIPLECLICK_EVENT].key_val &= 0x0;
+	g_user_key_cfg.ear_mode[0].ear_role[1].key_attr[KEY_TRIPLECLICK_EVENT].key_val &= KEY_3WAY_INCALLING_HUNGUP_ANSWER | KEY_3WAY_CALLING_SWITCH_OVER;
+	g_user_key_cfg.ear_mode[1].ear_role[1].key_attr[KEY_TRIPLECLICK_EVENT].key_val &= KEY_3WAY_INCALLING_HUNGUP_ANSWER | KEY_3WAY_CALLING_SWITCH_OVER;
 	key_val = user_key_honor_triple_val_to_key_val(val);
     TRACE(0, "user_key_honor_set_right_triple %d", key_val);
 	g_user_key_cfg.ear_mode[0].ear_role[1].key_attr[KEY_TRIPLECLICK_EVENT].key_val |= key_val;
@@ -447,9 +447,9 @@ static int user_key_func_play_proc(uint32_t key_func_info)
     int ret = 0;
 	POSSIBLY_UNUSED struct BT_DEVICE_T* a2dp_device = app_bt_get_device(app_bt_audio_get_curr_a2dp_device());
     TRACE(0, "[%s]play_func:0x%08x", __func__, key_func_info);
-    uint32_t play_func = key_func_info & 0x6FFFF;
+    uint32_t play_func = key_func_info & 0xF0FF;
     TRACE(0, "play_func:0x%08x", play_func);
-    switch(key_func_info) {
+    switch(play_func) {
         case KEY_PLAY_PAUSE:
             if(a2dp_device && (a2dp_device->a2dp_play_pause_flag == 0)){
                 a2dp_handleKey(AVRCP_KEY_PLAY);
@@ -457,29 +457,27 @@ static int user_key_func_play_proc(uint32_t key_func_info)
                 a2dp_handleKey(AVRCP_KEY_PAUSE);
             }
             break;
-        case KEY_NEXT_MUSIC:
-            a2dp_handleKey(AVRCP_KEY_FORWARD);
-            break;
         case KEY_LAST_MUSIC:
             a2dp_handleKey(AVRCP_KEY_BACKWARD);
             break;
-		case KEY_MUSIC_GAME:
-			if(user_ibrt_struct.music_or_game == MUSIC_MODE)
-            {
-                user_switch_game_mode();
-            }else if(user_ibrt_struct.music_or_game == GAME_MODE)
-			{
-                user_switch_normal_mode();
-			}
+        case KEY_NEXT_MUSIC:
+            a2dp_handleKey(AVRCP_KEY_FORWARD);
             break;
-        case KEY_VOLUME_UP://0x00000008
-			TRACE(0, "KEY_VOLUME_UP!");
-			app_audio_control_streaming_volume_up();
-			break;
         case KEY_VOLUME_DOWN:
 			TRACE(0, "KEY_VOLUME_DOWN!");
 			app_audio_control_streaming_volume_down();
 			break;
+        case KEY_VOLUME_UP:
+			TRACE(0, "KEY_VOLUME_UP!");
+			app_audio_control_streaming_volume_up();
+			break;
+		case KEY_MUSIC_GAME:
+			if(user_ibrt_struct.music_or_game == MUSIC_MODE){
+                user_switch_game_mode();
+            }else if(user_ibrt_struct.music_or_game == GAME_MODE){
+                user_switch_normal_mode();
+			}
+            break;
         default:
             TRACE(0, "PLAY FUNC NOT FOUND!");
             ret = -1;
@@ -491,40 +489,41 @@ static int user_key_func_play_proc(uint32_t key_func_info)
 
 static void  user_key_func_call_proc(HFCALL_MACHINE_ENUM hfcall_machine, u32 key_func_info)
 {
-	TRACE(0, "call play_func:0x%08x", key_func_info);
+	TRACE(0, "call play_func:0x%08x call_state[%d]", key_func_info, hfcall_machine);
     switch(hfcall_machine)
     {
         case HFCALL_MACHINE_CURRENT_INCOMMING:
+        case HFCALL_MACHINE_CURRENT_INCOMMING_ANOTHER_IDLE:
             if (key_func_info & KEY_RESIST_ANSWER) {
                 hfp_handle_key(HFP_KEY_HANGUP_CALL);
-
             } else if (key_func_info & KEY_ANSWER) {
                 hfp_handle_key(HFP_KEY_ANSWER_CALL);
             }
             break;
         case HFCALL_MACHINE_CURRENT_OUTGOING:
+        case HFCALL_MACHINE_CURRENT_OUTGOING_ANOTHER_IDLE:
             if (key_func_info & KEY_DIAL_HUNG_UP) {
                 hfp_handle_key(HFP_KEY_HANGUP_CALL);
             }
             break;
         case HFCALL_MACHINE_CURRENT_CALLING:
+        case HFCALL_MACHINE_CURRENT_CALLING_ANOTHER_IDLE:
+        case HFCALL_MACHINE_CURRENT_3WAY_HOLD_CALLING_ANOTHER_IDLE:
+        case HFCALL_MACHINE_CURRENT_3WAY_HOLD_CALLING:
 			if (key_func_info & KEY_HUNG_UP) {
                 hfp_handle_key(HFP_KEY_HANGUP_CALL);
+            } else if (key_func_info & KEY_3WAY_CALLING_SWITCH_OVER) {
+                hfp_handle_key(HFP_KEY_THREEWAY_HOLD_AND_ANSWER);
             }
             break;
         case HFCALL_MACHINE_CURRENT_3WAY_INCOMMING:
-        //case HFCALL_MACHINE_CURRENT_3WAY_INCOMMING_OTHER_CASE:
+        case HFCALL_MACHINE_CURRENT_3WAY_INCOMMING_ANOTHER_IDLE:
             if (key_func_info & KEY_3WAY_INCALLING_RESERVE_ANSWER) {
                 hfp_handle_key(HFP_KEY_THREEWAY_HOLD_AND_ANSWER);
             } else if (key_func_info & KEY_3WAY_INCALLING_RESERVE_HUNG_UP) {
                 hfp_handle_key(HFP_KEY_THREEWAY_HOLD_REL_INCOMING);
-            }
-            break;
-        case HFCALL_MACHINE_CURRENT_3WAY_HOLD_CALLING:
-            if (key_func_info & KEY_3WAY_CALLING_HUNG_UP_SWITCH_OVER) {
+            } else if (key_func_info & KEY_3WAY_INCALLING_HUNGUP_ANSWER) {
                 hfp_handle_key(HFP_KEY_THREEWAY_HANGUP_AND_ANSWER);
-            } else if (key_func_info & KEY_3WAY_CALLING_SWITCH_OVER) {
-                hfp_handle_key(HFP_KEY_THREEWAY_HOLD_AND_ANSWER);
             }
             break;
         default:
