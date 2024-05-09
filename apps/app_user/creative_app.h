@@ -86,12 +86,12 @@ typedef enum {
 } WearSdkPublicErrcode;
 
 typedef enum {
-	WEARSDK_DOUBLE_VOICE = 0x00000020,		// 唤醒语音助手
-	WEARSDK_DOUBLE_PLAY_PAUSE = 0x00000002, // 音乐/播放暂停
+    WEARSDK_DOUBLE_NONE = 0x00000001,       // 按键无功能
+    WEARSDK_DOUBLE_PLAY_PAUSE = 0x00000002, // 音乐/播放暂停
     WEARSDK_DOUBLE_BACK_SONG = 0x00000004,  // 上一曲
 	WEARSDK_DOUBLE_NEXT_SONG = 0x00000008,  // 下一曲
+	WEARSDK_DOUBLE_VOICE = 0x00000020,		// 唤醒语音助手
     WEARSDK_DOUBLE_GAME_NOMAL = 0x00004000, // 游戏/普通模式
-	WEARSDK_DOUBLE_NONE = 0x00000001,       // 按键无功能
 } WearSdkKeyDouble;
 
 typedef enum {

@@ -77,7 +77,7 @@ const user_key_cfg g_user_key_default_cfg = {
     //right val, rsp
     0, 0, // click
     KEY_PLAY_PAUSE | KEY_ANSWER | KEY_HUNG_UP | KEY_DIAL_HUNG_UP | KEY_3WAY_INCALLING_RESERVE_ANSWER, 1, // double click
-    KEY_3WAY_INCALLING_HUNGUP_ANSWER | KEY_3WAY_CALLING_SWITCH_OVER, 1, // triple click
+    KEY_NEXT_MUSIC | KEY_3WAY_INCALLING_HUNGUP_ANSWER | KEY_3WAY_CALLING_SWITCH_OVER, 1, // triple click
     0, 0, // ultra click
     0, 0, // five click
     KEY_RESIST_ANSWER | KEY_3WAY_INCALLING_RESERVE_HUNG_UP, 1, // long press
@@ -98,7 +98,7 @@ const user_key_cfg g_user_key_default_cfg = {
     //right val, rsp
     0, 0, // click
     KEY_PLAY_PAUSE | KEY_ANSWER | KEY_HUNG_UP | KEY_DIAL_HUNG_UP | KEY_3WAY_INCALLING_RESERVE_ANSWER, 1, // double click
-    KEY_3WAY_INCALLING_HUNGUP_ANSWER | KEY_3WAY_CALLING_SWITCH_OVER, 1, // triple click
+    KEY_NEXT_MUSIC | KEY_3WAY_INCALLING_HUNGUP_ANSWER | KEY_3WAY_CALLING_SWITCH_OVER, 1, // triple click
     0, 0, // ultra click
     0, 0, // five click
     KEY_RESIST_ANSWER | KEY_3WAY_INCALLING_RESERVE_HUNG_UP, 1, // long press
@@ -140,7 +140,7 @@ void app_tws_ibrt_key_search_ui(APP_KEY_STATUS *status, void *param)
 static uint32_t user_key_honor_double_val_to_key_val(uint32_t val)
 {
 	uint32_t key_val = 0x0;
-	TRACE(1,"honor_double:%d", val);
+	TRACE(1,"honor_double:0x%08x", val);
 	switch (val) {
 		case WEARSDK_DOUBLE_NONE:
 			key_val |= KEY_FUNC_INVALID;
@@ -446,32 +446,39 @@ static int user_key_func_play_proc(uint32_t key_func_info)
 {
     int ret = 0;
 	POSSIBLY_UNUSED struct BT_DEVICE_T* a2dp_device = app_bt_get_device(app_bt_audio_get_curr_a2dp_device());
-    TRACE(0, "[%s]play_func:0x%08x", __func__, key_func_info);
-    uint32_t play_func = key_func_info & 0xF0FF;
+    uint32_t play_func = key_func_info & 0xf0ff;
     TRACE(0, "play_func:0x%08x", play_func);
     switch(play_func) {
         case KEY_PLAY_PAUSE:
+        case (KEY_PLAY_PAUSE | KEY_FUNC_AVRCP_OFFSET)://0x00001002
+        case (KEY_PLAY_PAUSE | KEY_FUNC_TRIPLE_AVRCP_OFFSET)://0x00006002
             if(a2dp_device && (a2dp_device->a2dp_play_pause_flag == 0)){
                 a2dp_handleKey(AVRCP_KEY_PLAY);
             }else{
                 a2dp_handleKey(AVRCP_KEY_PAUSE);
             }
             break;
-        case KEY_LAST_MUSIC:
+        case KEY_LAST_MUSIC://0x00000004
+        case (KEY_LAST_MUSIC | KEY_FUNC_AVRCP_OFFSET)://0x00001004
+        case (KEY_LAST_MUSIC | KEY_FUNC_TRIPLE_AVRCP_OFFSET)://0x00006004
             a2dp_handleKey(AVRCP_KEY_BACKWARD);
             break;
         case KEY_NEXT_MUSIC:
+        case (KEY_NEXT_MUSIC | KEY_FUNC_AVRCP_OFFSET):
+        case (KEY_NEXT_MUSIC | KEY_FUNC_TRIPLE_AVRCP_OFFSET)://0x00000008
             a2dp_handleKey(AVRCP_KEY_FORWARD);
             break;
-        case KEY_VOLUME_DOWN:
+        case KEY_VOLUME_DOWN://0x00000040
 			TRACE(0, "KEY_VOLUME_DOWN!");
 			app_audio_control_streaming_volume_down();
 			break;
-        case KEY_VOLUME_UP:
+        case KEY_VOLUME_UP://0x00000080
 			TRACE(0, "KEY_VOLUME_UP!");
 			app_audio_control_streaming_volume_up();
 			break;
-		case KEY_MUSIC_GAME:
+        case KEY_MUSIC_GAME://0x00004000
+		case (KEY_MUSIC_GAME | KEY_FUNC_LOW_LATENCY_OFFSET)://0x00005000
+        case (KEY_MUSIC_GAME | KEY_FUNC_TRIPLE_LOW_LATENCY_OFFSET)://0x00006000
 			if(user_ibrt_struct.music_or_game == MUSIC_MODE){
                 user_switch_game_mode();
             }else if(user_ibrt_struct.music_or_game == GAME_MODE){
@@ -535,7 +542,6 @@ static void user_key_func_voice_proc(void)
 {
     HFCALL_MACHINE_ENUM hfcall_machine = app_get_hfcall_machine();
 
-    TRACE(0, "bt_key_handle_func_tripleclick");
     TRACE(0, "hfcall_machine:%d---open_siri_flag:%d", hfcall_machine, open_siri_flag);
 
     if(hfcall_machine == HFCALL_MACHINE_CURRENT_IDLE 
@@ -553,7 +559,7 @@ void user_key_func_proc(bool is_right_ear, key_event key_reg_event, uint32_t key
     HFCALL_MACHINE_ENUM hfcall_machine = app_get_hfcall_machine();
     TRACE(0,"%s enter...hfcall_machine %d, key_func_info 0x%08x",__func__, hfcall_machine, key_func_info);
 
-    if(hfcall_machine == HFCALL_MACHINE_CURRENT_IDLE || hfcall_machine == HFCALL_MACHINE_CURRENT_IDLE_ANOTHER_IDLE)
+    if(hfcall_machine == HFCALL_MACHINE_CURRENT_IDLE || hfcall_machine == HFCALL_MACHINE_CURRENT_IDLE_ANOTHER_IDLE || hfcall_machine == HFCALL_MACHINE_NUM)
     {
 		ret = user_key_func_play_proc(key_func_info); //音乐场景
 		if ((ret != 0) && (key_func_info & KEY_VOICE_ASSIST))
