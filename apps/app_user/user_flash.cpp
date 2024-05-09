@@ -142,7 +142,7 @@ static void app_eq_user_data_default(void)
 
 void app_eq_iir_cfg_user_data_set(IIR_CFG_T *cfg)
 {
-	TRACE(TR_LEVEL_DEBUG, "app_eq_iir_cfg_user_data_set");
+	// TRACE(TR_LEVEL_DEBUG, "app_eq_iir_cfg_user_data_set");
 	memcpy(user_flash_externsion.ui_data.audio_eq_hw_dac_iir_cfg_list_flash_save, cfg, sizeof(IIR_CFG_T));
 }
 
