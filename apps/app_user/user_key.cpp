@@ -494,9 +494,27 @@ static int user_key_func_play_proc(uint32_t key_func_info)
     return ret;
 }
 
-static void  user_key_func_call_proc(HFCALL_MACHINE_ENUM hfcall_machine, u32 key_func_info)
+static void user_key_func_call_change_volume(u32 key_func_info)
+{
+    TRACE(0, "user_key_func_call_change_volume:0x%08x", key_func_info);
+    switch(key_func_info)
+    {
+        case KEY_VOLUME_DOWN://0x00000040
+			TRACE(0, "KEY_VOLUME_DOWN!");
+			app_audio_control_streaming_volume_down();
+			break;
+        case KEY_VOLUME_UP://0x00000080
+			TRACE(0, "KEY_VOLUME_UP!");
+			app_audio_control_streaming_volume_up();
+			break;
+        default: break;
+    }
+}
+
+static void user_key_func_call_proc(HFCALL_MACHINE_ENUM hfcall_machine, u32 key_func_info)
 {
 	TRACE(0, "call play_func:0x%08x call_state[%d]", key_func_info, hfcall_machine);
+    user_key_func_call_change_volume(key_func_info);
     switch(hfcall_machine)
     {
         case HFCALL_MACHINE_CURRENT_INCOMMING:
