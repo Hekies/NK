@@ -1215,20 +1215,20 @@ static void UserGraphicEqualizerOperation_8_Response(uint8_t *data, uint16_t len
     for(index = 0; index < total_num_bands; index++)
     {
         band_index = data[6 + (tmp++)];
-        TRACE(TR_LEVEL_DEBUG, "band_index:%d", band_index);
+        // TRACE(TR_LEVEL_DEBUG, "band_index:%d", band_index);
         band_level_0 = data[6 + (tmp++)];
-        TRACE(TR_LEVEL_DEBUG, "band_level_0:%d", band_level_0);
+        // TRACE(TR_LEVEL_DEBUG, "band_level_0:%d", band_level_0);
         band_level_1 = data[6 + (tmp++)];
-        TRACE(TR_LEVEL_DEBUG, "band_level_1:%d", band_level_1);
+        // TRACE(TR_LEVEL_DEBUG, "band_level_1:%d", band_level_1);
         band_level_2 = data[6 + (tmp++)];
-        TRACE(TR_LEVEL_DEBUG, "band_level_2:%d", band_level_2);
+        // TRACE(TR_LEVEL_DEBUG, "band_level_2:%d", band_level_2);
         band_level_3 = data[6 + (tmp++)];
-        TRACE(TR_LEVEL_DEBUG, "band_level_3:%d", band_level_3);
+        // TRACE(TR_LEVEL_DEBUG, "band_level_3:%d", band_level_3);
 
         gain = (unsigned int)band_level_3 << 24 | (unsigned int)band_level_2 << 16 | (unsigned int)band_level_1 << 8 | (unsigned int)band_level_0;
         ptr = (float *)&gain;
         app_gain = *ptr;
-        TRACE(TR_LEVEL_DEBUG, "band_index:%d,app_gain:%lf", band_index, (double)app_gain);
+        // TRACE(TR_LEVEL_DEBUG, "band_index:%d,app_gain:%lf", band_index, (double)app_gain);
         ble_cmd_rsp.ble_status = Creative_App_Set_Single_Freq_Gain(band_index, app_gain);
     }
     nv_userdata_flash_flush();
