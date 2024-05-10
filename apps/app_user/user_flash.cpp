@@ -16,6 +16,8 @@
 #include "iir_process.h"
 #include "crc16_c.h"
 
+#define APP_USER_FLASH_TRACE(s,...) TRACE(s, ##__VA_ARGS__)
+
 typedef struct
 {
     bool need_update;
@@ -30,19 +32,75 @@ extern IIR_CFG_T audio_eq_hw_dac_iir_cfg;
 
 user_flash_ui user_flash_externsion;
 
-void app_battery_user_data_init(void)
+void app_ota_reboot_data_default(void)
 {
-	memcpy(&charging_info, &(user_flash_externsion.ui_data.battery_store), sizeof(battery_info_s));
+	// APP_USER_FLASH_TRACE(TR_LEVEL_DEBUG, "app_ota_reboot_data_default");
+	user_flash_externsion.ui_data.user_ota_reboot = false;
+}
+
+uint8_t app_get_user_ota_reboot(void)
+{
+	return user_flash_externsion.ui_data.user_ota_reboot;
+}
+
+bool app_ota_reboot_set(uint8_t reboot)
+{
+	uint32_t lock;
+	lock = int_lock_global();
+	user_flash_externsion.ui_data.user_ota_reboot = reboot;
+	int_unlock_global(lock);
+	APP_USER_FLASH_TRACE(TR_LEVEL_DEBUG,"app_ota_reboot_set:%d",user_flash_externsion.ui_data.user_ota_reboot);
+	return true;
+}
+
+void app_user_flash_peer_tws_address_default(void)
+{
+	// uint8_t user_flash_peer_addr[6] = app_user_flash_get_peer_tws_address();
+}
+
+void app_user_flash_set_peer_tws_address(uint8_t *bt_mac_addr)
+{
+    memcpy(user_flash_externsion.ui_data.peer_tws_address, bt_mac_addr, 6);
+	DUMP8("%02x ", user_flash_externsion.ui_data.peer_tws_address, 6);
+}
+
+void app_user_flash_get_peer_tws_address(uint8_t *bt_mac_addr)
+{
+	memcpy(bt_mac_addr, user_flash_externsion.ui_data.peer_tws_address, 6);
+}
+
+bool app_user_flash_if_peer_tws_address_valid(void)
+{
+	APP_USER_FLASH_TRACE(TR_LEVEL_DEBUG, "app_user_flash_if_peer_tws_address_valid");
+    uint8_t btAddr[6] = {0};
+    app_user_flash_get_peer_tws_address(btAddr);
+	DUMP8("%02x ",(uint8_t *)&btAddr, 6);
+    if(0x00 == btAddr[0] && 0x00 == btAddr[1] && 0x00 == btAddr[2] &&
+		0x00 == btAddr[3] && 0x00 == btAddr[4] && 0x00 == btAddr[5])
+    {
+		APP_USER_FLASH_TRACE(TR_LEVEL_DEBUG, "app_user_flash_if_peer_tws_address_invalid 0xff");
+		return false;
+    }
+       
+    if(0xff == btAddr[0] && 0xff == btAddr[1] && 0xff == btAddr[2] &&
+		0xff == btAddr[3] && 0xff == btAddr[4] && 0xff == btAddr[5])
+    {
+		APP_USER_FLASH_TRACE(TR_LEVEL_DEBUG, "app_user_flash_if_peer_tws_address_invalid 0x00");
+		return false;
+    }
+
+    return true;
 }
 
 static void app_battery_user_data_default(void)
 {
-	TRACE(TR_LEVEL_DEBUG, "app_battery_user_data_default");
+	APP_USER_FLASH_TRACE(TR_LEVEL_DEBUG, "app_battery_user_data_default");
 	user_flash_externsion.ui_data.battery_store.charge_level_run = 0xff;
+	user_flash_externsion.ui_data.battery_store.battery_report_level = 0x0a;
 	user_flash_externsion.ui_data.battery_store.discharging_level = 0x0a;
 	user_flash_externsion.ui_data.battery_store.charging_level = 0x0a;
-	user_flash_externsion.ui_data.battery_store.battery_report_level = 0x0a;
 	memcpy(&charging_info, &(user_flash_externsion.ui_data.battery_store), sizeof(battery_info_s));
+	DUMP8("%02x ", &(user_flash_externsion.ui_data.battery_store), sizeof(battery_info_s));
 }
 
 static bool app_battery_user_data_write(void)
@@ -57,19 +115,19 @@ static bool app_battery_user_data_write(void)
 
 static void app_keyinfo_user_data_default(void)
 {
-	TRACE(0, "rewrite default key data");
+	APP_USER_FLASH_TRACE(TR_LEVEL_DEBUG, "rewrite default key data");
 	//创新app默认数据DateValid
 	user_flash_externsion.ui_data.left_double = WEARSDK_DOUBLE_PLAY_PAUSE;
 	user_flash_externsion.ui_data.right_double = WEARSDK_DOUBLE_PLAY_PAUSE;
-	TRACE(0, "%s LB=%d RB=%d", __func__, user_flash_externsion.ui_data.left_double, user_flash_externsion.ui_data.right_double);
+	APP_USER_FLASH_TRACE(TR_LEVEL_DEBUG, "%s LB=%d RB=%d", __func__, user_flash_externsion.ui_data.left_double, user_flash_externsion.ui_data.right_double);
 
 	user_flash_externsion.ui_data.left_triple = WEARSDK_TRIPLE_VOICE;
 	user_flash_externsion.ui_data.right_triple = WEARSDK_TRIPLE_NEXT_SONG;
-	TRACE(0, "%s LT=%d RT=%d", __func__, user_flash_externsion.ui_data.left_triple, user_flash_externsion.ui_data.right_triple);
+	APP_USER_FLASH_TRACE(TR_LEVEL_DEBUG, "%s LT=%d RT=%d", __func__, user_flash_externsion.ui_data.left_triple, user_flash_externsion.ui_data.right_triple);
 
 	user_flash_externsion.ui_data.left_longpress_repeat = WEARSDK_LONGPRESS_REPEAT_VOLUME_DOWN;
 	user_flash_externsion.ui_data.right_longpress_repeat = WEARSDK_LONGPRESS_REPEAT_VOLUME_UP;
-	TRACE(0, "%s LL=%d RL=%d", __func__, user_flash_externsion.ui_data.left_longpress_repeat, user_flash_externsion.ui_data.right_longpress_repeat);
+	APP_USER_FLASH_TRACE(TR_LEVEL_DEBUG, "%s LL=%d RL=%d", __func__, user_flash_externsion.ui_data.left_longpress_repeat, user_flash_externsion.ui_data.right_longpress_repeat);
 
 	if(user_flash_externsion.ui_data.left_double != WEARSDK_DOUBLE_PLAY_PAUSE 
 		&& user_flash_externsion.ui_data.left_double != WEARSDK_DOUBLE_VOICE 
@@ -126,7 +184,7 @@ static void app_keyinfo_user_data_default(void)
 
 static void app_eq_user_data_default(void)
 {
-	TRACE(TR_LEVEL_DEBUG, "app_eq_user_data_default");
+	APP_USER_FLASH_TRACE(TR_LEVEL_DEBUG, "app_eq_user_data_default");
 	float fc_num[10] = {31.0, 62.0, 125.0, 250.0, 500.0, 1000.0, 2000.0, 4000.0, 8000.0, 16000.0};
 	user_flash_externsion.ui_data.audio_eq_hw_dac_iir_cfg_list_flash_save[0].gain0 = 0;
 	user_flash_externsion.ui_data.audio_eq_hw_dac_iir_cfg_list_flash_save[0].gain1 = 0;
@@ -142,37 +200,13 @@ static void app_eq_user_data_default(void)
 
 void app_eq_iir_cfg_user_data_set(IIR_CFG_T *cfg)
 {
-	// TRACE(TR_LEVEL_DEBUG, "app_eq_iir_cfg_user_data_set");
+	// APP_USER_FLASH_TRACE(TR_LEVEL_DEBUG, "app_eq_iir_cfg_user_data_set");
 	memcpy(user_flash_externsion.ui_data.audio_eq_hw_dac_iir_cfg_list_flash_save, cfg, sizeof(IIR_CFG_T));
 }
 
 IIR_CFG_T *app_eq_iir_cfg_user_data_get(void)
 {
 	return user_flash_externsion.ui_data.audio_eq_hw_dac_iir_cfg_list_flash_save;
-}
-
-void app_ota_reboot_data_default(void)
-{
-	TRACE(0, "app_ota_reboot_data_default");
-	uint32_t lock;
-	lock = int_lock_global();
-	user_flash_externsion.ui_data.user_ota_reboot = false;
-	int_unlock_global(lock);
-}
-
-uint8_t app_get_user_ota_reboot(void)
-{
-	return user_flash_externsion.ui_data.user_ota_reboot;
-}
-
-bool app_ota_reboot_set(uint8_t reboot)
-{
-	uint32_t lock;
-	lock = int_lock_global();
-	user_flash_externsion.ui_data.user_ota_reboot = reboot;
-	int_unlock_global(lock);
-	TRACE(1,"app_ota_reboot_set:%d",user_flash_externsion.ui_data.user_ota_reboot);
-	return true;
 }
 
 static void nv_userdata_flash_get(void)
@@ -186,20 +220,17 @@ static void nv_userdata_flash_get(void)
 							(uint8_t *)&user_flash_externsion,
 							sizeof(user_flash_ui));
 	int_unlock_global(lock);
-	TRACE(TR_LEVEL_DEBUG, "%s res=%d DateValid=%d", __func__, res, user_flash_externsion.ui_data.DateValid);
+	APP_USER_FLASH_TRACE(TR_LEVEL_DEBUG, "%s res=%d DateValid=%d", __func__, res, user_flash_externsion.ui_data.DateValid);
 	if(res == NORFLASH_API_OK)
 	{
 		if(user_flash_externsion.ui_data.DateValid != 0x01)
 		{
 			user_flash_externsion.ui_data.DateValid = 0x01;
-			app_battery_user_data_default();
+			app_ota_reboot_data_default();
+			app_user_flash_if_peer_tws_address_valid();
 			app_keyinfo_user_data_default();
 			app_eq_user_data_default();
-			app_ota_reboot_data_default();
-
-#ifdef MOD_USER_CRASH_REBOOT
-			app_reboot_user_data_init();
-#endif
+			app_battery_user_data_default();
 		}
 	}
 	DUMP8("%02x ", &user_flash_externsion, sizeof(user_flash_externsion));
@@ -230,9 +261,9 @@ void nv_userdata_init(void)
 
 	nv_userdata_flash_get();
 
-	TRACE(1,"[USER][USER_FLASH]----->user_flash_data_printf start!!!!");
+	APP_USER_FLASH_TRACE(TR_LEVEL_DEBUG,"[USER][USER_FLASH]----->user_flash_data_printf start!!!!");
 	DUMP8("%02x ", (uint8_t *)&user_flash_externsion, 100);
-	TRACE(1,"[USER][USER_FLASH] ----->user_flash_data_printf end!!!!");
+	APP_USER_FLASH_TRACE(TR_LEVEL_DEBUG,"[USER][USER_FLASH] ----->user_flash_data_printf end!!!!");
 }
 
 void nv_userdata_flash_flush(void)
@@ -246,8 +277,8 @@ void nv_userdata_flash_flush(void)
 
 	res1 = norflash_api_erase(NORFLASH_API_MODULE_ID_USER_UI, (uint32_t)__user_ui_start, USER_UI_SECTION_SIZE, false);
 	res2 = norflash_api_write(NORFLASH_API_MODULE_ID_USER_UI, (uint32_t)__user_ui_start, (const uint8_t *)&user_flash_externsion, sizeof(user_flash_ui), false);
-	TRACE(TR_LEVEL_DEBUG, "[USER][USER_FLASH] %s res1=%d ", __func__, res1);
-	TRACE(TR_LEVEL_DEBUG, "[USER][USER_FLASH] %s res2=%d ", __func__, res2);
+	APP_USER_FLASH_TRACE(TR_LEVEL_DEBUG, "[USER][USER_FLASH] %s res1=%d ", __func__, res1);
+	APP_USER_FLASH_TRACE(TR_LEVEL_DEBUG, "[USER][USER_FLASH] %s res2=%d ", __func__, res2);
 
 	DUMP8("%02x ", (uint8_t *)&user_flash_externsion, 100);
 
@@ -258,13 +289,10 @@ void nv_userdata_flash_flush(void)
 
 void user_flash_data_update(bool force_flash)
 {
-	TRACE(1,"[USER][USER_FLASH] %s force_flash[%d] ", __func__, force_flash);
+	APP_USER_FLASH_TRACE(TR_LEVEL_DEBUG,"[USER][USER_FLASH] %s force_flash[%d] ", __func__, force_flash);
 	if(force_flash)
 	{
 		app_battery_user_data_write();
-#ifdef MOD_USER_CRASH_REBOOT
-		app_reboot_user_data_write();
-#endif
 		nv_userdata_flash_flush();
 	}
 	else
@@ -272,9 +300,6 @@ void user_flash_data_update(bool force_flash)
 		if(user_flash_externsion_config.need_update)
 		{
 			app_battery_user_data_write();
-#ifdef MOD_USER_CRASH_REBOOT
-			app_reboot_user_data_write();
-#endif
 			nv_userdata_flash_flush();
 		}
 	}
@@ -282,26 +307,9 @@ void user_flash_data_update(bool force_flash)
 
 void nv_userdata_reset(void)
 {
-	TRACE(0, "nv_userdata_reset");
+	APP_USER_FLASH_TRACE(TR_LEVEL_DEBUG, "nv_userdata_reset");
 	user_flash_externsion.ui_data.DateValid = 0x00;
 }
-
-#ifdef MOD_USER_CRASH_REBOOT
-bool app_reboot_user_data_write(void)
-{
-	uint32_t lock;
-	lock = int_lock_global();
-	memcpy(&(user_flash_externsion.ui_data.reboot_params),&g_user_reboot_status ,sizeof(user_reboot_status_s));
-	user_flash_externsion_config.need_update = true;
-	int_unlock_global(lock);
-	return true;
-}
-
-void app_reboot_user_data_init(void)
-{
-	memcpy(&g_user_reboot_status,&(user_flash_externsion.ui_data.reboot_params),sizeof(user_reboot_status_s));	
-}
-#endif
 
 void nv_userdata_set_update(bool need_update)
 {
@@ -310,107 +318,73 @@ void nv_userdata_set_update(bool need_update)
 
 uint32_t nv_userdata_get_left_double(void)
 {
-	TRACE(TR_LEVEL_DEBUG, "%s %d", __func__, user_flash_externsion.ui_data.left_double);
+	APP_USER_FLASH_TRACE(TR_LEVEL_DEBUG, "%s %d", __func__, user_flash_externsion.ui_data.left_double);
 	return user_flash_externsion.ui_data.left_double;
 }
 
 void nv_userdata_set_left_double(uint32_t index)
 {
-	TRACE(TR_LEVEL_DEBUG, "%s, mode: %d", __func__, index);
+	APP_USER_FLASH_TRACE(TR_LEVEL_DEBUG, "%s, mode: %d", __func__, index);
 	user_flash_externsion.ui_data.left_double = index;
 }
 
 uint32_t nv_userdata_get_right_double(void)
 {
-	TRACE(TR_LEVEL_DEBUG, "%s %d", __func__, user_flash_externsion.ui_data.right_double);
+	APP_USER_FLASH_TRACE(TR_LEVEL_DEBUG, "%s %d", __func__, user_flash_externsion.ui_data.right_double);
 	return user_flash_externsion.ui_data.right_double;
 }
 
 void nv_userdata_set_right_double(uint32_t index)
 {
-	TRACE(TR_LEVEL_DEBUG, "%s, mode: %d", __func__, index);
+	APP_USER_FLASH_TRACE(TR_LEVEL_DEBUG, "%s, mode: %d", __func__, index);
 	user_flash_externsion.ui_data.right_double = index;
 }
 
 uint32_t nv_userdata_get_left_triple(void)
 {
-	TRACE(TR_LEVEL_DEBUG, "%s %d", __func__, user_flash_externsion.ui_data.left_triple);
+	APP_USER_FLASH_TRACE(TR_LEVEL_DEBUG, "%s %d", __func__, user_flash_externsion.ui_data.left_triple);
 	return user_flash_externsion.ui_data.left_triple;
 }
 
 void nv_userdata_set_left_triple(uint32_t index)
 {
-	TRACE(TR_LEVEL_DEBUG, "%s, mode: %d", __func__, index);
+	APP_USER_FLASH_TRACE(TR_LEVEL_DEBUG, "%s, mode: %d", __func__, index);
 	user_flash_externsion.ui_data.left_triple = index;
 }
 
 uint32_t nv_userdata_get_right_triple(void)
 {
-	TRACE(TR_LEVEL_DEBUG, "%s %d", __func__, user_flash_externsion.ui_data.right_triple);
+	APP_USER_FLASH_TRACE(TR_LEVEL_DEBUG, "%s %d", __func__, user_flash_externsion.ui_data.right_triple);
 	return user_flash_externsion.ui_data.right_triple;
 }
 
 void nv_userdata_set_right_triple(uint32_t index)
 {
-	TRACE(TR_LEVEL_DEBUG, "%s, mode: %d", __func__, index);
+	APP_USER_FLASH_TRACE(TR_LEVEL_DEBUG, "%s, mode: %d", __func__, index);
 	user_flash_externsion.ui_data.right_triple = index;
 }
 
 void nv_userdata_set_left_longpress_repeat(uint32_t index)
 {
-	TRACE(TR_LEVEL_DEBUG, "nv_userdata_set_left_longpress_repeat index: %d", index);
+	APP_USER_FLASH_TRACE(TR_LEVEL_DEBUG, "nv_userdata_set_left_longpress_repeat index: %d", index);
 	user_flash_externsion.ui_data.left_longpress_repeat = index;
 }
 
 uint8_t nv_userdata_get_left_longpress_repeat(void)
 {
-	TRACE(TR_LEVEL_DEBUG, "nv_userdata_get_left_longpress_repeat index:0x%08x", user_flash_externsion.ui_data.left_longpress_repeat);
+	APP_USER_FLASH_TRACE(TR_LEVEL_DEBUG, "nv_userdata_get_left_longpress_repeat index:0x%08x", user_flash_externsion.ui_data.left_longpress_repeat);
 	return user_flash_externsion.ui_data.left_longpress_repeat;
 }
 
 void nv_userdata_set_right_longpress_repeat(uint32_t index)
 {
-	TRACE(TR_LEVEL_DEBUG, "nv_userdata_set_right_longpress_repeat index: %d", index);
+	APP_USER_FLASH_TRACE(TR_LEVEL_DEBUG, "nv_userdata_set_right_longpress_repeat index: %d", index);
 	user_flash_externsion.ui_data.right_longpress_repeat = index;
 }
 
 uint8_t nv_userdata_get_right_longpress_repeat(void)
 {
-	TRACE(TR_LEVEL_DEBUG, "nv_userdata_get_right_longpress_repeat index:0x%08x", user_flash_externsion.ui_data.right_longpress_repeat);
+	APP_USER_FLASH_TRACE(TR_LEVEL_DEBUG, "nv_userdata_get_right_longpress_repeat index:0x%08x", user_flash_externsion.ui_data.right_longpress_repeat);
 	return user_flash_externsion.ui_data.right_longpress_repeat;
 }
-
-void app_user_flash_write_peer_tws_address(uint8_t *buf)
-{
-    memcpy(user_flash_externsion.ui_data.peer_tws_address, buf, 6);
-}
-
-void app_user_flash_get_peer_tws_address(uint8_t *buf)
-{
-	nv_userdata_flash_get();
-    memcpy(buf, user_flash_externsion.ui_data.peer_tws_address, 6);
-}
-
-bool app_user_flash_if_peer_tws_address_valid(void)
-{
-	TRACE(0,"%s",__func__);
-    uint8_t btAddr[6];
-    app_user_flash_get_peer_tws_address(btAddr);
-	DUMP8("%02x ",(uint8_t *)&btAddr, 6);
-    if(0x00 == btAddr[0] && 0x00 == btAddr[1] && 0x00 == btAddr[2] &&
-       0x00 == btAddr[3] && 0x00 == btAddr[4] && 0x00 == btAddr[5])
-    {
-        return false;
-    }
-       
-    if(0xff == btAddr[0] && 0xff == btAddr[1] && 0xff == btAddr[2] &&
-      0xff == btAddr[3] && 0xff == btAddr[4] && 0xff == btAddr[5])
-    {
-       return false;
-    }
-
-    return true;
-}
-
-
 #endif

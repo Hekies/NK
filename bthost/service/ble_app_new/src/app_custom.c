@@ -530,32 +530,31 @@ void app_ble_custom_init(void)
 void app_ble_start_three_adv_test(void)
 {
     // uint8_t adv_addr_set[6]  = {0x66, 0x34, 0x33, 0x23, 0x22, 0x11};
-    uint8_t *creative_ble_addr_0 = NULL;
-    uint8_t *creative_ble_addr_1 = NULL;
+    uint8_t *creative_ble_addr_0 = 0;
+    uint8_t creative_ble_addr_1[6] = {0};
     uint8_t adv_addr_set2[6] = {0x77, 0x34, 0x33, 0x23, 0x22, 0x11};
     // uint8_t adv_addr_set3[6] = {0x88, 0x34, 0x33, 0x23, 0x22, 0x11};
 
-    if(app_ibrt_middleware_is_right_side() == true)
-    {
+    if(app_ibrt_middleware_is_right_side() == true) {
         creative_ble_addr_0 = factory_section_get_bt_address();
         memcpy(adv_addr_set2, creative_ble_addr_0, sizeof(adv_addr_set2));
-    }
-    else
-    {
-        if(app_user_flash_if_peer_tws_address_valid() == true)
-        {
+        TRACE(TR_LEVEL_DEBUG, "app_ble_start_three_adv_test right side");
+        DUMP8("%02x ",(uint8_t *)&adv_addr_set2, 6);
+    }else{
+        if(app_user_flash_if_peer_tws_address_valid() == true) {
+            TRACE(TR_LEVEL_DEBUG, "app_ble_start_three_adv_test left side user right addr");
             app_user_flash_get_peer_tws_address(creative_ble_addr_1);
             memcpy(adv_addr_set2, creative_ble_addr_1, sizeof(adv_addr_set2));
-        }
-        else
-        {
+            DUMP8("%02x ",(uint8_t *)&adv_addr_set2, 6);
+        }else{
+            TRACE(TR_LEVEL_DEBUG, "app_ble_start_three_adv_test left side[%d]", __LINE__);
             creative_ble_addr_0 = factory_section_get_bt_address();
             memcpy(adv_addr_set2, creative_ble_addr_0, sizeof(adv_addr_set2));
+            DUMP8("%02x ",(uint8_t *)&adv_addr_set2, 6);
         }
     }
 
     adv_addr_set2[5] = 0xff;
-
 
     app_ble_custom_init();
     // app_ble_custom_adv_write_data(BLE_ADV_ACTIVITY_USER_0,

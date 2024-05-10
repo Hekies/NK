@@ -259,6 +259,12 @@ user_ble_status Creative_App_Set_Single_Freq_Gain(uint8_t freq_point, float gain
     cfg->param[freq_point].gain = gain;
     app_eq_iir_cfg_user_data_set(cfg);
 
+    if(audio_eq_hw_dac_iir_cfg_list[0]->num != 10)
+    {
+        TRACE(TR_LEVEL_DEBUG, "audio_eq_hw_dac_iir_cfg_list[0]->num ERROR");
+        return BLE_STATUS_GENERAL_FAILURE;
+    }
+
     for(uint8_t i = 0; i < audio_eq_hw_dac_iir_cfg_list[0]->num; i++)
     {
         audio_eq_hw_dac_iir_cfg_list[0]->param[i].fc = user_flash_externsion.ui_data.audio_eq_hw_dac_iir_cfg_list_flash_save->param[i].fc;

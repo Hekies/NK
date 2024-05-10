@@ -14,6 +14,8 @@ typedef struct
 {
 	uint8_t DateValid;
 
+	uint8_t user_ota_reboot;
+
 	//bt addr
 	uint8_t peer_tws_address[6];
 
@@ -24,17 +26,13 @@ typedef struct
 	uint32_t left_triple;	//保存app设置的左耳三击
 	uint32_t right_triple;  //保存app设置的右耳三击
 
-	// uint32_t left_longpress_2s;	//保存app设置的左耳长按2s
-	// uint32_t right_longpress_2s;//保存app设置的右耳长按2s
-
 	uint32_t left_longpress_repeat; //保存app设置的左耳持续长按
 	uint32_t right_longpress_repeat; //保存app设置的右耳持续长按
 	/**********************************************/
 
-	IIR_CFG_T audio_eq_hw_dac_iir_cfg_list_flash_save[EQ_HW_DAC_IIR_LIST_NUM]; //EQ配置
-
-	uint8_t user_ota_reboot;
 	battery_info_s battery_store;
+
+	IIR_CFG_T audio_eq_hw_dac_iir_cfg_list_flash_save[EQ_HW_DAC_IIR_LIST_NUM]; //EQ配置
 }user_record_ui;
 
 typedef union
@@ -58,11 +56,6 @@ void nv_userdata_set_update(bool need_update);
 
 void nv_userdata_reset(void);
 
-#ifdef MOD_USER_CRASH_REBOOT
-bool app_reboot_user_data_write(void);
-void app_reboot_user_data_init(void);
-#endif
-
 uint32_t nv_userdata_get_left_double(void);
 void nv_userdata_set_left_double(uint32_t index);
 
@@ -81,8 +74,8 @@ uint8_t nv_userdata_get_left_longpress_repeat(void);
 void nv_userdata_set_right_longpress_repeat(uint32_t index);
 uint8_t nv_userdata_get_right_longpress_repeat(void);
 
-void app_user_flash_write_peer_tws_address(uint8_t *buf);
-void app_user_flash_get_peer_tws_address(uint8_t *buf);
+void app_user_flash_set_peer_tws_address(uint8_t *bt_mac_addr);
+void app_user_flash_get_peer_tws_address(uint8_t *bt_mac_addr);
 bool app_user_flash_if_peer_tws_address_valid(void);
 
 extern user_flash_ui user_flash_externsion;
