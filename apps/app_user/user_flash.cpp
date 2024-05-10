@@ -198,6 +198,12 @@ void app_eq_user_data_default(void)
 	}
 }
 
+static void app_eq_user_graphic_equalizer_state_default(void)
+{
+	TRACE(TR_LEVEL_DEBUG, "app_eq_user_graphic_equalizer_state_init");
+	user_flash_externsion.ui_data.eq_hw_state = 0;
+}
+
 void app_eq_iir_cfg_user_data_set(IIR_CFG_T *cfg)
 {
 	// APP_USER_FLASH_TRACE(TR_LEVEL_DEBUG, "app_eq_iir_cfg_user_data_set");
@@ -229,6 +235,7 @@ static void nv_userdata_flash_get(void)
 			app_ota_reboot_data_default();
 			app_user_flash_if_peer_tws_address_valid();
 			app_keyinfo_user_data_default();
+			app_eq_user_graphic_equalizer_state_default();
 			app_eq_user_data_default();
 			app_battery_user_data_default();
 		}

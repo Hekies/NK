@@ -27,7 +27,44 @@
 
 user_ble_cmd_rsp_s ble_cmd_rsp;
 
+extern IIR_CFG_T * audio_eq_hw_dac_iir_cfg_list[EQ_HW_DAC_IIR_LIST_NUM];
 extern void bt_audio_updata_eq(uint8_t index);
+
+user_ble_status UserGraphicEqualizerOnOffGet(uint8_t current_user_eq, uint8_t *state)
+{
+	if(current_user_eq == 0) {
+		*state = user_flash_externsion.ui_data.eq_hw_state;
+	}else{
+		return BLE_STATUS_GENERAL_FAILURE;
+	}
+	return BLE_STATUS_GENERAL_SUCCESS;
+}
+
+user_ble_status UserGraphicEqualizerOnOffSet(uint8_t current_user_eq, uint8_t state)
+{
+    float fc_num[10] = {31.0, 62.0, 125.0, 250.0, 500.0, 1000.0, 2000.0, 4000.0, 8000.0, 16000.0};
+	if(current_user_eq == 0) {
+		user_flash_externsion.ui_data.eq_hw_state = state;
+	}else{
+		return BLE_STATUS_GENERAL_FAILURE;
+	}
+	if(state == 0)
+	{
+		audio_eq_hw_dac_iir_cfg_list[current_user_eq]->gain0 = 0;
+		audio_eq_hw_dac_iir_cfg_list[current_user_eq]->gain1 = 0;
+		audio_eq_hw_dac_iir_cfg_list[current_user_eq]->num = 10;
+		for(uint8_t k = 0; k < audio_eq_hw_dac_iir_cfg_list[current_user_eq]->num; k++)
+		{
+			audio_eq_hw_dac_iir_cfg_list[current_user_eq]->param[k].type = IIR_TYPE_PEAK;
+			audio_eq_hw_dac_iir_cfg_list[current_user_eq]->param[k].gain = 0;
+			audio_eq_hw_dac_iir_cfg_list[current_user_eq]->param[k].fc = fc_num[k];
+			audio_eq_hw_dac_iir_cfg_list[current_user_eq]->param[k].Q = 0;
+		}
+	}else{
+		return BLE_STATUS_GENERAL_FAILURE;
+	}
+	return BLE_STATUS_GENERAL_SUCCESS;
+}
 
 void UserAcknowledgeFromDeviceResponse(uint8_t *data, uint16_t len, user_ble_status ble_status)
 {

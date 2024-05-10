@@ -18,6 +18,8 @@ typedef struct
 
 	//bt addr
 	uint8_t peer_tws_address[6];
+	//EQ
+	uint8_t eq_hw_state;
 
 	/*********保存 creative app的设置********************/
 	uint32_t left_double;	//保存app设置的左耳双击
