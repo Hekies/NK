@@ -282,9 +282,9 @@ void app_state_bt_feature_control_cb(void)
     FeatureMask |= (0x00000001);//Battery Status Query
     FeatureMask |= (0x00000001 << 1);//Gesture Control
     FeatureMask |= (0x00000001 << 2);//Graphic Equalizer
-    FeatureMask |= (0x00000001 << 3);//Noise Control
+    // FeatureMask |= (0x00000001 << 3);//Noise Control
     FeatureMask |= (0x00000001 << 4);//Low Latency Mode
-    FeatureMask |= (0x00000001 << 5);//Volume Control
+    // FeatureMask |= (0x00000001 << 5);//Volume Control
 
     if(app_tws_ibrt_tws_link_connected())
     {
