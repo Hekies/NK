@@ -46,4 +46,5 @@ subdir-ccflags-y += -Iservices/ux/common/ibrt/ibrt_middleware/inc \
 					-Ibthost/service/ble_app_new/inc \
 					-Iservices/audio_process \
 					-Iutils/crc16 \
-					-Iutils/hsm
+					-Iutils/hsm \
+					-Iapps/main

@@ -103,6 +103,9 @@ typedef enum
 typedef struct
 {
     uint8_t bt_fearure_control_cb;
+    uint8_t GraphicEqualizerFlag;
+    uint8_t AudioPromptFlag;
+    uint8_t LowLatencyFlag;
     user_ble_status ble_status;
     uint8_t nt_manual;
 }user_ble_cmd_rsp_s;
@@ -126,6 +129,10 @@ int user_lowlatency_mode_get(uint8_t *valuePtr);
 
 void UserAcknowledgeFromDeviceResponse(uint8_t *data, uint16_t len, user_ble_status ble_status);
 
+void user_audio_prompt_set(uint8_t onoff);
+
+user_ble_status UserGraphicEqualizerOnOffGet(uint8_t current_user_eq, uint8_t *state);
+user_ble_status UserGraphicEqualizerOnOffSet(uint8_t current_user_eq, uint8_t state);
 #ifdef __cplusplus
 }
 #endif

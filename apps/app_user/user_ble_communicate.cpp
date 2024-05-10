@@ -1004,14 +1004,7 @@ static void UserGraphicEqualizerOperation_2_Response(uint8_t *data)
     uint8_t sendBuff[lenSend] = {0};
     uint8_t current_eq_state = 0;
 
-    if(audio_eq_get_onoff())
-    {
-        current_eq_state = 1;
-    }
-    else
-    {
-        current_eq_state = 0;
-    }
+    UserGraphicEqualizerOnOffGet(0, &current_eq_state);
 
     sendBuff[USER_BLE_IND_HEAD] = USER_BLE_HEAD;
     sendBuff[USER_BLE_IND_CMD] = data[USER_BLE_IND_CMD];
@@ -1367,7 +1360,7 @@ static void UserAudioPromptOperation_0_Response(uint8_t *data)
     app_datapath_server_send_data_via_notification(sendBuff, lenSend);
 }
 
-static void user_audio_prompt_set(uint8_t onoff)
+void user_audio_prompt_set(uint8_t onoff)
 {
     TRACE(0, "%s %d", __func__, onoff);
     if(0x01 == onoff)
@@ -1454,11 +1447,28 @@ void UserBluetoothSinkResponse(uint8_t *data)
 extern int app_reset(void);
 void UserFactoryResetResponse(uint8_t *data)
 {
-    uint8_t eq_off_req[6] = {0x6A, 0x44, 0x02, 0x00, 0x02, 0x00};
-    app_datapath_server_send_data_via_notification(eq_off_req, 6);
-    nv_userdata_reset();
-    hal_sw_bootmode_set(HAL_SW_BOOTMODE_REBOOT_TWS_ON);
-    app_reset();
+    // uint8_t eq_off_req[6] = {0x6A, 0x44, 0x02, 0x00, 0x02, 0x00};
+    // app_datapath_server_send_data_via_notification(eq_off_req, 6);
+    // nv_userdata_reset();
+    // hal_sw_bootmode_set(HAL_SW_BOOTMODE_REBOOT_TWS_ON);
+    // app_reset();
+    TRACE(1, "%s",__func__);
+    ble_cmd_rsp.GraphicEqualizerFlag = 1;
+    ble_cmd_rsp.AudioPromptFlag = 1;
+    ble_cmd_rsp.LowLatencyFlag = 1;
+
+   //EQ OFF
+   UserGraphicEqualizerOnOffSet(0, 0);
+ 
+    // nv_userdata_reset();
+    app_keyinfo_user_data_default();
+	app_eq_user_data_default();
+
+    user_audio_prompt_set(1);
+    user_lowlatency_mode_set(0);
+
+    nv_userdata_flash_flush();
+    app_state_handle_start(APP_STATE_HANDLE_FACTORY_RESET_id);
 }
 
 void UserBleSifiProtocolTunnelResponse(uint8_t *data, uint16_t len)

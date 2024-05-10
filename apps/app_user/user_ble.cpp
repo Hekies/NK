@@ -8,6 +8,9 @@
 #include "app_tws_ibrt.h"
 #include "app_ibrt_middleware.h"
 #include "ble_datapath.h"
+#include "apps.h"
+#include "user_flash.h"
+#include "hal_bootmode.h"
 #ifdef JX29506_BLE
 
 #define BLE_CMD_MAX_PAYLOAD_SIZE_LENGTH 4
@@ -172,6 +175,7 @@ typedef struct
 APP_STATE_STRUCT app_state_array[] =
 {
     INIT_APP_STATE(APP_STATE_BT_FEATURE_CONTROL_id, unen, 0, Cnt_time, app_state_bt_feature_control_cb),
+    INIT_APP_STATE(APP_STATE_HANDLE_FACTORY_RESET_id, unen, 0, Cnt_time, app_state_factory_reset_cb),
 };
 void app_state_handle_stop(uint8_t timer_id)
 {
@@ -205,9 +209,11 @@ void app_state_check(void)
     APP_STATE_STRUCT *timer = app_state_array;
     unsigned int i;
 
-    if((timer[APP_STATE_BT_FEATURE_CONTROL_id].timer_en == 0))
+    if((timer[APP_STATE_BT_FEATURE_CONTROL_id].timer_en == 0) && \
+    (timer[APP_STATE_HANDLE_FACTORY_RESET_id].timer_en == 0))
     {
         timer[APP_STATE_BT_FEATURE_CONTROL_id].timer_count = 0;
+        timer[APP_STATE_HANDLE_FACTORY_RESET_id].timer_count = 0;
         user_state_stop_time();
         return;
     }
@@ -321,4 +327,66 @@ void app_state_bt_feature_control_cb(void)
         TRACE(1,"%s bt_fearure_control_cb failfure",__func__);
     }
 }
+
+
+void app_state_factory_reset_cb(void)
+{
+    uint8_t FactorySet[5] = {0x6A,0x9B,0x01,0x00,0x01};
+    uint8_t GraphicEqualizer_req[6] = {0x6A,0x44,0x02,0x00,0x02,0x00};
+    uint8_t AudioPrompt_req[6] = {0x6A,0x48,0x02,0x00,0x00,0x01};
+    uint8_t LowLatency_req[6] = {0x6A,0x46,0x02,0x00,0x00,0x00};
+    APP_STATE_STRUCT *timer = app_state_array;
+
+    TRACE(1,"%s",__func__);
+    uint8_t lowlatency_mode = 0;
+    user_lowlatency_mode_get(&lowlatency_mode);
+    
+    uint8_t app_eq_state = 0;
+    uint8_t j = 0;
+    UserGraphicEqualizerOnOffGet(0, &app_eq_state);
+    if(app_eq_state == 0)
+    {
+        for(j = 0; j < 10; j++)
+		{
+			if(user_flash_externsion.ui_data.audio_eq_hw_dac_iir_cfg_list_flash_save[0].param[j].gain != 0)
+            {
+               break; 
+            }
+		}
+    }
+    TRACE(1,"%s j:%d",__func__,j);
+    if(j >= 10 && ble_cmd_rsp.GraphicEqualizerFlag == 1)
+    {
+        app_datapath_server_send_data_via_notification(GraphicEqualizer_req, 6);
+        ble_cmd_rsp.GraphicEqualizerFlag = 0;
+    }
+
+    if(true == user_ibrt_struct.user_audio_prompt && ble_cmd_rsp.AudioPromptFlag == 1)
+    {
+        app_datapath_server_send_data_via_notification(AudioPrompt_req, 6);
+        ble_cmd_rsp.AudioPromptFlag = 0;
+    }
+    if(MUSIC_MODE == lowlatency_mode && ble_cmd_rsp.LowLatencyFlag == 1)
+    {
+        app_datapath_server_send_data_via_notification(LowLatency_req, 6);
+        ble_cmd_rsp.LowLatencyFlag = 0;
+    }
+    if(ble_cmd_rsp.GraphicEqualizerFlag == 0 && ble_cmd_rsp.AudioPromptFlag == 0 && ble_cmd_rsp.LowLatencyFlag == 0)
+    {
+        UserAcknowledgeFromDeviceResponse(FactorySet,7,BLE_STATUS_GENERAL_SUCCESS);
+        timer[APP_STATE_HANDLE_FACTORY_RESET_id].timer_en = 0;
+        hal_sw_bootmode_set(HAL_SW_BOOTMODE_REBOOT_TWS_ON);
+        app_reset(); 
+    }
+
+    if(timer[APP_STATE_HANDLE_FACTORY_RESET_id].timer_en == 1 && \
+    timer[APP_STATE_HANDLE_FACTORY_RESET_id].timer_count == timer[APP_STATE_HANDLE_FACTORY_RESET_id].timer_period)
+    {
+        UserAcknowledgeFromDeviceResponse(FactorySet,7,BLE_STATUS_GENERAL_FAILURE);
+        timer[APP_STATE_HANDLE_FACTORY_RESET_id].timer_en = 0;
+        TRACE(1,"%s factory failture",__func__);
+    }
+    
+}
+
 #endif

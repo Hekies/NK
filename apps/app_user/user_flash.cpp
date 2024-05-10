@@ -113,7 +113,7 @@ static bool app_battery_user_data_write(void)
 	return true;
 }
 
-static void app_keyinfo_user_data_default(void)
+void app_keyinfo_user_data_default(void)
 {
 	APP_USER_FLASH_TRACE(TR_LEVEL_DEBUG, "rewrite default key data");
 	//创新app默认数据DateValid
@@ -182,7 +182,7 @@ static void app_keyinfo_user_data_default(void)
 	}
 }
 
-static void app_eq_user_data_default(void)
+void app_eq_user_data_default(void)
 {
 	APP_USER_FLASH_TRACE(TR_LEVEL_DEBUG, "app_eq_user_data_default");
 	float fc_num[10] = {31.0, 62.0, 125.0, 250.0, 500.0, 1000.0, 2000.0, 4000.0, 8000.0, 16000.0};

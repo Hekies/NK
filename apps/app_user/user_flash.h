@@ -40,6 +40,8 @@ typedef union
 	user_record_ui ui_data;
 }user_flash_ui ;
 
+extern user_flash_ui user_flash_externsion;
+
 void nv_userdata_init(void);
 void nv_userdata_flash_flush(void);
 void user_flash_data_update(bool force_flash);
@@ -79,6 +81,10 @@ void app_user_flash_get_peer_tws_address(uint8_t *bt_mac_addr);
 bool app_user_flash_if_peer_tws_address_valid(void);
 
 extern user_flash_ui user_flash_externsion;
+
+void app_keyinfo_user_data_default(void);
+void app_eq_user_data_default(void);
+
 
 #ifdef __cplusplus
 }

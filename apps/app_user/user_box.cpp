@@ -46,6 +46,7 @@
 #include "factory_section.h"
 #include "app_ibrt_nvrecord.h"
 #include "hal_bootmode.h"
+#include "user_ble_communicate.h"
 #ifdef JX_29506_BOX_FUNC
 /******************************************************************/
 
@@ -327,6 +328,18 @@ void user_open_box_event(APP_KEY_STATUS *status, void *param)
 void user_box_clear_all_pair_event(APP_KEY_STATUS *status, void *param)
 {
 	TRACE(1,"%s ---->",__func__);
+
+    //EQ OFF
+   UserGraphicEqualizerOnOffSet(0, 0);
+ 
+    // nv_userdata_reset();
+    app_keyinfo_user_data_default();
+	app_eq_user_data_default();
+
+    user_audio_prompt_set(1);
+    user_lowlatency_mode_set(0);
+
+    nv_userdata_flash_flush();
 
 	user_clear_all_device_record();
     app_reset();
