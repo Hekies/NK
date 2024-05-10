@@ -19,6 +19,8 @@
 #include "hal_timer.h"
 #include "nvrecord_ble.h"
 #include "app_ble.h"
+#include "factory_section.h"
+#include "user_flash.h"
 
 #ifdef IBRT
 #include "app_ibrt_internal.h"
@@ -528,8 +530,32 @@ void app_ble_custom_init(void)
 void app_ble_start_three_adv_test(void)
 {
     // uint8_t adv_addr_set[6]  = {0x66, 0x34, 0x33, 0x23, 0x22, 0x11};
+    uint8_t *creative_ble_addr_0 = NULL;
+    uint8_t *creative_ble_addr_1 = NULL;
     uint8_t adv_addr_set2[6] = {0x77, 0x34, 0x33, 0x23, 0x22, 0x11};
     // uint8_t adv_addr_set3[6] = {0x88, 0x34, 0x33, 0x23, 0x22, 0x11};
+
+    if(app_ibrt_middleware_is_right_side() == true)
+    {
+        creative_ble_addr_0 = factory_section_get_bt_address();
+        memcpy(adv_addr_set2, creative_ble_addr_0, sizeof(adv_addr_set2));
+    }
+    else
+    {
+        if(app_user_flash_if_peer_tws_address_valid() == true)
+        {
+            app_user_flash_get_peer_tws_address(creative_ble_addr_1);
+            memcpy(adv_addr_set2, creative_ble_addr_1, sizeof(adv_addr_set2));
+        }
+        else
+        {
+            creative_ble_addr_0 = factory_section_get_bt_address();
+            memcpy(adv_addr_set2, creative_ble_addr_0, sizeof(adv_addr_set2));
+        }
+    }
+
+    adv_addr_set2[5] = 0xff;
+
 
     app_ble_custom_init();
     // app_ble_custom_adv_write_data(BLE_ADV_ACTIVITY_USER_0,

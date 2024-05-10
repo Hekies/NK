@@ -14,6 +14,9 @@ typedef struct
 {
 	uint8_t DateValid;
 
+	//bt addr
+	uint8_t peer_tws_address[6];
+
 	/*********保存 creative app的设置********************/
 	uint32_t left_double;	//保存app设置的左耳双击
 	uint32_t right_double;  //保存app设置的右耳双击
@@ -77,6 +80,10 @@ uint8_t nv_userdata_get_left_longpress_repeat(void);
 
 void nv_userdata_set_right_longpress_repeat(uint32_t index);
 uint8_t nv_userdata_get_right_longpress_repeat(void);
+
+void app_user_flash_write_peer_tws_address(uint8_t *buf);
+void app_user_flash_get_peer_tws_address(uint8_t *buf);
+bool app_user_flash_if_peer_tws_address_valid(void);
 
 extern user_flash_ui user_flash_externsion;
 

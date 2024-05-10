@@ -90,6 +90,7 @@ subdir-ccflags-y += \
     -Iservices/ux/common/ibrt/ibrt_core/inc \
     -Iservices/bt_app/a2dp_codecs/include \
     -Iservices/voicepath/gsound/gsound_target \
+    -Iservices/nv_section/factory_section \
     -Ithirdparty/tile \
     -Ithirdparty/tile/tile_target \
     -Ithirdparty/tile/tile_common/tile_assert \
@@ -104,6 +105,7 @@ subdir-ccflags-y += \
     -Iapps/earbuds/conn \
     -Iutils/encrypt \
     -Iapps/anc/inc \
+    -Iservices/multimedia/audio/process/filters/include \
     -Iservices/osif
 
 ifeq ($(AUDIO_RESAMPLE),1)

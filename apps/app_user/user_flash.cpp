@@ -380,4 +380,37 @@ uint8_t nv_userdata_get_right_longpress_repeat(void)
 	return user_flash_externsion.ui_data.right_longpress_repeat;
 }
 
+void app_user_flash_write_peer_tws_address(uint8_t *buf)
+{
+    memcpy(user_flash_externsion.ui_data.peer_tws_address, buf, 6);
+}
+
+void app_user_flash_get_peer_tws_address(uint8_t *buf)
+{
+	nv_userdata_flash_get();
+    memcpy(buf, user_flash_externsion.ui_data.peer_tws_address, 6);
+}
+
+bool app_user_flash_if_peer_tws_address_valid(void)
+{
+	TRACE(0,"%s",__func__);
+    uint8_t btAddr[6];
+    app_user_flash_get_peer_tws_address(btAddr);
+	DUMP8("%02x ",(uint8_t *)&btAddr, 6);
+    if(0x00 == btAddr[0] && 0x00 == btAddr[1] && 0x00 == btAddr[2] &&
+       0x00 == btAddr[3] && 0x00 == btAddr[4] && 0x00 == btAddr[5])
+    {
+        return false;
+    }
+       
+    if(0xff == btAddr[0] && 0xff == btAddr[1] && 0xff == btAddr[2] &&
+      0xff == btAddr[3] && 0xff == btAddr[4] && 0xff == btAddr[5])
+    {
+       return false;
+    }
+
+    return true;
+}
+
+
 #endif

@@ -860,8 +860,10 @@ void user_box_uart_receive_handle(uint8_t *buf, uint8_t len)
                 if(app_ibrt_if_is_right_side())
                 {
                     nv_record_update_ibrt_info(IBRT_MASTER,(bt_bdaddr_t *)box_mac);
+                    app_user_flash_write_peer_tws_address(box_mac);
                 }else{
                     nv_record_update_ibrt_info(IBRT_SLAVE,(bt_bdaddr_t *)box_mac);
+                    app_user_flash_write_peer_tws_address(box_mac);
                 }
             }
 
