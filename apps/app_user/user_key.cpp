@@ -25,7 +25,11 @@ user_key_cfg g_user_key_cfg = {0};
 
 void user_switch_game_mode(void)
 {
-    media_PlayAudio(AUD_ID_BT_LOW_LATENCY_ON, 0);
+    TWS_UI_ROLE_E local_role = app_ui_get_current_role();
+    if(TWS_UI_SLAVE != local_role)
+    {
+        media_PlayAudio(AUD_ID_BT_LOW_LATENCY_ON, 0);
+    }
 	user_ibrt_struct.music_or_game = GAME_MODE;
 	uint8_t status = GAME_MODE;
 	app_ibrt_gamemode_cmd_send(&status, 1);
@@ -34,7 +38,11 @@ void user_switch_game_mode(void)
 
 void user_switch_normal_mode(void)
 {
-    media_PlayAudio(AUD_ID_BT_LOW_LATENCY_OFF, 0);
+    TWS_UI_ROLE_E local_role = app_ui_get_current_role();
+    if(TWS_UI_SLAVE != local_role)
+    {
+        media_PlayAudio(AUD_ID_BT_LOW_LATENCY_OFF, 0);
+    }
 	uint8_t status = MUSIC_MODE;
 	user_ibrt_struct.music_or_game = MUSIC_MODE;
 	app_ibrt_gamemode_cmd_send(&status, 1);
