@@ -2715,11 +2715,12 @@ osPriority formerPriority = osThreadGetPriority(app_thread_id);
 #endif
     else{
         app_status_indication_set(APP_STATUS_INDICATION_POWERON);
-#ifdef MEDIA_PLAYER_SUPPORT
-        media_PlayAudio(AUD_ID_POWER_ON, 0);
-#endif
         if (need_check_key){
             pwron_case = app_poweron_wait_case();
+            user_ibrt_struct.manual_power_on_flag = true;
+#ifdef MEDIA_PLAYER_SUPPORT
+            media_PlayAudio(AUD_ID_POWER_ON, 0);
+#endif
         }
         else
         {
@@ -2783,7 +2784,7 @@ osPriority formerPriority = osThreadGetPriority(app_thread_id);
                 case APP_POWERON_CASE_BOTHSCAN:
                     app_status_indication_set(APP_STATUS_INDICATION_BOTHSCAN);
 #ifdef MEDIA_PLAYER_SUPPORT
-                    media_PlayAudio(AUD_ID_BT_PAIR_ENABLE, 0);
+                    // media_PlayAudio(AUD_ID_BT_PAIR_ENABLE, 0);
 #endif
 #ifndef BT_BUILD_WITH_CUSTOMER_HOST
 #if defined( __BTIF_EARPHONE__)

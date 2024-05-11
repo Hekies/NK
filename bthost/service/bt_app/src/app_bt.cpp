@@ -3279,7 +3279,7 @@ static int app_bt_handle_process(APP_MESSAGE_BODY *msg_body)
 #ifndef FPGA
                 app_status_indication_set(APP_STATUS_INDICATION_BOTHSCAN);
 #ifdef MEDIA_PLAYER_SUPPORT
-                media_PlayAudio(AUD_ID_BT_PAIR_ENABLE, 0);
+                // media_PlayAudio(AUD_ID_BT_PAIR_ENABLE, 0);
 #endif
                 app_start_10_second_timer(APP_PAIR_TIMER_ID);
 #endif

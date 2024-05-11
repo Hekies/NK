@@ -848,7 +848,7 @@ void media_PlayAudio(AUD_ID_ENUM id,uint8_t device_id)
         return;
     }
 
-    if(is_bt_in_box())
+    if(is_bt_in_box() && user_ibrt_struct.manual_power_on_flag == 0)
     {
         TRACE(0, "[media_PlayAudio][in box, return]");
         return;
@@ -2906,6 +2906,11 @@ void app_prompt_push_request(APP_PROMPT_PLAY_REQ_TYPE_E reqType,
 
     TRACE(0, "push prompt request type %d devId %d promptId 0x%x isLocalPlaying %d",
         reqType, device_id, id, isLocalPlaying);
+
+    if(AUD_ID_POWER_ON == id)
+    {
+        user_ibrt_struct.manual_power_on_flag = false;
+    }
 
     if (AUDIO_ID_BT_MUTE == id)
     {

@@ -183,6 +183,7 @@ typedef struct
     bool earbud_battery_pd_flag;
     bool user_audio_prompt;
     uint8_t datapath_link_flag;
+    uint8_t manual_power_on_flag;
 } APP_COMMON_VALUE; 
 
 extern APP_COMMON_VALUE user_ibrt_struct;
