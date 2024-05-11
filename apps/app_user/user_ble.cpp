@@ -176,6 +176,7 @@ APP_STATE_STRUCT app_state_array[] =
 {
     INIT_APP_STATE(APP_STATE_BT_FEATURE_CONTROL_id, unen, 0, Cnt_time, app_state_bt_feature_control_cb),
     INIT_APP_STATE(APP_STATE_HANDLE_FACTORY_RESET_id, unen, 0, Cnt_time, app_state_factory_reset_cb),
+    INIT_APP_STATE(APP_STATE_LATENCY_id, unen, 0, Cnt_time, app_state_latency_cb),
 };
 void app_state_handle_stop(uint8_t timer_id)
 {
@@ -210,10 +211,12 @@ void app_state_check(void)
     unsigned int i;
 
     if((timer[APP_STATE_BT_FEATURE_CONTROL_id].timer_en == 0) && \
-    (timer[APP_STATE_HANDLE_FACTORY_RESET_id].timer_en == 0))
+    (timer[APP_STATE_HANDLE_FACTORY_RESET_id].timer_en == 0) && \
+    (timer[APP_STATE_LATENCY_id].timer_en == 0))
     {
         timer[APP_STATE_BT_FEATURE_CONTROL_id].timer_count = 0;
         timer[APP_STATE_HANDLE_FACTORY_RESET_id].timer_count = 0;
+        timer[APP_STATE_LATENCY_id].timer_count = 0;
         user_state_stop_time();
         return;
     }
@@ -387,6 +390,43 @@ void app_state_factory_reset_cb(void)
         TRACE(1,"%s factory failture",__func__);
     }
     
+}
+
+void app_state_latency_cb(void)
+{
+    uint8_t latency_data_cb[6] = {0x6A,0x46,0x02,0x00,0x00,0x00};
+    uint8_t latency_failure_data_cb[6] = {0x6A,0x46,0x02,0x00,0x01,0x00};
+    uint8_t latency_mode = 0;
+    user_lowlatency_mode_get(&latency_mode);
+    APP_STATE_STRUCT *timer = app_state_array;
+    TRACE(1,"%s",__func__);
+
+    if(1 == latency_mode && ble_cmd_rsp.latency_flag == 1)
+    {
+        TRACE(1,"%s latency mode 0",__func__);
+        latency_data_cb[5] = 1;
+        app_datapath_server_send_data_via_notification(latency_data_cb, 6);
+        latency_failure_data_cb[5] = 1;
+        UserAcknowledgeFromDeviceResponse(latency_failure_data_cb,7,BLE_STATUS_GENERAL_SUCCESS);
+        timer[APP_STATE_LATENCY_id].timer_en = 0;
+
+    }else if(0 == latency_mode && ble_cmd_rsp.latency_flag == 0){
+        TRACE(1,"%s music mode 0",__func__);
+        latency_data_cb[5] = 0;
+        app_datapath_server_send_data_via_notification(latency_data_cb, 6);
+        latency_failure_data_cb[5] = 0;
+        UserAcknowledgeFromDeviceResponse(latency_failure_data_cb,7,BLE_STATUS_GENERAL_SUCCESS);
+        timer[APP_STATE_LATENCY_id].timer_en = 0;
+    }
+
+    if(timer[APP_STATE_LATENCY_id].timer_en == 1 && \
+    timer[APP_STATE_LATENCY_id].timer_count == timer[APP_STATE_LATENCY_id].timer_period)
+    {
+        latency_failure_data_cb[5] = ble_cmd_rsp.latency_flag;
+        UserAcknowledgeFromDeviceResponse(latency_failure_data_cb,7,BLE_STATUS_GENERAL_FAILURE);
+        timer[APP_STATE_LATENCY_id].timer_en = 0;
+        TRACE(1,"%s set latency music mode failfure",__func__);
+    }
 }
 
 #endif

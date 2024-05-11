@@ -106,6 +106,7 @@ typedef struct
     uint8_t GraphicEqualizerFlag;
     uint8_t AudioPromptFlag;
     uint8_t LowLatencyFlag;
+    uint8_t latency_flag;
     user_ble_status ble_status;
     uint8_t nt_manual;
 }user_ble_cmd_rsp_s;

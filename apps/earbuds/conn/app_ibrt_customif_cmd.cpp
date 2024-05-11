@@ -389,6 +389,7 @@ void app_ibrt_customif_action_status_send_hander(uint16_t rsp_seq, uint8_t *p_bu
 void app_ibrt_customif_led_status_send_handler(uint16_t rsp_seq, uint8_t *p_buff, uint16_t length);
 void app_ibrt_gamemode_sync_receive_handler(uint16_t rsp_seq, uint8_t *p_buff, uint16_t length);
 void app_app_cmd_send_sync_handle(uint16_t rsp_seq, uint8_t *p_buff, uint16_t length);
+void app_key_latency_sync_handle(uint16_t rsp_seq, uint8_t *p_buff, uint16_t length);
 static const app_tws_cmd_instance_t g_ibrt_custom_cmd_handler_table[]=
 {
 #ifdef GFPS_ENABLED
@@ -593,6 +594,12 @@ static const app_tws_cmd_instance_t g_ibrt_custom_cmd_handler_table[]=
         APP_IBRT_APP_CMD_SYNC,                              "APP_CMD_SYNC",
         app_app_cmd_send,
         app_app_cmd_send_sync_handle,             0,
+        app_ibrt_custom_cmd_rsp_timeout_handler_null,   app_ibrt_custom_cmd_rsp_handler_null
+    },
+    {
+        APP_IBRT_KEY_LATENCY_SYNC,                              "KEY_LATENCY_SYNC",
+        app_key_latency_send,
+        app_key_latency_sync_handle,             0,
         app_ibrt_custom_cmd_rsp_timeout_handler_null,   app_ibrt_custom_cmd_rsp_handler_null
     },
 };
@@ -879,6 +886,30 @@ void app_app_cmd_send_sync_handle(uint16_t rsp_seq, uint8_t *p_buff, uint16_t le
 {
     TRACE(1,"%s", __func__);
     user_ble_received_data_handle((uint8_t *)p_buff, length);
+}
+void app_key_latency_send(uint8_t *p_buff, uint16_t length)
+{
+    TRACE(1,"%s", __func__);
+    if(app_tws_ibrt_tws_link_connected())
+    {
+        app_ibrt_send_cmd_without_rsp(APP_IBRT_KEY_LATENCY_SYNC, p_buff, length);
+    }
+    else
+    {
+        TRACE(0, "%s TWS_NOT_LINK----------->ERROR!!!", __func__);
+    }
+}
+void app_key_latency_sync_handle(uint16_t rsp_seq, uint8_t *p_buff, uint16_t length)
+{
+    TRACE(1,"%s", __func__);
+    if(p_buff[0] == 1)
+    {
+        ble_cmd_rsp.latency_flag = 1;
+        user_switch_game_mode();
+    }else{
+        ble_cmd_rsp.latency_flag = 0;
+        user_switch_normal_mode();
+    }
 }
 #if defined(CUSTOM_BITRATE) && !defined(FREEMAN_ENABLED_STERO)
 #include "nvrecord_extension.h"

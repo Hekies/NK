@@ -15,7 +15,8 @@
 #include "app_ibrt_customif_cmd.h"
 #include "app_tws_ibrt_cmd_handler.h"
 #include "earbud_profiles_api.h"
-
+#include "user_ble.h"
+#include "user_box.h"
 uint16_t keyval_first_outbox_giveup = 0;
 extern int open_siri_flag;
 
@@ -36,6 +37,7 @@ void user_switch_game_mode(void)
         uint8_t status = GAME_MODE;
         app_ibrt_gamemode_cmd_send(&status, 1);
         TRACE(0, "Enter user_switch_game_mode");
+        app_state_handle_start(APP_STATE_LATENCY_id);
     }
 }
 
@@ -52,6 +54,7 @@ void user_switch_normal_mode(void)
         user_ibrt_struct.music_or_game = MUSIC_MODE;
         app_ibrt_gamemode_cmd_send(&status, 1);
         TRACE(0, "Enter user_switch_normal_mode");
+        app_state_handle_start(APP_STATE_LATENCY_id);
     }
 }
 
@@ -460,6 +463,7 @@ static int user_key_func_play_proc(uint32_t key_func_info)
 {
     int ret = 0;
 	POSSIBLY_UNUSED struct BT_DEVICE_T* a2dp_device = app_bt_get_device(app_bt_audio_get_curr_a2dp_device());
+    uint8_t latency_state[1] = {0};
     uint32_t play_func = key_func_info & 0xf0ff;
     TRACE(0, "play_func:0x%08x", play_func);
     switch(play_func) {
@@ -493,11 +497,20 @@ static int user_key_func_play_proc(uint32_t key_func_info)
         case KEY_MUSIC_GAME://0x00004000
 		case (KEY_MUSIC_GAME | KEY_FUNC_LOW_LATENCY_OFFSET)://0x00005000
         case (KEY_MUSIC_GAME | KEY_FUNC_TRIPLE_LOW_LATENCY_OFFSET)://0x00006000
-			if(user_ibrt_struct.music_or_game == MUSIC_MODE){
-                user_switch_game_mode();
-            }else if(user_ibrt_struct.music_or_game == GAME_MODE){
-                user_switch_normal_mode();
-			}
+            if(app_tws_ibrt_tws_link_connected() && (!is_bt_in_box()))
+            {
+                if(user_ibrt_struct.music_or_game == MUSIC_MODE){
+                    latency_state[0] = 1;
+                    app_key_latency_send(latency_state, 1);
+                    ble_cmd_rsp.latency_flag = 1;
+                    user_switch_game_mode();
+                }else if(user_ibrt_struct.music_or_game == GAME_MODE){
+                    latency_state[0] = 0;
+                    app_key_latency_send(latency_state, 1);
+                    ble_cmd_rsp.latency_flag = 0;
+                    user_switch_normal_mode();
+                }
+            }
             break;
         default:
             TRACE(0, "PLAY FUNC NOT FOUND!");
