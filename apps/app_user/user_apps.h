@@ -3,6 +3,10 @@
 
 #include "plat_types.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif /* __cplusplus */
+
 /******************************************************************************/
 
 /******************************************************************************/
@@ -25,6 +29,10 @@ void user_tws_sync_game_mode(void);
 void user_shutdown_timer_init(void);
 void user_set_ble_adv(bool enable);
 /******************************************************************************/
+
+#ifdef __cplusplus
+}
+#endif /* __cplusplus */
 
 #endif //_USER_APPS_H_
 
