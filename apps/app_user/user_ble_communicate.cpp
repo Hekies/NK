@@ -483,9 +483,10 @@ int user_lowlatency_mode_get(uint8_t *valuePtr)
 
 static void UserLowLatencyModeOperation_1_Response(uint8_t *data)
 {
+    ble_cmd_rsp.latency_flag = data[5];
     user_lowlatency_mode_set(data[5]);
-    ble_cmd_rsp.ble_status = BLE_STATUS_GENERAL_SUCCESS;
-    UserAcknowledgeFromDeviceResponse(data, ACK_DATA_LEN, ble_cmd_rsp.ble_status);
+    // ble_cmd_rsp.ble_status = BLE_STATUS_GENERAL_SUCCESS;
+    // UserAcknowledgeFromDeviceResponse(data, ACK_DATA_LEN, ble_cmd_rsp.ble_status);
 }
 
 static void customer_enter_pairing(void)
