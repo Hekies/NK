@@ -20,6 +20,8 @@ typedef struct
 	uint8_t peer_tws_address[6];
 	//EQ
 	uint8_t eq_hw_state;
+	//创新app上重置设备
+	uint8_t user_app_creative_reboot;
 
 	/*********保存 creative app的设置********************/
 	uint32_t left_double;	//保存app设置的左耳双击
@@ -87,6 +89,8 @@ extern user_flash_ui user_flash_externsion;
 void app_keyinfo_user_data_default(void);
 void app_eq_user_data_default(void);
 
+void app_user_creative_reboot_set(uint8_t reboot);
+uint8_t app_user_creative_reboot_get(void);
 
 #ifdef __cplusplus
 }

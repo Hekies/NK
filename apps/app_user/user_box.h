@@ -3,6 +3,10 @@
 
 #include "app_key.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define UART_OPEN_BOX_NO_CHARGE
 //#define UART_OPEN_BOX_WITH_CHARGE
 
@@ -163,22 +167,14 @@ void user_box_set_box_action(box_action_e action);
 box_action_e user_box_get_box_action(void);
 uint8_t user_box_get_battery(void);
 void set_bt_in_box(bool in);
-#ifdef __cplusplus
-extern "C" {
-#endif
 
 bool is_bt_in_box(void);
 bool is_bt_peer_in_box(void);
 uint8_t user_box_get_level(void);
 
-#ifdef __cplusplus
-}
-#endif
-
 void set_peer_bt_in_box(bool in);
 
 void user_box_open_box_event(APP_KEY_STATUS *status, void *param);
-
 
 void user_close_box_clear_cnt(void);
 
@@ -189,6 +185,10 @@ void user_box_power_off_timer_stop(void);
 
 void user_app_role_switch_before_shutdown(void);
 bool check_is_open_box_power_on(void);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif
 

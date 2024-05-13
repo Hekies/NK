@@ -2960,6 +2960,14 @@ exit:
         nv_userdata_flash_flush();
         user_box_open_box_event(NULL,NULL);
     }
+
+    if(app_user_creative_reboot_get() == true)
+    {
+        TRACE(TR_LEVEL_DEBUG, "user_app_creative_reboot, need_open_box");
+        app_user_creative_reboot_set(false);
+        nv_userdata_flash_flush();
+        user_box_open_box_event(NULL, NULL);
+    }
     app_sysfreq_req(APP_SYSFREQ_USER_APP_INIT, APP_SYSFREQ_32K);
 
     return nRet;

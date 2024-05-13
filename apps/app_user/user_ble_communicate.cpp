@@ -1491,11 +1491,6 @@ void UserBluetoothSinkResponse(uint8_t *data)
 extern int app_reset(void);
 void UserFactoryResetResponse(uint8_t *data)
 {
-    // uint8_t eq_off_req[6] = {0x6A, 0x44, 0x02, 0x00, 0x02, 0x00};
-    // app_datapath_server_send_data_via_notification(eq_off_req, 6);
-    // nv_userdata_reset();
-    // hal_sw_bootmode_set(HAL_SW_BOOTMODE_REBOOT_TWS_ON);
-    // app_reset();
     TRACE(1, "%s",__func__);
     ble_cmd_rsp.GraphicEqualizerFlag = 1;
     ble_cmd_rsp.AudioPromptFlag = 1;

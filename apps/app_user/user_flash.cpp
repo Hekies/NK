@@ -92,6 +92,21 @@ bool app_user_flash_if_peer_tws_address_valid(void)
     return true;
 }
 
+void app_user_creative_reboot_set(uint8_t reboot)
+{
+	user_flash_externsion.ui_data.user_app_creative_reboot = reboot;
+}
+
+uint8_t app_user_creative_reboot_get(void)
+{
+	return user_flash_externsion.ui_data.user_app_creative_reboot;
+}
+
+void app_user_creative_reboot_default(void)
+{
+	user_flash_externsion.ui_data.user_app_creative_reboot = false;
+}
+
 static void app_battery_user_data_default(void)
 {
 	APP_USER_FLASH_TRACE(TR_LEVEL_DEBUG, "app_battery_user_data_default");
@@ -235,6 +250,7 @@ static void nv_userdata_flash_get(void)
 			app_ota_reboot_data_default();
 			app_user_flash_if_peer_tws_address_valid();
 			app_keyinfo_user_data_default();
+			app_user_creative_reboot_default();
 			app_eq_user_graphic_equalizer_state_default();
 			app_eq_user_data_default();
 			app_battery_user_data_default();

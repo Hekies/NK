@@ -383,7 +383,8 @@ void app_state_factory_reset_cb(void)
     {
         UserAcknowledgeFromDeviceResponse(FactorySet,7,BLE_STATUS_GENERAL_SUCCESS);
         timer[APP_STATE_HANDLE_FACTORY_RESET_id].timer_en = 0;
-        hal_sw_bootmode_set(HAL_SW_BOOTMODE_REBOOT_TWS_ON);
+        app_user_creative_reboot_set(true);
+        // hal_sw_bootmode_set(HAL_SW_BOOTMODE_REBOOT_TWS_ON);
         app_reset(); 
     }
 
