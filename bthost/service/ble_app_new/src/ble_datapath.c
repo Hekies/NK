@@ -21,6 +21,7 @@
 #include "retention_ram.h"
 #include "user_ble.h"
 #include "user_ble_communicate.h"
+#include "user_apps.h"
 
 #ifdef JX29506_BLE
 #include "app_tws_ibrt_cmd_handler.h"
@@ -222,6 +223,7 @@ static void app_datapath_server_connected(uint8_t conidx, uint16_t connhdl)
     user_ibrt_struct.datapath_link_flag = 1;
     ble_cmd_rsp.bt_fearure_control_cb = 1;
     app_state_handle_start(APP_STATE_BT_FEATURE_CONTROL_id);
+    user_set_ble_adv(false);
 #endif
 }
 
