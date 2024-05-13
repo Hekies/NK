@@ -23,6 +23,7 @@
 #include "bes_gap_api.h"
 #include "user_key.h"
 #include "user_ble.h"
+#include "app_ui_api.h"
 #define CUSTOM_BLE_DATA_LEN (218)
 
 user_ble_cmd_rsp_s ble_cmd_rsp;
@@ -501,8 +502,21 @@ static void customer_enter_pairing(void)
 static void customer_cancel_pairng(void)
 {
     TRACE(1, "%s", __func__);
-    ibrt_mobile_info_t *p_mobile_info = app_ibrt_conn_get_mobile_info_ext();
-    app_ui_need_disconnect_mob_on_pairing(&p_mobile_info->mobile_addr);
+    if(app_ui_in_pairing_mode())
+    {
+        TRACE(1, "%s in_pairing", __func__);
+        if(app_tws_is_connected())
+        {
+            TRACE(1, "%s tws_is_connected", __func__);
+            app_ui_exit_pairing_mode(true);
+        }else{
+            TRACE(1, "%s tws_is't_connected", __func__);
+            app_ui_exit_pairing_mode(false);
+        }
+    }else{
+        //
+        TRACE(1, "%s no_pairing", __func__);
+    }
 }
 
 static void customer_disconnect_mobile(void)
@@ -512,48 +526,37 @@ static void customer_disconnect_mobile(void)
 
 static void customer_reconnect_mobile(uint8_t onoff)
 {
-    // app_bt_profile_connect_manager_opening_reconnect();
     TRACE(1, "%s", __func__);
+    btif_device_record_t record = {0};
+    TWS_UI_ROLE_E local_role = app_ui_get_current_role();
 
-    ibrt_mobile_info_t *p_mobile_info = app_ibrt_conn_get_mobile_info_ext();
-
-    if(app_ui_in_pairing_mode())
+    if(TWS_UI_SLAVE != local_role)
     {
-        //在配对状态,则取消配对
-        customer_cancel_pairng();
-    }
+        nv_record_enum_dev_records(0, &record);
+        DUMP8("%02x ",record.bdAddr.address, 6);
 
-    if(app_tws_ibrt_mobile_link_connected(&p_mobile_info->mobile_addr))
-    {
-        //手机连接成功,则断开连接
-        customer_disconnect_mobile();
-    }
-
-    if (app_tws_is_connected()) //tws已连接
-    {
-    }else{
-        if(app_ibrt_if_is_tws_in_pairing_state())//tws在配对状态
+        if (MOBILE_LINK == app_tws_ibrt_get_link_type_by_addr(&record.bdAddr))
         {
+            TRACE(0,"%s this mobile addr!!!",__func__);
+        app_ibrt_conn_remote_dev_connect_request(&record.bdAddr,OUTGOING_CONNECTION_REQ, true, 0); 
+        ble_cmd_rsp.nt_manual = onoff;
         }else{
-            if(user_box_get_box_action() == OPEN_BOX_ACTION)
-            {
-                user_box_open_box_event(NULL,NULL);
-                ble_cmd_rsp.nt_manual = onoff;
-            }else{
-                ble_cmd_rsp.nt_manual = 0x00;
-            }
-        }
+            TRACE(0,"%s this not mobile addr!!!",__func__);
+            ble_cmd_rsp.nt_manual = 0x00;
+        } 
     }
 }
 
 static void UserBluethoothSinkOperation_0_Response(uint8_t *data)
 {
     uint8_t lenSend = 14;
-    uint8_t status = 0x00;
+    // uint8_t status = 0x00;
     uint8_t sendBuff[lenSend] = {0};
 
     uint8_t command = 0x00;
     command = data[5];
+    ble_cmd_rsp.bt_sink_set = command;
+    app_state_handle_start(APP_STATE_HANDLE_BT_STATE_id);
     switch(command)
     {
         //6a 60 02 00 00 01
@@ -581,28 +584,28 @@ static void UserBluethoothSinkOperation_0_Response(uint8_t *data)
             break;
 
         default: 
-            status = 0x80;
+            // status = 0x80;
             break;
     }
 
-    sendBuff[USER_BLE_IND_HEAD] = USER_BLE_HEAD;
-    sendBuff[USER_BLE_IND_CMD] = data[USER_BLE_IND_CMD];
-    sendBuff[USER_BLE_IND_PAYLOAD_LENGTH0] = 0x0a;
-    sendBuff[USER_BLE_IND_PAYLOAD_LENGTH1] = 0x00;
-    sendBuff[USER_BLE_IND_DATA0] = 0x60;//bt sink control
-    sendBuff[USER_BLE_IND_DATA1] = status;//general success
-    sendBuff[USER_BLE_IND_DATA2] = 0x00;//set
-    sendBuff[USER_BLE_IND_DATA4] = 0x00;
-    sendBuff[USER_BLE_IND_DATA5] = 0x00;
-    sendBuff[USER_BLE_IND_DATA6] = 0x00;
-    sendBuff[USER_BLE_IND_DATA7] = 0x00;
-    sendBuff[USER_BLE_IND_DATA8] = 0x00;
-    sendBuff[USER_BLE_IND_DATA9] = 0x00;
+    // sendBuff[USER_BLE_IND_HEAD] = USER_BLE_HEAD;
+    // sendBuff[USER_BLE_IND_CMD] = data[USER_BLE_IND_CMD];
+    // sendBuff[USER_BLE_IND_PAYLOAD_LENGTH0] = 0x0a;
+    // sendBuff[USER_BLE_IND_PAYLOAD_LENGTH1] = 0x00;
+    // sendBuff[USER_BLE_IND_DATA0] = 0x60;//bt sink control
+    // sendBuff[USER_BLE_IND_DATA1] = status;//general success
+    // sendBuff[USER_BLE_IND_DATA2] = 0x00;//set
+    // sendBuff[USER_BLE_IND_DATA4] = 0x00;
+    // sendBuff[USER_BLE_IND_DATA5] = 0x00;
+    // sendBuff[USER_BLE_IND_DATA6] = 0x00;
+    // sendBuff[USER_BLE_IND_DATA7] = 0x00;
+    // sendBuff[USER_BLE_IND_DATA8] = 0x00;
+    // sendBuff[USER_BLE_IND_DATA9] = 0x00;
 
-    app_datapath_server_send_data_via_notification(sendBuff, lenSend);
+    // app_datapath_server_send_data_via_notification(sendBuff, lenSend);
 }
 
-static uint8_t edf_connect_if_bt_status_get(void)
+static uint8_t POSSIBLY_UNUSED edf_connect_if_bt_status_get(void)
 {
     uint8_t BTStatus = 0x00;
     ibrt_mobile_info_t *p_mobile_info = app_ibrt_conn_get_mobile_info_ext();
@@ -624,23 +627,26 @@ static uint8_t edf_connect_if_bt_status_get(void)
 
 static void UserBluethoothSinkOperation_1_Response(uint8_t *data)
 {
-    TRACE(TR_LEVEL_DEBUG, "UserBluethoothSinkOperation_1_Response");
-    uint8_t lenSend = 7;
-    uint8_t BluethoothStatus = 0;
-    uint8_t sendBuff[lenSend] = {0};
+    ble_cmd_rsp.bt_state_cb = 3;
+    app_state_handle_start(APP_STATE_HANDLE_BT_STATE_id);
 
-    BluethoothStatus = edf_connect_if_bt_status_get();
+    // TRACE(TR_LEVEL_DEBUG, "UserBluethoothSinkOperation_1_Response");
+    // uint8_t lenSend = 7;
+    // uint8_t BluethoothStatus = 0;
+    // uint8_t sendBuff[lenSend] = {0};
 
-    sendBuff[USER_BLE_IND_HEAD] = USER_BLE_HEAD;
-    sendBuff[USER_BLE_IND_CMD] = data[USER_BLE_IND_CMD];
-    sendBuff[USER_BLE_IND_PAYLOAD_LENGTH0] = 0x03;
-    sendBuff[USER_BLE_IND_PAYLOAD_LENGTH1] = 0x00;
-    sendBuff[USER_BLE_IND_DATA0] = 0x01;
-    sendBuff[USER_BLE_IND_DATA1] = BluethoothStatus;
-    sendBuff[USER_BLE_IND_DATA2] = 0x01;
+    // BluethoothStatus = edf_connect_if_bt_status_get();
 
-    DUMP8("%02x ", sendBuff, lenSend);
-    app_datapath_server_send_data_via_notification(sendBuff, lenSend);
+    // sendBuff[USER_BLE_IND_HEAD] = USER_BLE_HEAD;
+    // sendBuff[USER_BLE_IND_CMD] = data[USER_BLE_IND_CMD];
+    // sendBuff[USER_BLE_IND_PAYLOAD_LENGTH0] = 0x03;
+    // sendBuff[USER_BLE_IND_PAYLOAD_LENGTH1] = 0x00;
+    // sendBuff[USER_BLE_IND_DATA0] = 0x01;
+    // sendBuff[USER_BLE_IND_DATA1] = BluethoothStatus;
+    // sendBuff[USER_BLE_IND_DATA2] = 0x01;
+
+    // DUMP8("%02x ", sendBuff, lenSend);
+    // app_datapath_server_send_data_via_notification(sendBuff, lenSend);
 }
 
 static void UserBluethoothSinkOperation_2_Response(uint8_t *data)

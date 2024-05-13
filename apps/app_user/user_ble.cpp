@@ -11,6 +11,8 @@
 #include "apps.h"
 #include "user_flash.h"
 #include "hal_bootmode.h"
+#include "app_tws_ibrt_conn_api.h"
+#include "app_ui_api.h"
 #ifdef JX29506_BLE
 
 #define BLE_CMD_MAX_PAYLOAD_SIZE_LENGTH 4
@@ -177,6 +179,7 @@ APP_STATE_STRUCT app_state_array[] =
     INIT_APP_STATE(APP_STATE_BT_FEATURE_CONTROL_id, unen, 0, Cnt_time, app_state_bt_feature_control_cb),
     INIT_APP_STATE(APP_STATE_HANDLE_FACTORY_RESET_id, unen, 0, Cnt_time, app_state_factory_reset_cb),
     INIT_APP_STATE(APP_STATE_LATENCY_id, unen, 0, Cnt_time, app_state_latency_cb),
+    INIT_APP_STATE(APP_STATE_HANDLE_BT_STATE_id, unen, 0, Cnt_time, app_state_Set_BT_Sink_cb),
 };
 void app_state_handle_stop(uint8_t timer_id)
 {
@@ -212,11 +215,13 @@ void app_state_check(void)
 
     if((timer[APP_STATE_BT_FEATURE_CONTROL_id].timer_en == 0) && \
     (timer[APP_STATE_HANDLE_FACTORY_RESET_id].timer_en == 0) && \
-    (timer[APP_STATE_LATENCY_id].timer_en == 0))
+    (timer[APP_STATE_LATENCY_id].timer_en == 0) && \
+    (timer[APP_STATE_HANDLE_BT_STATE_id].timer_en == 0))
     {
         timer[APP_STATE_BT_FEATURE_CONTROL_id].timer_count = 0;
         timer[APP_STATE_HANDLE_FACTORY_RESET_id].timer_count = 0;
         timer[APP_STATE_LATENCY_id].timer_count = 0;
+        timer[APP_STATE_HANDLE_BT_STATE_id].timer_count = 0;
         user_state_stop_time();
         return;
     }
@@ -426,6 +431,191 @@ void app_state_latency_cb(void)
         UserAcknowledgeFromDeviceResponse(latency_failure_data_cb,7,BLE_STATUS_GENERAL_FAILURE);
         timer[APP_STATE_LATENCY_id].timer_en = 0;
         TRACE(1,"%s set latency music mode failfure",__func__);
+    }
+}
+
+void app_state_Set_BT_Sink_cb(void)
+{
+    uint8_t SetBTSinkreq[14] = {0x6A,0x02,0x0A,0x00,0x60,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00};
+    uint8_t BTStateCallBack[7] = {0x6A,0x60,0x03,0x00,0x01,0x00,0x00};
+    static  uint8_t StartPairingFlag = 0; static uint8_t pair_flag = 0;
+    static  uint8_t CancelPairingFlag = 0; static uint8_t cancel_pair_flag = 0;
+    static  uint8_t DisconnectFlag = 0; static uint8_t disconnect_flag = 0;
+    static  uint8_t ManualReconnect = 0; static uint8_t manual_reconnect = 0;
+    APP_STATE_STRUCT *timer = app_state_array;
+    ibrt_mobile_info_t *p_mobile_info = app_ibrt_conn_get_mobile_info_ext();
+
+    if(ble_cmd_rsp.bt_sink_set != 0)
+    {
+        ble_cmd_rsp.bt_state_cb = 0;
+    }
+    TRACE(3,"%s bt_sink_set:%d,bt_state_cb:%d",__func__,ble_cmd_rsp.bt_sink_set,ble_cmd_rsp.bt_state_cb);
+    if(ble_cmd_rsp.bt_sink_set == 1)
+    {
+        StartPairingFlag = 1;
+    }else if(ble_cmd_rsp.bt_sink_set == 2)
+    {
+        CancelPairingFlag = 1;
+    }else if(ble_cmd_rsp.bt_sink_set == 3)
+    {
+        DisconnectFlag = 1;
+    }else if(ble_cmd_rsp.bt_sink_set == 4)
+    {
+        ManualReconnect = 1;
+    }else{
+        ble_cmd_rsp.bt_sink_set = 0;
+        StartPairingFlag = 0;   pair_flag = 0;
+        CancelPairingFlag = 0;  cancel_pair_flag = 0;
+        DisconnectFlag = 0;     disconnect_flag = 0;
+        ManualReconnect = 0;    manual_reconnect = 0;
+    }
+    if(ble_cmd_rsp.bt_state_cb == 1)
+    {
+        if(app_tws_ibrt_mobile_link_connected(&p_mobile_info->mobile_addr))
+        {
+            ble_cmd_rsp.nt_manual = 0;
+            BTStateCallBack[5] = 0x02;
+            BTStateCallBack[6] = 0;//是否可以手动回连 1：可以 0：不可以
+            app_datapath_server_send_data_via_notification(BTStateCallBack, 7);
+            
+            TRACE(1,"%s Connected",__func__);
+        }else{
+            BTStateCallBack[5] = 0x03;
+            BTStateCallBack[6] = 1;//是否可以手动回连 1：可以 0：不可以
+            app_datapath_server_send_data_via_notification(BTStateCallBack, 7);
+            
+            TRACE(1,"%s DisConnected",__func__);
+        }
+        ble_cmd_rsp.bt_state_cb = 0;
+    }else if(ble_cmd_rsp.bt_state_cb == 2)
+    {
+        if(app_ui_in_pairing_mode())
+        {
+            BTStateCallBack[5] = 0x01;
+            BTStateCallBack[6] = 1;//是否可以手动回连 1：可以 0：不可以
+            app_datapath_server_send_data_via_notification(BTStateCallBack, 7);
+            
+            TRACE(1,"%s Pairing",__func__);
+        }else{
+            TRACE(1,"%s noPairing",__func__);
+        }
+        ble_cmd_rsp.bt_state_cb = 0;
+    }else if(ble_cmd_rsp.bt_state_cb == 3)
+    {
+        if(ble_cmd_rsp.nt_manual != 0)
+        {
+            BTStateCallBack[5] = 0x04;
+            BTStateCallBack[6] = 0;//是否可以手动回连 1：可以 0：不可以
+            app_datapath_server_send_data_via_notification(BTStateCallBack, 7);
+            
+            TRACE(1,"%s Manual",__func__);
+        }else{
+           if(app_ui_in_pairing_mode())
+            {
+                BTStateCallBack[5] = 0x01;
+                BTStateCallBack[6] = 1;//是否可以手动回连 1：可以 0：不可以
+                app_datapath_server_send_data_via_notification(BTStateCallBack, 7);
+                
+                TRACE(1,"%s Pairing",__func__);
+            }else{
+                if(app_tws_ibrt_mobile_link_connected(&p_mobile_info->mobile_addr))
+                {
+                    ble_cmd_rsp.nt_manual = 0;
+                    BTStateCallBack[5] = 0x02;
+                    BTStateCallBack[6] = 0;//是否可以手动回连 1：可以 0：不可以
+                    app_datapath_server_send_data_via_notification(BTStateCallBack, 7);
+
+                    TRACE(1,"%s Connected",__func__);
+                }else{
+                    BTStateCallBack[5] = 0x03;
+                    BTStateCallBack[6] = 1;//是否可以手动回连 1：可以 0：不可以
+                    app_datapath_server_send_data_via_notification(BTStateCallBack, 7);
+                    
+                    TRACE(1,"%s DisConnected",__func__);
+                }
+            } 
+        }
+        ble_cmd_rsp.bt_state_cb = 0;
+    }else{
+        ble_cmd_rsp.bt_state_cb = 0;
+    }
+    TRACE(3,"%s StartPairingFlag:%d,pair_flag:%d",__func__,StartPairingFlag,pair_flag);
+    TRACE(3,"%s CancelPairingFlag:%d,cancel_pair_flag:%d",__func__,CancelPairingFlag,cancel_pair_flag);
+    TRACE(3,"%s DisconnectFlag:%d,disconnect_flag:%d",__func__,DisconnectFlag,disconnect_flag);
+    TRACE(3,"%s ManualReconnect:%d,manual_reconnect:%d",__func__,ManualReconnect,manual_reconnect);
+    if(StartPairingFlag == 1)
+    {
+        if(app_ui_in_pairing_mode())
+        {
+            SetBTSinkreq[6] = BLE_STATUS_GENERAL_SUCCESS;
+            SetBTSinkreq[7] = 0x01;
+            app_datapath_server_send_data_via_notification(SetBTSinkreq, 14);
+            TRACE(1,"%s user_ble_send_data StartPairingFlag 0",__func__);
+            ble_cmd_rsp.bt_sink_set = 0;
+            StartPairingFlag = 0;
+        }
+    }
+    if(CancelPairingFlag == 1)
+    {
+        if(app_ui_in_pairing_mode())
+        {
+        }else{
+            SetBTSinkreq[5] = BLE_STATUS_GENERAL_SUCCESS;
+            SetBTSinkreq[7] = 0x02;
+            app_datapath_server_send_data_via_notification(SetBTSinkreq, 14);
+            TRACE(1,"%s user_ble_send_data CancelPairingFlag 0",__func__);
+            ble_cmd_rsp.bt_sink_set = 0;
+            CancelPairingFlag = 0;
+        }
+    }
+    if(DisconnectFlag == 1)
+    {
+        if(app_tws_ibrt_mobile_link_connected(&p_mobile_info->mobile_addr))
+        {
+            ble_cmd_rsp.nt_manual = 0;
+        }else{
+            SetBTSinkreq[5] = BLE_STATUS_GENERAL_SUCCESS;
+            SetBTSinkreq[7] = 0x03;
+            app_datapath_server_send_data_via_notification(SetBTSinkreq, 14);
+            TRACE(1,"%s user_ble_send_data DisconnectFlag 0",__func__);
+            ble_cmd_rsp.bt_sink_set = 0;
+            DisconnectFlag = 0;
+        }
+    }
+    if(ManualReconnect == 1)
+    {
+        if(app_tws_ibrt_mobile_link_connected(&p_mobile_info->mobile_addr))
+        {
+            ble_cmd_rsp.nt_manual = 0;
+            SetBTSinkreq[5] = BLE_STATUS_GENERAL_SUCCESS;
+            SetBTSinkreq[7] = 0x04;
+            app_datapath_server_send_data_via_notification(SetBTSinkreq, 14);
+            TRACE(1,"%s user_ble_send_data ManualReconnect 0",__func__);
+            ble_cmd_rsp.bt_sink_set = 0;
+            ManualReconnect = 0;
+        }
+    }
+    if((ble_cmd_rsp.bt_state_cb == 0) && (ble_cmd_rsp.bt_sink_set == 0))
+    {
+        timer[APP_STATE_HANDLE_BT_STATE_id].timer_en = 0;
+        TRACE(1,"%s BT State check over!",__func__);
+    }
+    if(timer[APP_STATE_HANDLE_BT_STATE_id].timer_en == 1 && \
+    timer[APP_STATE_HANDLE_BT_STATE_id].timer_count == timer[APP_STATE_HANDLE_BT_STATE_id].timer_period)
+    {
+        if(ble_cmd_rsp.bt_sink_set != 0)
+        {
+            SetBTSinkreq[5] = BLE_STATUS_GENERAL_FAILURE;
+            SetBTSinkreq[7] = ble_cmd_rsp.bt_sink_set;
+            app_datapath_server_send_data_via_notification(SetBTSinkreq, 14);
+            ble_cmd_rsp.bt_sink_set = 0;
+            TRACE(1,"%s BT State Set Failure!",__func__);
+        }else{
+            //timer[APP_STATE_HANDLE_BT_STATE_id].timer_en = 0;
+            TRACE(1,"%s Logic Error!",__func__);
+        }
+        ble_cmd_rsp.bt_state_cb = 0;
+        timer[APP_STATE_HANDLE_BT_STATE_id].timer_en = 0;
     }
 }
 

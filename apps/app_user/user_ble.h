@@ -8,6 +8,7 @@ extern "C" {
 #define APP_STATE_BT_FEATURE_CONTROL_id 0
 #define APP_STATE_HANDLE_FACTORY_RESET_id 1
 #define APP_STATE_LATENCY_id 2
+#define APP_STATE_HANDLE_BT_STATE_id 3
 #define unen 0
 #define Cnt_time 50
 
@@ -23,6 +24,8 @@ void user_state_stop_time(void);
 void app_state_bt_feature_control_cb(void);
 void app_state_factory_reset_cb(void);
 void app_state_latency_cb(void);
+void app_state_Set_BT_Sink_cb(void);
+
 #ifdef __cplusplus
 }
 #endif

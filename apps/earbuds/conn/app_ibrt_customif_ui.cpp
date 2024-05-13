@@ -447,7 +447,10 @@ void app_ibrt_customif_tws_on_paring_state_changed(ibrt_conn_pairing_state state
     TWS_UI_ROLE_E ui_role = app_ibrt_conn_get_ui_role();
 
     LOG_I("custom_ui tws pairing_state changed = %d with reason 0x%x,role=%d",state,reason_code, ui_role);
-
+#ifdef JX29506_BLE
+    ble_cmd_rsp.bt_state_cb = 2;
+    app_state_handle_start(APP_STATE_HANDLE_BT_STATE_id);
+#endif
     switch(state)
     {
         case IBRT_CONN_PAIRING_IDLE:
@@ -539,7 +542,10 @@ void app_ibrt_customif_on_mobile_acl_state_changed(const bt_bdaddr_t *addr, ibrt
         LOG_I("(d%x) custom_ui mobile acl state changed = %d reason 0x%x, addr is NULL",
             state->device_id, state->state.acl_state, reason_code);
     }
-
+#ifdef JX29506_BLE
+    ble_cmd_rsp.bt_state_cb = 1;
+    app_state_handle_start(APP_STATE_HANDLE_BT_STATE_id);
+#endif
 #ifdef BT_DIP_SUPPORT
     ibrt_mobile_info_t *p_mobile_info = NULL;
     bt_remver_t rem_ver;
