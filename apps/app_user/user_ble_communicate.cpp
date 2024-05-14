@@ -457,7 +457,7 @@ static void UserLowLatencyModeOperation_0_Response(uint8_t *data)
     sendBuff[USER_BLE_IND_PAYLOAD_LENGTH0] = 0x02;
     sendBuff[USER_BLE_IND_PAYLOAD_LENGTH1] = 0x00;
     sendBuff[USER_BLE_IND_DATA0] = 0x00;//Operation
-    sendBuff[USER_BLE_IND_DATA1] = user_ibrt_struct.music_or_game;
+    sendBuff[USER_BLE_IND_DATA1] = app_user_creative_low_latency_get();//user_ibrt_struct.music_or_game;
 
     app_datapath_server_send_data_via_notification(sendBuff, lenSend);
 }
@@ -486,8 +486,6 @@ static void UserLowLatencyModeOperation_1_Response(uint8_t *data)
 {
     ble_cmd_rsp.latency_flag = data[5];
     user_lowlatency_mode_set(data[5]);
-    // ble_cmd_rsp.ble_status = BLE_STATUS_GENERAL_SUCCESS;
-    // UserAcknowledgeFromDeviceResponse(data, ACK_DATA_LEN, ble_cmd_rsp.ble_status);
 }
 
 static void customer_enter_pairing(void)
@@ -1252,34 +1250,28 @@ static void UserGraphicEqualizerOperation_8_Response(uint8_t *data, uint16_t len
     for(index = 0; index < total_num_bands; index++)
     {
         band_index = data[6 + (tmp++)];
-        // TRACE(TR_LEVEL_DEBUG, "band_index:%d", band_index);
         band_level_0 = data[6 + (tmp++)];
-        // TRACE(TR_LEVEL_DEBUG, "band_level_0:%d", band_level_0);
         band_level_1 = data[6 + (tmp++)];
-        // TRACE(TR_LEVEL_DEBUG, "band_level_1:%d", band_level_1);
         band_level_2 = data[6 + (tmp++)];
-        // TRACE(TR_LEVEL_DEBUG, "band_level_2:%d", band_level_2);
         band_level_3 = data[6 + (tmp++)];
-        // TRACE(TR_LEVEL_DEBUG, "band_level_3:%d", band_level_3);
 
         gain = (unsigned int)band_level_3 << 24 | (unsigned int)band_level_2 << 16 | (unsigned int)band_level_1 << 8 | (unsigned int)band_level_0;
         ptr = (float *)&gain;
         app_gain = *ptr;
-        // TRACE(TR_LEVEL_DEBUG, "band_index:%d,app_gain:%lf", band_index, (double)app_gain);
         ble_cmd_rsp.ble_status = Creative_App_Set_Single_Freq_Gain(band_index, app_gain);
     }
-    nv_userdata_flash_flush();
+    // nv_userdata_flash_flush();
     bt_audio_updata_eq(0);
     UserAcknowledgeFromDeviceResponse(data, ACK_DATA_LEN, ble_cmd_rsp.ble_status);
 }
 
 static void UserGraphicEqualizerOperation_9_Response(uint8_t *data)
 {
-    TRACE(TR_LEVEL_DEBUG, "UserGraphicEqualizerOperation_9_Response");
+    // TRACE(TR_LEVEL_DEBUG, "UserGraphicEqualizerOperation_9_Response");
     uint8_t EQ_State = 0;
 
     EQ_State = data[5];//ON:1  Off:0
-
+    app_eq_user_graphic_equalizer_state_set(EQ_State);
     audio_eq_set_onoff(EQ_State, AUDIO_EQ_TYPE_HW_DAC_IIR);
 
     if(audio_eq_get_onoff())
@@ -1293,7 +1285,7 @@ static void UserGraphicEqualizerOperation_9_Response(uint8_t *data)
 
 void UserGraphicEqualizerResponse(uint8_t *data, uint16_t length)
 {
-    TRACE(TR_LEVEL_DEBUG, "%s", __func__);
+    // TRACE(TR_LEVEL_DEBUG, "%s", __func__);
     uint8_t operate = 0x00;
     operate = data[4];
     switch(operate)
@@ -1399,7 +1391,7 @@ static void UserAudioPromptOperation_0_Response(uint8_t *data)
     sendBuff[USER_BLE_IND_PAYLOAD_LENGTH0] = 0x02;
     sendBuff[USER_BLE_IND_PAYLOAD_LENGTH1] = 0x00;
     sendBuff[USER_BLE_IND_DATA0] = 0x00;
-    sendBuff[USER_BLE_IND_DATA1] = user_ibrt_struct.user_audio_prompt;
+    sendBuff[USER_BLE_IND_DATA1] = app_user_creative_prompt_get();
 
     app_datapath_server_send_data_via_notification(sendBuff, lenSend);
 }
@@ -1407,22 +1399,16 @@ static void UserAudioPromptOperation_0_Response(uint8_t *data)
 void user_audio_prompt_set(uint8_t onoff)
 {
     TRACE(0, "%s %d", __func__, onoff);
-    if(0x01 == onoff)
-    {
-        user_ibrt_struct.user_audio_prompt = true;
-        // app_ibrt_customif_action_status_send(NULL, SYNC_USER_AUIO_PROMPT);
-    }
-    else
-    {
-        user_ibrt_struct.user_audio_prompt = false;
-        // app_ibrt_customif_action_status_send(NULL, SYNC_USER_AUIO_PROMPT);
-    }
+    //flash成员重新赋值
+    app_user_creative_prompt_set(onoff);
 }
 
 static void UserAudioPromptOperation_1_Response(uint8_t *data)
 {
-    TRACE(0, "%s", __func__);
+    // TRACE(0, "%s", __func__);
     user_audio_prompt_set(data[5]);
+    //更新flash
+    nv_userdata_flash_flush();
     ble_cmd_rsp.ble_status = BLE_STATUS_GENERAL_SUCCESS;
     UserAcknowledgeFromDeviceResponse(data, ACK_DATA_LEN, ble_cmd_rsp.ble_status);
 }

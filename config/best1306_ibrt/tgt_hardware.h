@@ -181,7 +181,6 @@ typedef struct
     bool freeman_flag;
     bool earbud_need_enter_shipmode_flag;
     bool earbud_battery_pd_flag;
-    bool user_audio_prompt;
     uint8_t datapath_link_flag;
     uint8_t manual_power_on_flag;
 } APP_COMMON_VALUE; 

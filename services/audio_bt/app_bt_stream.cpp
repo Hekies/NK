@@ -184,6 +184,8 @@ int sidetone_opened=0;
 #endif
 #endif
 
+#include "user_flash.h"
+
 // #define A2DP_STREAM_AUDIO_DUMP      (16)
 
 #if defined(A2DP_STREAM_AUDIO_DUMP)
@@ -3669,8 +3671,9 @@ static int bt_sbc_player(enum PLAYER_OPER_T on, enum APP_SYSFREQ_FREQ_T freq)
             {
                 case BTIF_AVDTP_CODEC_TYPE_SBC:
                     a2dp_audio_codec_type = A2DP_AUDIO_CODEC_TYPE_SBC;
-                    if(user_ibrt_struct.music_or_game == MUSIC_MODE)
+                    if(/*user_ibrt_struct.music_or_game*/app_user_creative_low_latency_get() == MUSIC_MODE)
                     {
+                        TRACE(0, "[%s][%d]", __func__, __LINE__);
                         dest_packet_mut = A2DP_PLAYER_PLAYBACK_DELAY_SBC_MTU;
 #ifdef A2DP_PLAYER_PLAYBACK_WATER_LINE
                         offset_mut = A2DP_PLAYER_PLAYBACK_DELAY_SBC_FRAME_MTU * A2DP_PLAYER_PLAYBACK_WATER_LINE;
@@ -3686,12 +3689,13 @@ static int bt_sbc_player(enum PLAYER_OPER_T on, enum APP_SYSFREQ_FREQ_T freq)
                     }
                     else
                     {
+                        TRACE(0, "[%s][%d]", __func__, __LINE__);
                         dest_packet_mut = A2DP_PLAYER_PLAYBACK_DELAY_SBC_MTU_GAMEMODE;
 #ifdef A2DP_PLAYER_PLAYBACK_WATER_LINE
-                        offset_mut = A2DP_PLAYER_PLAYBACK_DELAY_SBC_FRAME_MTU_GAMEMODE * A2DP_PLAYER_PLAYBACK_WATER_LINE;
+                        offset_mut = A2DP_PLAYER_PLAYBACK_DELAY_SBC_FRAME_MTU * A2DP_PLAYER_PLAYBACK_WATER_LINE;
 #if defined(BT_DONT_PLAY_MUTE_WHEN_A2DP_STUCK_PATCH)
-                        a2dp_audio_max_waterline_init(A2DP_PLAYER_PLAYBACK_MAX_WATERLINE_SBC_MTU_GAMEMODE);
-                        a2dp_audio_min_waterline_init(A2DP_PLAYER_PLAYBACK_MIN_WATERLINE_SBC_MTU_GAMEMODE);
+                        a2dp_audio_max_waterline_init(A2DP_PLAYER_PLAYBACK_MAX_WATERLINE_SBC_MTU);
+                        a2dp_audio_min_waterline_init(A2DP_PLAYER_PLAYBACK_MIN_WATERLINE_SBC_MTU);
 #endif
 #endif
                     }

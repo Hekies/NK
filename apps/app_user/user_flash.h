@@ -13,15 +13,19 @@ extern "C" {
 typedef struct
 {
 	uint8_t DateValid;
-
+	//ota 重启
 	uint8_t user_ota_reboot;
-
-	//bt addr
-	uint8_t peer_tws_address[6];
 	//EQ
 	uint8_t eq_hw_state;
 	//创新app上重置设备
 	uint8_t user_app_creative_reboot;
+	//创新app 低延迟
+	uint8_t user_app_creative_low_latency;
+	//创新app 音频提示
+	uint8_t user_app_creative_prompt;
+
+	//bt addr
+	uint8_t peer_tws_address[6];
 
 	/*********保存 creative app的设置********************/
 	uint32_t left_double;	//保存app设置的左耳双击
@@ -42,7 +46,7 @@ typedef struct
 typedef union
 {
 	user_record_ui ui_data;
-}user_flash_ui ;
+}user_flash_ui;
 
 extern user_flash_ui user_flash_externsion;
 
@@ -91,6 +95,16 @@ void app_eq_user_data_default(void);
 
 void app_user_creative_reboot_set(uint8_t reboot);
 uint8_t app_user_creative_reboot_get(void);
+
+void app_user_creative_low_latency_set(uint8_t game_or_music);
+uint8_t app_user_creative_low_latency_get(void);
+
+void app_user_creative_prompt_set(uint8_t onoff);
+uint8_t app_user_creative_prompt_get(void);
+
+void app_eq_user_graphic_equalizer_state_set(uint8_t onoff);
+uint8_t app_eq_user_graphic_equalizer_state_get(void);
+
 
 #ifdef __cplusplus
 }

@@ -50,6 +50,7 @@
 #include "btapp.h"
 #include "app_bt_media_manager.h"
 #include "a2dp_decoder.h"
+#include "user_flash.h"
 #ifdef PROMPT_IN_FLASH
 #include "nvrecord_prompt.h"
 #else /*PROMPT_IN_FLASH*/
@@ -830,7 +831,7 @@ static void media_playAudio_forware_playing_request_to_peer_dev(AUD_ID_ENUM id)
 
 void media_PlayAudio(AUD_ID_ENUM id,uint8_t device_id)
 {
-    if(user_ibrt_struct.user_audio_prompt == false)
+    if(/*user_ibrt_struct.user_audio_prompt*/ app_user_creative_prompt_get() == false)
     {
         TRACE(0, "media_PlayAudio  user_set_off_audio_prompt");
         return;
@@ -1014,7 +1015,7 @@ static bool media_PlayAudio_locally_handler(AUD_ID_ENUM id, uint8_t device_id, b
 
 void media_PlayAudio_locally(AUD_ID_ENUM id, uint8_t device_id)
 {
-    if(user_ibrt_struct.user_audio_prompt == false)
+    if(/*user_ibrt_struct.user_audio_prompt*/ app_user_creative_prompt_get() == false)
     {
         TRACE(0, "media_PlayAudio_locally  user_set_off_audio_prompt");
         return;
@@ -1320,7 +1321,7 @@ void media_runtime_audio_prompt_update(uint16_t id, uint8_t** ptr, uint32_t* len
     // {
     //     return;
     // }
-    if(user_ibrt_struct.user_audio_prompt == false)
+    if(/*user_ibrt_struct.user_audio_prompt*/ app_user_creative_prompt_get() == false)
     {
         TRACE(0, "user_set_off_audio_prompt");
         return;

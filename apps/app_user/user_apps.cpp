@@ -127,7 +127,6 @@ void user_app_init(void)
 	user_ibrt_struct.earbud_need_enter_shipmode_flag = false;
 	user_ibrt_struct.earbud_battery_pd_flag = false;
 	user_ibrt_struct.music_or_game = MUSIC_MODE;
-	user_ibrt_struct.user_audio_prompt = true;
 	user_ibrt_struct.datapath_link_flag = 0;
 	user_ibrt_struct.manual_power_on_flag = false;
 	//user_battery_charge_init();

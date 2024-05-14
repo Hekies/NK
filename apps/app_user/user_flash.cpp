@@ -53,9 +53,34 @@ bool app_ota_reboot_set(uint8_t reboot)
 	return true;
 }
 
-void app_user_flash_peer_tws_address_default(void)
+void app_user_creative_low_latency_set(uint8_t game_or_music)
 {
-	// uint8_t user_flash_peer_addr[6] = app_user_flash_get_peer_tws_address();
+	user_flash_externsion.ui_data.user_app_creative_low_latency = game_or_music;
+}
+
+uint8_t app_user_creative_low_latency_get(void)
+{
+	return user_flash_externsion.ui_data.user_app_creative_low_latency;
+}
+
+void app_user_creative_low_latency_default(void)
+{
+	user_flash_externsion.ui_data.user_app_creative_low_latency = MUSIC_MODE;
+}
+
+void app_user_creative_prompt_set(uint8_t onoff)
+{
+	user_flash_externsion.ui_data.user_app_creative_prompt = onoff;
+}
+
+uint8_t app_user_creative_prompt_get(void)
+{
+	return user_flash_externsion.ui_data.user_app_creative_prompt;
+}
+
+void app_user_creative_prompt_default(void)
+{
+	user_flash_externsion.ui_data.user_app_creative_prompt = true;
 }
 
 void app_user_flash_set_peer_tws_address(uint8_t *bt_mac_addr)
@@ -213,6 +238,16 @@ void app_eq_user_data_default(void)
 	}
 }
 
+void app_eq_user_graphic_equalizer_state_set(uint8_t onoff)
+{
+	user_flash_externsion.ui_data.eq_hw_state = onoff;
+}
+
+uint8_t app_eq_user_graphic_equalizer_state_get(void)
+{
+	return user_flash_externsion.ui_data.eq_hw_state;
+}
+
 static void app_eq_user_graphic_equalizer_state_default(void)
 {
 	TRACE(TR_LEVEL_DEBUG, "app_eq_user_graphic_equalizer_state_init");
@@ -248,6 +283,8 @@ static void nv_userdata_flash_get(void)
 		{
 			user_flash_externsion.ui_data.DateValid = 0x01;
 			app_ota_reboot_data_default();
+			app_user_creative_low_latency_default();
+			app_user_creative_prompt_default();
 			app_user_flash_if_peer_tws_address_valid();
 			app_keyinfo_user_data_default();
 			app_user_creative_reboot_default();
@@ -312,7 +349,7 @@ void nv_userdata_flash_flush(void)
 
 void user_flash_data_update(bool force_flash)
 {
-	APP_USER_FLASH_TRACE(TR_LEVEL_DEBUG,"[USER][USER_FLASH] %s force_flash[%d] ", __func__, force_flash);
+	APP_USER_FLASH_TRACE(TR_LEVEL_DEBUG, "[USER][USER_FLASH] %s force_flash[%d] ", __func__, force_flash);
 	if(force_flash)
 	{
 		app_battery_user_data_write();

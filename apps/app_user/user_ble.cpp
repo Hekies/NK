@@ -294,19 +294,19 @@ void app_state_bt_feature_control_cb(void)
     FeatureMask |= (0x00000001 << 4);//Low Latency Mode
     // FeatureMask |= (0x00000001 << 5);//Volume Control
 
-    if(app_tws_ibrt_tws_link_connected())
-    {
+    // if(app_tws_ibrt_tws_link_connected())
+    // {
         FeatureMask |= (0x00000001 << 6);//OTA Firmware Upgrade
         FeatureMask |= (0x00000001 << 7);//Left earbud
         FeatureMask |= (0x00000001 << 8);//Right earbud
-    }else{
-        if(true == app_ibrt_middleware_is_right_side())
-        {
-            FeatureMask |= (0x00000001 << 8);//Right earbud
-        }else{
-            FeatureMask |= (0x00000001 << 7);//Left earbud
-        }
-    }
+    // }else{
+    //     if(true == app_ibrt_middleware_is_right_side())
+    //     {
+    //         FeatureMask |= (0x00000001 << 8);//Right earbud
+    //     }else{
+    //         FeatureMask |= (0x00000001 << 7);//Left earbud
+    //     }
+    // }
     // FeatureMask |= (0x00000001 << 9);//Spatial Audio
     FeatureMask |= (0x00000001 << 10);//Audio Prompt
     // FeatureMask |= (0x00000001 << 11);//Product Color
@@ -347,7 +347,8 @@ void app_state_factory_reset_cb(void)
 
     TRACE(1,"%s",__func__);
     uint8_t lowlatency_mode = 0;
-    user_lowlatency_mode_get(&lowlatency_mode);
+    // user_lowlatency_mode_get(&lowlatency_mode);
+    lowlatency_mode = app_user_creative_low_latency_get();
     
     uint8_t app_eq_state = 0;
     uint8_t j = 0;
@@ -369,7 +370,7 @@ void app_state_factory_reset_cb(void)
         ble_cmd_rsp.GraphicEqualizerFlag = 0;
     }
 
-    if(true == user_ibrt_struct.user_audio_prompt && ble_cmd_rsp.AudioPromptFlag == 1)
+    if(true == app_user_creative_prompt_get()/*user_ibrt_struct.user_audio_prompt*/ && ble_cmd_rsp.AudioPromptFlag == 1)
     {
         app_datapath_server_send_data_via_notification(AudioPrompt_req, 6);
         ble_cmd_rsp.AudioPromptFlag = 0;
@@ -403,24 +404,25 @@ void app_state_latency_cb(void)
     uint8_t latency_data_cb[6] = {0x6A,0x46,0x02,0x00,0x00,0x00};
     uint8_t latency_failure_data_cb[6] = {0x6A,0x46,0x02,0x00,0x01,0x00};
     uint8_t latency_mode = 0;
-    user_lowlatency_mode_get(&latency_mode);
+    // user_lowlatency_mode_get(&latency_mode);
+    latency_mode = app_user_creative_low_latency_get();
     APP_STATE_STRUCT *timer = app_state_array;
     TRACE(1,"%s",__func__);
 
-    if(1 == latency_mode && ble_cmd_rsp.latency_flag == 1)
+    if(GAME_MODE == latency_mode && ble_cmd_rsp.latency_flag == 1)
     {
         TRACE(1,"%s latency mode 0",__func__);
-        latency_data_cb[5] = 1;
+        latency_data_cb[5] = GAME_MODE;
         app_datapath_server_send_data_via_notification(latency_data_cb, 6);
-        latency_failure_data_cb[5] = 1;
+        latency_failure_data_cb[5] = GAME_MODE;
         UserAcknowledgeFromDeviceResponse(latency_failure_data_cb,7,BLE_STATUS_GENERAL_SUCCESS);
         timer[APP_STATE_LATENCY_id].timer_en = 0;
 
-    }else if(0 == latency_mode && ble_cmd_rsp.latency_flag == 0){
+    }else if(MUSIC_MODE == latency_mode && ble_cmd_rsp.latency_flag == 0){
         TRACE(1,"%s music mode 0",__func__);
-        latency_data_cb[5] = 0;
+        latency_data_cb[5] = MUSIC_MODE;
         app_datapath_server_send_data_via_notification(latency_data_cb, 6);
-        latency_failure_data_cb[5] = 0;
+        latency_failure_data_cb[5] = MUSIC_MODE;
         UserAcknowledgeFromDeviceResponse(latency_failure_data_cb,7,BLE_STATUS_GENERAL_SUCCESS);
         timer[APP_STATE_LATENCY_id].timer_en = 0;
     }

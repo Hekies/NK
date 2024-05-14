@@ -648,13 +648,6 @@ void app_ibrt_customif_action_status_send(uint8_t *p_buff, uint16_t cmd)
             }    
             app_ibrt_send_cmd_without_rsp(APP_IBRT_CUSTOM_CMD_OTHER, send_buff, sizeof(send_buff));
         }
-        else if(action_cmd == SYNC_USER_AUIO_PROMPT)
-        {
-            TRACE(0, "%s SYNC_USER_AUIO_PROMPT", __func__);
-            send_buff[0] = SYNC_USER_AUIO_PROMPT;
-            send_buff[1] = user_ibrt_struct.user_audio_prompt;
-            app_ibrt_send_cmd_without_rsp(APP_IBRT_CUSTOM_CMD_OTHER, send_buff, sizeof(send_buff));
-        }
 #ifdef MOD_USER_ROLE_SWITCH
         else if(action_cmd == SYNC_USER_RSSI)
         {
@@ -746,11 +739,6 @@ void app_ibrt_customif_action_status_send_hander(uint16_t rsp_seq, uint8_t *p_bu
                 }
             }          
             break;
-        case SYNC_USER_AUIO_PROMPT:
-            TRACE(0, "%s SYNC_USER_AUIO_PROMPT", __func__);
-            user_ibrt_struct.user_audio_prompt = p_buff[1];
-            break;
-
 #ifdef MOD_USER_ROLE_SWITCH
         case SYNC_USER_RSSI:
             peer_rssi = p_buff[1];

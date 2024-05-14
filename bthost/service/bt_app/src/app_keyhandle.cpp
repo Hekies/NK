@@ -72,6 +72,7 @@
 #include "app_audio_control.h"
 #endif
 
+#include "user_flash.h"
 
 #ifdef BT_HFP_SUPPORT
 
@@ -919,6 +920,9 @@ void bt_key_handle_func_longlongpress(void)
         if(a2dp_device && (a2dp_device->a2dp_play_pause_flag == 0))
         {
             app_poweroff_flag = true;
+
+            nv_userdata_flash_flush();
+
             user_box_close_box_event(NULL, NULL);
             user_shutdown_timer_init();
         }
