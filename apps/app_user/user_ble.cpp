@@ -293,20 +293,20 @@ void app_state_bt_feature_control_cb(void)
     // FeatureMask |= (0x00000001 << 3);//Noise Control
     FeatureMask |= (0x00000001 << 4);//Low Latency Mode
     // FeatureMask |= (0x00000001 << 5);//Volume Control
+    FeatureMask |= (0x00000001 << 6);//OTA Firmware Upgrade
 
-    // if(app_tws_ibrt_tws_link_connected())
-    // {
-        FeatureMask |= (0x00000001 << 6);//OTA Firmware Upgrade
+    if(app_tws_ibrt_tws_link_connected())
+    {
         FeatureMask |= (0x00000001 << 7);//Left earbud
         FeatureMask |= (0x00000001 << 8);//Right earbud
-    // }else{
-    //     if(true == app_ibrt_middleware_is_right_side())
-    //     {
-    //         FeatureMask |= (0x00000001 << 8);//Right earbud
-    //     }else{
-    //         FeatureMask |= (0x00000001 << 7);//Left earbud
-    //     }
-    // }
+    }else{
+        if(true == app_ibrt_middleware_is_right_side())
+        {
+            FeatureMask |= (0x00000001 << 8);//Right earbud
+        }else{
+            FeatureMask |= (0x00000001 << 7);//Left earbud
+        }
+    }
     // FeatureMask |= (0x00000001 << 9);//Spatial Audio
     FeatureMask |= (0x00000001 << 10);//Audio Prompt
     // FeatureMask |= (0x00000001 << 11);//Product Color
