@@ -1485,12 +1485,11 @@ void UserFactoryResetResponse(uint8_t *data)
    //EQ OFF
    UserGraphicEqualizerOnOffSet(0, 0);
  
-    // nv_userdata_reset();
     app_keyinfo_user_data_default();
 	app_eq_user_data_default();
 
-    user_audio_prompt_set(1);
-    user_lowlatency_mode_set(0);
+    app_user_creative_prompt_default();
+    app_user_creative_low_latency_default();
 
     nv_userdata_flash_flush();
     app_state_handle_start(APP_STATE_HANDLE_FACTORY_RESET_id);

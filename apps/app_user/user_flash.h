@@ -92,6 +92,8 @@ extern user_flash_ui user_flash_externsion;
 
 void app_keyinfo_user_data_default(void);
 void app_eq_user_data_default(void);
+void app_user_creative_prompt_default(void);
+void app_user_creative_low_latency_default(void);
 
 void app_user_creative_reboot_set(uint8_t reboot);
 uint8_t app_user_creative_reboot_get(void);

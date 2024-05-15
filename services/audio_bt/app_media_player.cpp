@@ -831,12 +831,6 @@ static void media_playAudio_forware_playing_request_to_peer_dev(AUD_ID_ENUM id)
 
 void media_PlayAudio(AUD_ID_ENUM id,uint8_t device_id)
 {
-    if(/*user_ibrt_struct.user_audio_prompt*/ app_user_creative_prompt_get() == false)
-    {
-        TRACE(0, "media_PlayAudio  user_set_off_audio_prompt");
-        return;
-    }
-    TRACE(0, "media_PlayAudio:%02x",id);
     bool isToBeProcessed = media_playAudio_pre_processing(id, device_id, media_PlayAudio);
     if (!isToBeProcessed)
     {
@@ -854,6 +848,17 @@ void media_PlayAudio(AUD_ID_ENUM id,uint8_t device_id)
         TRACE(0, "[media_PlayAudio][in box, return]");
         return;
     }
+
+    if(app_user_creative_prompt_get() == false)
+    {
+        if((id != AUD_ID_BT_LOW_LATENCY_ON) && (id != AUD_ID_BT_LOW_LATENCY_OFF))
+        {
+            TRACE(0, "media_PlayAudio id==[%d] user_set_off_audio_prompt", id);
+            return;
+        }
+    }
+
+    TRACE(0, "media_PlayAudio:%02x",id);
 
     bool isLocalPlaying = true;
 
@@ -1015,7 +1020,7 @@ static bool media_PlayAudio_locally_handler(AUD_ID_ENUM id, uint8_t device_id, b
 
 void media_PlayAudio_locally(AUD_ID_ENUM id, uint8_t device_id)
 {
-    if(/*user_ibrt_struct.user_audio_prompt*/ app_user_creative_prompt_get() == false)
+    if(app_user_creative_prompt_get() == false && id != AUD_ID_BT_LOW_LATENCY_ON && id != AUD_ID_BT_LOW_LATENCY_OFF)
     {
         TRACE(0, "media_PlayAudio_locally  user_set_off_audio_prompt");
         return;
@@ -1317,13 +1322,9 @@ void media_runtime_audio_prompt_update(uint16_t id, uint8_t** ptr, uint32_t* len
     uint8_t *sound_data = NULL;
     uint32_t length = 0;
     
-    // if(is_bt_in_box())
-    // {
-    //     return;
-    // }
-    if(/*user_ibrt_struct.user_audio_prompt*/ app_user_creative_prompt_get() == false)
+    if(app_user_creative_prompt_get() == false && id != AUD_ID_BT_LOW_LATENCY_ON && id != AUD_ID_BT_LOW_LATENCY_OFF)
     {
-        TRACE(0, "user_set_off_audio_prompt");
+        // TRACE(0, "user_set_off_audio_prompt");
         return;
     }
 
