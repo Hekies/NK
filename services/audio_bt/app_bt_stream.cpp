@@ -485,6 +485,8 @@ int app_noise_estimation_stop(void);
 #endif
 #endif
 
+extern uint8_t edge_volume_flag;
+
 static uint32_t a2dp_data_buf_size;
 #ifdef AUDIO_OUTPUT_ROUTE_SELECT
 
@@ -7761,10 +7763,14 @@ static uint8_t app_bt_stream_volumeup_generic(bool isToUpdateLocalVolumeLevel)
     #endif
         {
             if (prompt_id != AUD_ID_INVALID) {
-                TRACE(1, "AUD_ID=%d", prompt_id);
+                TRACE(1, "[%s][%d]AUD_ID=%d", __func__, __LINE__, prompt_id);
+                if(edge_volume_flag == 0)
+                {
+                    edge_volume_flag = 1;
 #ifdef MEDIA_PLAYER_SUPPORT
-                // media_PlayAudio(prompt_id, 0);
+                    media_PlayAudio(prompt_id, 0);
 #endif
+                }
             }
         }
     }
@@ -8029,10 +8035,14 @@ static uint8_t app_bt_stream_volumedown_generic(bool isToUpdateLocalVolumeLevel)
     #endif
         {
             if (prompt_id != AUD_ID_INVALID) {
-                TRACE(1, "AUD_ID=%d", prompt_id);
+                TRACE(1, "[%s][%d]AUD_ID=%d", __func__, __LINE__, prompt_id);
+                if(edge_volume_flag == 0)
+                {
+                    edge_volume_flag = 1;
 #ifdef MEDIA_PLAYER_SUPPORT
-                // media_PlayAudio(prompt_id, 0);
+                    media_PlayAudio(prompt_id, 0);
 #endif
+                }
             }
         }
     }
@@ -8158,10 +8168,9 @@ void app_bt_stream_volumeset_handler(int8_t vol)
 #endif
 }
 
-extern uint8_t edge_volume_flag;
 void app_bt_stream_volume_edge_check(void)
 {
-    TRACE(0, "app_bt_stream_volume_edge_check");
+    // TRACE(0, "app_bt_stream_volume_edge_check [%d]", edge_volume_flag);
 #if defined(IBRT)
     if (app_ibrt_if_is_ui_slave())
     {
