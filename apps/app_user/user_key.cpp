@@ -128,10 +128,10 @@ const user_key_cfg g_user_key_default_cfg = {
 };
 
 
-void app_play_touch_tone(APP_KEY_STATUS *status, void *param)
-{
-    media_PlayAudio(AUD_ID_BT_TOUCH, 0);
-}
+// void app_play_touch_tone(APP_KEY_STATUS *status, void *param)
+// {
+//     media_PlayAudio(AUD_ID_BT_TOUCH, 0);
+// }
 
 void app_tws_ibrt_key_search_ui(APP_KEY_STATUS *status, void *param)
 {
@@ -385,7 +385,7 @@ void user_key_reset_func(uint8_t tws_is_connected, uint8_t ear_side)
 }
 
 const APP_KEY_HANDLE user_ibrt_key_cfg[] = {
-    {{APP_KEY_CODE_PWR,APP_KEY_EVENT_DOWN},"app_ibrt_service_test_key", app_play_touch_tone, NULL},
+    // {{APP_KEY_CODE_PWR,APP_KEY_EVENT_DOWN},"app_ibrt_service_test_key", app_play_touch_tone, NULL},
     {{APP_KEY_CODE_PWR,APP_KEY_EVENT_UP},"app_ibrt_service_test_key", app_tws_ibrt_key_search_ui, NULL},
     {{APP_KEY_CODE_PWR,APP_KEY_EVENT_CLICK},"app_ibrt_service_test_key", app_tws_ibrt_key_search_ui, NULL},
     {{APP_KEY_CODE_PWR,APP_KEY_EVENT_DOUBLECLICK},"app_ibrt_service_test_key", app_tws_ibrt_key_search_ui, NULL},
@@ -394,7 +394,7 @@ const APP_KEY_HANDLE user_ibrt_key_cfg[] = {
     {{APP_KEY_CODE_PWR,APP_KEY_EVENT_LONGLONGPRESS},"app_ibrt_service_test_key", app_tws_ibrt_key_search_ui, NULL},
     {{APP_KEY_CODE_PWR,APP_KEY_EVENT_REPEAT},"app_ibrt_service_test_key", app_tws_ibrt_key_search_ui, NULL},
 
-    {{APP_KEY_CODE_FN1,APP_KEY_EVENT_DOWN},"app_ibrt_service_test_key", app_play_touch_tone, NULL},
+    // {{APP_KEY_CODE_FN1,APP_KEY_EVENT_DOWN},"app_ibrt_service_test_key", app_play_touch_tone, NULL},
     {{APP_KEY_CODE_FN1,APP_KEY_EVENT_UP},"app_ibrt_service_test_key", app_tws_ibrt_key_search_ui, NULL},
     {{APP_KEY_CODE_FN1,APP_KEY_EVENT_CLICK},"app_ibrt_service_test_key", app_tws_ibrt_key_search_ui, NULL},
     {{APP_KEY_CODE_FN1,APP_KEY_EVENT_DOUBLECLICK},"app_ibrt_service_test_key", app_tws_ibrt_key_search_ui, NULL},
