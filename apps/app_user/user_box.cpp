@@ -194,6 +194,8 @@ void user_box_open_box_event(APP_KEY_STATUS *status, void *param)
 
 	TRACE(1,"[USER][BOX] %s ---->OPEN_BOX_ACTION delay_ms[%d]",__func__,delay_ms);
 	user_box_set_box_action(OPEN_BOX_ACTION);
+
+    setEQ();
 }
 
 void user_box_close_box_event(APP_KEY_STATUS *status, void *param)
@@ -222,7 +224,7 @@ void user_box_close_box_event(APP_KEY_STATUS *status, void *param)
 
 	TRACE(1,"[USER][BOX] %s ---->CLOSE_BOX_ACTION delay_ms[%d]",__func__,delay_ms);
 	user_box_set_box_action(CLOSE_BOX_ACTION);
-
+    nv_userdata_flash_flush();
 	//app_battery_report_cnt_clear(); //WYJ 20210815 +++
 }
 

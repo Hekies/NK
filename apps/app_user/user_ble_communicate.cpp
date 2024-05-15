@@ -67,6 +67,25 @@ user_ble_status UserGraphicEqualizerOnOffSet(uint8_t current_user_eq, uint8_t st
 	return BLE_STATUS_GENERAL_SUCCESS;
 }
 
+void setEQ(void)
+{
+    uint8_t current_eq_state = 0;
+
+    UserGraphicEqualizerOnOffGet(0, &current_eq_state);
+
+    audio_eq_hw_dac_iir_cfg_list[0]->num = 10;
+    for(uint8_t i = 0; i < audio_eq_hw_dac_iir_cfg_list[0]->num; i++)
+    {
+        audio_eq_hw_dac_iir_cfg_list[0]->param[i].gain = user_flash_externsion.ui_data.audio_eq_hw_dac_iir_cfg_list_flash_save->param[i].gain;
+    }
+    bt_audio_updata_eq(0);
+    if(current_eq_state == 1)
+    {
+        audio_eq_set_onoff(1, AUDIO_EQ_TYPE_HW_DAC_IIR);
+    }else{
+        audio_eq_set_onoff(0, AUDIO_EQ_TYPE_HW_DAC_IIR);
+    }
+}
 void UserAcknowledgeFromDeviceResponse(uint8_t *data, uint16_t len, user_ble_status ble_status)
 {
     TRACE(TR_LEVEL_DEBUG, "UserAcknowledgeFromDeviceResponse");
@@ -1272,7 +1291,9 @@ static void UserGraphicEqualizerOperation_9_Response(uint8_t *data)
 
     EQ_State = data[5];//ON:1  Off:0
     app_eq_user_graphic_equalizer_state_set(EQ_State);
-    audio_eq_set_onoff(EQ_State, AUDIO_EQ_TYPE_HW_DAC_IIR);
+    setEQ();
+    // bt_audio_updata_eq(0);
+    // audio_eq_set_onoff(EQ_State, AUDIO_EQ_TYPE_HW_DAC_IIR);
 
     if(audio_eq_get_onoff())
     {

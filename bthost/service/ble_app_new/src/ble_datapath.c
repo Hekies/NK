@@ -25,6 +25,7 @@
 
 #ifdef JX29506_BLE
 #include "app_tws_ibrt_cmd_handler.h"
+#include "user_flash.h"
 #endif
 
 #define USE_128BIT_UUID 1
@@ -248,6 +249,7 @@ static void app_datapath_server_disconnected(uint8_t conidx, uint16_t connhdl)
         dp_event_callback(DP_DISCONN_DONE, (ble_if_app_dp_param_u *)&conidx);
     }
 #ifdef JX29506_BLE
+    nv_userdata_flash_flush();
     user_ibrt_struct.datapath_link_flag = 0;
     TRACE(1,"%s costomble open",__func__);
     app_ble_start_three_adv_test();
