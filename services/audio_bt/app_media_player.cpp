@@ -843,7 +843,7 @@ void media_PlayAudio(AUD_ID_ENUM id,uint8_t device_id)
         return;
     }
 
-    if(is_bt_in_box() && user_ibrt_struct.manual_power_on_flag == 0)
+    if(is_bt_in_box() && user_ibrt_struct.manual_power_on_flag == 0 && app_user_creative_reboot_get() == 0)
     {
         TRACE(0, "[media_PlayAudio][in box, return]");
         return;
