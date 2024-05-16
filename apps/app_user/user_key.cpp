@@ -479,30 +479,44 @@ static int user_key_func_play_proc(uint32_t key_func_info)
             }else{
                 a2dp_handleKey(AVRCP_KEY_PAUSE);
             }
+            media_PlayAudio(AUD_ID_BT_TOUCH, 0);
             break;
         case KEY_LAST_MUSIC://0x00000004
         case (KEY_LAST_MUSIC | KEY_FUNC_AVRCP_OFFSET)://0x00001004
         case (KEY_LAST_MUSIC | KEY_FUNC_TRIPLE_AVRCP_OFFSET)://0x00006004
             a2dp_handleKey(AVRCP_KEY_BACKWARD);
+            media_PlayAudio(AUD_ID_BT_TOUCH, 0);
             break;
         case KEY_NEXT_MUSIC:
         case (KEY_NEXT_MUSIC | KEY_FUNC_AVRCP_OFFSET):
         case (KEY_NEXT_MUSIC | KEY_FUNC_TRIPLE_AVRCP_OFFSET)://0x00000008
             a2dp_handleKey(AVRCP_KEY_FORWARD);
+            media_PlayAudio(AUD_ID_BT_TOUCH, 0);
             break;
         case KEY_VOLUME_DOWN://0x00000040
 			TRACE(0, "KEY_VOLUME_DOWN!");
+            user_ibrt_struct.first_down_play_prompt++;
 			app_audio_control_streaming_volume_down();
+            if(user_ibrt_struct.first_down_play_prompt == 1)
+            {
+                media_PlayAudio(AUD_ID_BT_TOUCH, 0);
+            }
 			break;
         case KEY_VOLUME_UP://0x00000080
 			TRACE(0, "KEY_VOLUME_UP!");
+            user_ibrt_struct.first_down_play_prompt++;
 			app_audio_control_streaming_volume_up();
+            if(user_ibrt_struct.first_down_play_prompt == 1)
+            {
+                media_PlayAudio(AUD_ID_BT_TOUCH, 0);
+            }
 			break;
         case KEY_MUSIC_GAME://0x00004000
 		case (KEY_MUSIC_GAME | KEY_FUNC_LOW_LATENCY_OFFSET)://0x00005000
         case (KEY_MUSIC_GAME | KEY_FUNC_TRIPLE_LOW_LATENCY_OFFSET)://0x00006000
             if(app_tws_ibrt_tws_link_connected() && (!is_bt_in_box()))
             {
+                media_PlayAudio(AUD_ID_BT_TOUCH, 0);
                 if(user_ibrt_struct.music_or_game == MUSIC_MODE){
                     latency_state[0] = 1;
                     app_key_latency_send(latency_state, 1);
@@ -533,10 +547,20 @@ static void user_key_func_call_change_volume(u32 key_func_info)
         case KEY_VOLUME_DOWN://0x00000040
 			TRACE(0, "KEY_VOLUME_DOWN!");
 			app_audio_control_streaming_volume_down();
+            user_ibrt_struct.first_down_play_prompt++;
+            if(user_ibrt_struct.first_down_play_prompt == 1)
+            {
+                media_PlayAudio(AUD_ID_BT_TOUCH, 0);
+            }
 			break;
         case KEY_VOLUME_UP://0x00000080
 			TRACE(0, "KEY_VOLUME_UP!");
 			app_audio_control_streaming_volume_up();
+            user_ibrt_struct.first_down_play_prompt++;
+            if(user_ibrt_struct.first_down_play_prompt == 1)
+            {
+                media_PlayAudio(AUD_ID_BT_TOUCH, 0);
+            }
 			break;
         default: break;
     }
@@ -552,14 +576,17 @@ static void user_key_func_call_proc(HFCALL_MACHINE_ENUM hfcall_machine, u32 key_
         case HFCALL_MACHINE_CURRENT_INCOMMING_ANOTHER_IDLE:
             if (key_func_info & KEY_RESIST_ANSWER) {
                 hfp_handle_key(HFP_KEY_HANGUP_CALL);
+                media_PlayAudio(AUD_ID_BT_TOUCH, 0);
             } else if (key_func_info & KEY_ANSWER) {
                 hfp_handle_key(HFP_KEY_ANSWER_CALL);
+                media_PlayAudio(AUD_ID_BT_TOUCH, 0);
             }
             break;
         case HFCALL_MACHINE_CURRENT_OUTGOING:
         case HFCALL_MACHINE_CURRENT_OUTGOING_ANOTHER_IDLE:
             if (key_func_info & KEY_DIAL_HUNG_UP) {
                 hfp_handle_key(HFP_KEY_HANGUP_CALL);
+                media_PlayAudio(AUD_ID_BT_TOUCH, 0);
             }
             break;
         case HFCALL_MACHINE_CURRENT_CALLING:
@@ -568,18 +595,23 @@ static void user_key_func_call_proc(HFCALL_MACHINE_ENUM hfcall_machine, u32 key_
         case HFCALL_MACHINE_CURRENT_3WAY_HOLD_CALLING:
 			if (key_func_info & KEY_HUNG_UP) {
                 hfp_handle_key(HFP_KEY_HANGUP_CALL);
+                media_PlayAudio(AUD_ID_BT_TOUCH, 0);
             } else if (key_func_info & KEY_3WAY_CALLING_SWITCH_OVER) {
                 hfp_handle_key(HFP_KEY_THREEWAY_HOLD_AND_ANSWER);
+                media_PlayAudio(AUD_ID_BT_TOUCH, 0);
             }
             break;
         case HFCALL_MACHINE_CURRENT_3WAY_INCOMMING:
         case HFCALL_MACHINE_CURRENT_3WAY_INCOMMING_ANOTHER_IDLE:
             if (key_func_info & KEY_3WAY_INCALLING_RESERVE_ANSWER) {
                 hfp_handle_key(HFP_KEY_THREEWAY_HOLD_AND_ANSWER);
+                media_PlayAudio(AUD_ID_BT_TOUCH, 0);
             } else if (key_func_info & KEY_3WAY_INCALLING_RESERVE_HUNG_UP) {
                 hfp_handle_key(HFP_KEY_THREEWAY_HOLD_REL_INCOMING);
+                media_PlayAudio(AUD_ID_BT_TOUCH, 0);
             } else if (key_func_info & KEY_3WAY_INCALLING_HUNGUP_ANSWER) {
                 hfp_handle_key(HFP_KEY_THREEWAY_HANGUP_AND_ANSWER);
+                media_PlayAudio(AUD_ID_BT_TOUCH, 0);
             }
             break;
         default:

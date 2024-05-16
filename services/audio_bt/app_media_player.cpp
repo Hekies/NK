@@ -671,7 +671,7 @@ static bool is_prompt_playing_handling_locally(AUD_ID_ENUM promptId)
         case AUD_ID_POWER_OFF:
         case AUD_ID_BT_BAT_LOW:
         case AUD_ID_BT_WARNING:
-        case AUD_ID_BT_TOUCH:
+        // case AUD_ID_BT_TOUCH:
             return true;
         default:
             return false;
