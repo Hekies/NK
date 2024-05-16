@@ -1083,6 +1083,11 @@ static bool media_PlayAudio_standalone_locally_handler(AUD_ID_ENUM id, uint8_t d
 
 void media_PlayAudio_standalone_locally(AUD_ID_ENUM id, uint8_t device_id)
 {
+    if(app_user_creative_prompt_get() == false)
+    {
+        TRACE(TR_LEVEL_DEBUG, "creative app disable prompt, return");
+        return;
+    }
     bool isToBeProcessed = media_playAudio_pre_processing(id, device_id, media_PlayAudio_standalone_locally);
     if (!isToBeProcessed)
     {

@@ -13,6 +13,7 @@
 #include "hal_bootmode.h"
 #include "app_tws_ibrt_conn_api.h"
 #include "app_ui_api.h"
+#include "earbud_ux_api.h"
 #ifdef JX29506_BLE
 
 #define BLE_CMD_MAX_PAYLOAD_SIZE_LENGTH 4
@@ -311,6 +312,8 @@ void app_state_bt_feature_control_cb(void)
     FeatureMask |= (0x00000001 << 10);//Audio Prompt
     // FeatureMask |= (0x00000001 << 11);//Product Color
 
+    TRACE(3, "%s bt_feature_control_cb:%d, FeatureMask:0x%08x", __func__, ble_cmd_rsp.bt_fearure_control_cb, FeatureMask);
+
     sendBuff[USER_BLE_IND_HEAD] = USER_BLE_HEAD;
     sendBuff[USER_BLE_IND_CMD] = 0x42;
     sendBuff[USER_BLE_IND_PAYLOAD_LENGTH0] = 0x4;
@@ -319,7 +322,6 @@ void app_state_bt_feature_control_cb(void)
     sendBuff[USER_BLE_IND_DATA1] = FeatureMask >> 8;
     sendBuff[USER_BLE_IND_DATA2] = FeatureMask >> 16;
     sendBuff[USER_BLE_IND_DATA3] = FeatureMask >> 24;
-    TRACE(3,"%s bt_feature_control_cb:%d,FeatureMask:0x%x",__func__,ble_cmd_rsp.bt_fearure_control_cb,FeatureMask);
     if(ble_cmd_rsp.bt_fearure_control_cb == 1)
     {
         app_datapath_server_send_data_via_notification(sendBuff, lenSend);
@@ -481,13 +483,13 @@ void app_state_Set_BT_Sink_cb(void)
             BTStateCallBack[6] = 0;//是否可以手动回连 1：可以 0：不可以
             app_datapath_server_send_data_via_notification(BTStateCallBack, 7);
             
-            TRACE(1,"%s Connected",__func__);
+            TRACE(1,"%s [%d] Connected",__func__, __LINE__);
         }else{
             BTStateCallBack[5] = 0x03;
             BTStateCallBack[6] = 1;//是否可以手动回连 1：可以 0：不可以
             app_datapath_server_send_data_via_notification(BTStateCallBack, 7);
             
-            TRACE(1,"%s DisConnected",__func__);
+            TRACE(1,"%s [%d] DisConnected",__func__, __LINE__);
         }
         ble_cmd_rsp.bt_state_cb = 0;
     }else if(ble_cmd_rsp.bt_state_cb == 2)
@@ -512,7 +514,9 @@ void app_state_Set_BT_Sink_cb(void)
             app_datapath_server_send_data_via_notification(BTStateCallBack, 7);
             
             TRACE(1,"%s Manual",__func__);
-        }else{
+        }
+        else
+        {
            if(app_ui_in_pairing_mode())
             {
                 BTStateCallBack[5] = 0x01;
@@ -520,21 +524,57 @@ void app_state_Set_BT_Sink_cb(void)
                 app_datapath_server_send_data_via_notification(BTStateCallBack, 7);
                 
                 TRACE(1,"%s Pairing",__func__);
-            }else{
-                if(app_tws_ibrt_mobile_link_connected(&p_mobile_info->mobile_addr))
+            }
+            else
+            {
+                if(app_tws_ibrt_tws_link_connected())
                 {
-                    ble_cmd_rsp.nt_manual = 0;
-                    BTStateCallBack[5] = 0x02;
-                    BTStateCallBack[6] = 0;//是否可以手动回连 1：可以 0：不可以
-                    app_datapath_server_send_data_via_notification(BTStateCallBack, 7);
+                    if(app_ibrt_if_is_ui_master() && app_tws_ibrt_mobile_link_connected(&p_mobile_info->mobile_addr))//主耳连接手机
+                    {
+                        ble_cmd_rsp.nt_manual = 0;
+                        BTStateCallBack[5] = 0x02;
+                        BTStateCallBack[6] = 0;//是否可以手动回连 1：可以 0：不可以
+                        app_datapath_server_send_data_via_notification(BTStateCallBack, 7);
 
-                    TRACE(1,"%s Connected",__func__);
-                }else{
-                    BTStateCallBack[5] = 0x03;
-                    BTStateCallBack[6] = 1;//是否可以手动回连 1：可以 0：不可以
-                    app_datapath_server_send_data_via_notification(BTStateCallBack, 7);
+                        TRACE(1,"%s [%d] Connected",__func__, __LINE__);
+                    }
+                    else if(app_ibrt_if_is_ui_slave() && app_tws_ibrt_slave_ibrt_link_connected(&p_mobile_info->mobile_addr))//副耳连接手机
+                    {
+                        ble_cmd_rsp.nt_manual = 0;
+                        BTStateCallBack[5] = 0x02;
+                        BTStateCallBack[6] = 0;//是否可以手动回连 1：可以 0：不可以
+                        app_datapath_server_send_data_via_notification(BTStateCallBack, 7);
+
+                        TRACE(1,"%s [%d] Connected",__func__, __LINE__);
+                    }
+                    else//主耳无连接手机或者副耳无连接手机
+                    {
+                        BTStateCallBack[5] = 0x03;
+                        BTStateCallBack[6] = 1;//是否可以手动回连 1：可以 0：不可以
+                        app_datapath_server_send_data_via_notification(BTStateCallBack, 7);
                     
-                    TRACE(1,"%s DisConnected",__func__);
+                        TRACE(1,"%s [%d] DisConnected",__func__, __LINE__);
+                    }
+                }
+                else//无tws连接情况下
+                {
+                    if(app_tws_ibrt_mobile_link_connected(&p_mobile_info->mobile_addr))
+                    {
+                        ble_cmd_rsp.nt_manual = 0;
+                        BTStateCallBack[5] = 0x02;
+                        BTStateCallBack[6] = 0;//是否可以手动回连 1：可以 0：不可以
+                        app_datapath_server_send_data_via_notification(BTStateCallBack, 7);
+
+                        TRACE(1,"%s [%d] Connected",__func__, __LINE__);
+                    }
+                    else
+                    {
+                        BTStateCallBack[5] = 0x03;
+                        BTStateCallBack[6] = 1;//是否可以手动回连 1：可以 0：不可以
+                        app_datapath_server_send_data_via_notification(BTStateCallBack, 7);
+                    
+                        TRACE(1,"%s [%d] DisConnected",__func__, __LINE__);
+                    }
                 }
             } 
         }
