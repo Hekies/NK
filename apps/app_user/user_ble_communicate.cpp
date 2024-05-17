@@ -74,15 +74,20 @@ void setEQ(void)
     UserGraphicEqualizerOnOffGet(0, &current_eq_state);
 
     audio_eq_hw_dac_iir_cfg_list[0]->num = 10;
-    for(uint8_t i = 0; i < audio_eq_hw_dac_iir_cfg_list[0]->num; i++)
-    {
-        audio_eq_hw_dac_iir_cfg_list[0]->param[i].gain = user_flash_externsion.ui_data.audio_eq_hw_dac_iir_cfg_list_flash_save->param[i].gain;
-    }
-    bt_audio_updata_eq(0);
     if(current_eq_state == 1)
     {
+        for(uint8_t i = 0; i < audio_eq_hw_dac_iir_cfg_list[0]->num; i++)
+        {
+            audio_eq_hw_dac_iir_cfg_list[0]->param[i].gain = user_flash_externsion.ui_data.audio_eq_hw_dac_iir_cfg_list_flash_save->param[i].gain;
+        }
+        bt_audio_updata_eq(0);
         audio_eq_set_onoff(1, AUDIO_EQ_TYPE_HW_DAC_IIR);
     }else{
+        for(uint8_t i = 0; i < audio_eq_hw_dac_iir_cfg_list[0]->num; i++)
+        {
+            audio_eq_hw_dac_iir_cfg_list[0]->param[i].gain = 0;
+        }
+        bt_audio_updata_eq(0);
         audio_eq_set_onoff(0, AUDIO_EQ_TYPE_HW_DAC_IIR);
     }
 }
