@@ -26,6 +26,7 @@
 #ifdef JX29506_BLE
 #include "app_tws_ibrt_cmd_handler.h"
 #include "user_flash.h"
+#include "user_box.h"
 #endif
 
 #define USE_128BIT_UUID 1
@@ -252,7 +253,10 @@ static void app_datapath_server_disconnected(uint8_t conidx, uint16_t connhdl)
     nv_userdata_flash_flush();
     user_ibrt_struct.datapath_link_flag = 0;
     TRACE(1,"%s costomble open",__func__);
-    app_ble_start_three_adv_test();
+    if(user_box_get_box_action() != CLOSE_BOX_ACTION)
+    {
+        app_ble_start_three_adv_test();
+    }
 #endif
 }
 

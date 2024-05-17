@@ -390,16 +390,16 @@ void user_check_led_status(void)
 	HFCALL_MACHINE_ENUM hfcall_machine = app_get_hfcall_machine();
 	enum APP_BATTERY_STATUS_T app_battery_measure_status;
 
-	TRACE(0, "user_check_led_status TWS IS:%d", app_tws_ibrt_tws_link_connected());
-	TRACE(0, "user_check_led_status role:%d", app_ibrt_if_is_ui_master());
-	TRACE(0, "user_check_led_status app_tws_ibrt_mobile_link_connected:%d", app_tws_ibrt_mobile_link_connected(&p_mobile_info->mobile_addr));
-	TRACE(0, "user_check_led_status [access_mode]:%d", p_ibrt_ctrl->access_mode);
-	TRACE(0, "user_check_led_status %d", app_status_indication_get());
-	TRACE(0, "user_check_led_status [open_box_recconnect_flag]%d", user_ibrt_struct.open_box_recconnect_flag);
+	// TRACE(0, "user_check_led_status TWS IS:%d", app_tws_ibrt_tws_link_connected());
+	// TRACE(0, "user_check_led_status role:%d", app_ibrt_if_is_ui_master());
+	// TRACE(0, "user_check_led_status app_tws_ibrt_mobile_link_connected:%d", app_tws_ibrt_mobile_link_connected(&p_mobile_info->mobile_addr));
+	// TRACE(0, "user_check_led_status [access_mode]:%d", p_ibrt_ctrl->access_mode);
+	// TRACE(0, "user_check_led_status %d", app_status_indication_get());
+	// TRACE(0, "user_check_led_status [open_box_recconnect_flag]%d", user_ibrt_struct.open_box_recconnect_flag);
 
 	app_battery_get_info(NULL, NULL, &app_battery_measure_status);
 
-	TRACE(0, "user_check_led_status [user_box_get_box_action]:%d", user_box_get_box_action());
+	// TRACE(0, "user_check_led_status [user_box_get_box_action]:%d", user_box_get_box_action());
 
 	//低电且放电状态
 	// if(user_get_battery_currvolt() < APP_BATTERY_LOW_VOLTAGE_MV && app_battery_measure_status == APP_BATTERY_STATUS_NORMAL)
@@ -682,6 +682,7 @@ void user_tws_connect_event(void)
 	TRACE(TR_LEVEL_DEBUG, "user_tws_connect_event");
 	app_ibrt_customif_action_status_send(NULL, IN_OUT_BOX_STATUS);//TWS sync box status
 	app_ibrt_customif_action_status_send(NULL, SYNC_TWS_CONNECT_SYNC_INFO);
+	app_ibrt_customif_action_status_send(NULL, SYNC_BATTERY_PERCENT);
 }
 
 void user_tws_sync_game_mode(void)

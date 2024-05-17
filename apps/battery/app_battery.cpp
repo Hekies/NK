@@ -1259,7 +1259,7 @@ static int user_ntc_capture_handle_process(APP_MESSAGE_BODY *msg_body)
 
     APP_BATTERY_GET_STATUS(msg_body->message_id, event);
     APP_BATTERY_GET_PRAMS(msg_body->message_id, ntc_v);
-    TRACE(1, "ntc_v[%d]", ntc_v);
+    // TRACE(1, "ntc_v[%d]", ntc_v);
     if(event == USER_BATTERY_GET_NTC_VALTAGE)
     {
         tmp_r = (uint32_t)((ntc_v * 100) / (NTC_VEF_VOLT - ntc_v));
@@ -1267,9 +1267,9 @@ static int user_ntc_capture_handle_process(APP_MESSAGE_BODY *msg_body)
     }
 
     current_temp = user_ntc_get_battery_temperature(ntc_r);
-    TRACE(1, "tmp_r:%d", tmp_r);
-    TRACE(1, "ntc_r:%d", ntc_r);
-    TRACE(1, "current_temp:%d", current_temp);
+    // TRACE(1, "tmp_r:%d", tmp_r);
+    // TRACE(1, "ntc_r:%d", ntc_r);
+    // TRACE(1, "current_temp:%d", current_temp);
 
 	if(!first_ntc_flag)
 	{
