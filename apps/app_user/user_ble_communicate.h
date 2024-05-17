@@ -137,6 +137,8 @@ void user_audio_prompt_set(uint8_t onoff);
 user_ble_status UserGraphicEqualizerOnOffGet(uint8_t current_user_eq, uint8_t *state);
 user_ble_status UserGraphicEqualizerOnOffSet(uint8_t current_user_eq, uint8_t state);
 void setEQ(void);
+
+void UserBatteryOperation_3_Response(uint8_t *data);
 #ifdef __cplusplus
 }
 #endif

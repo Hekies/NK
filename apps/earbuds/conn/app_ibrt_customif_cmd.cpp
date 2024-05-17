@@ -66,6 +66,9 @@
 #include "creative_app.h"
 #include "earbud_ux_api.h"
 #include "user_ble.h"
+#ifdef JX29506_BLE
+#include "user_ble_communicate.h"
+#endif
 /*********************external function declaration*************************/
 #if defined(ANC_APP)
 extern "C" int32_t app_anc_tws_sync_change(uint8_t *buf, uint32_t len);
@@ -695,6 +698,7 @@ void app_ibrt_customif_action_status_send(uint8_t *p_buff, uint16_t cmd)
 void app_ibrt_customif_action_status_send_hander(uint16_t rsp_seq, uint8_t *p_buff, uint16_t length)
 {
     static uint8_t last_bat = 0;
+    uint8_t battery_query[5] = {0x6A,0x27,0x01,0x00,0x03};
 #ifdef MOD_USER_ROLE_SWITCH
     uint8_t peer_rssi = 0;
     static uint8_t user_role_switch_rssi_debounce = 0;
@@ -715,6 +719,9 @@ void app_ibrt_customif_action_status_send_hander(uint16_t rsp_seq, uint8_t *p_bu
             {
                 last_bat = user_ibrt_struct.app_peer_battery_percent;
             }
+#ifdef JX29506_BLE 
+            UserBatteryOperation_3_Response(battery_query);
+#endif
             break;
 #endif //JX_29506_BATTERY_MANAGER
         case SYNC_ENTER_SHIP_MODE:

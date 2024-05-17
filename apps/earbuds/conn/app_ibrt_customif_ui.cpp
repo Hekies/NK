@@ -522,10 +522,12 @@ void app_ibrt_customif_tws_on_acl_state_changed(ibrt_conn_tws_conn_state_event *
     }
 #ifdef JX29506_BLE
     //tws状态改变时更新左右耳机活动状态
-    if ((state->state.acl_state == IBRT_CONN_ACL_CONNECTED) || (state->state.acl_state == IBRT_CONN_ACL_DISCONNECTED))
+    uint8_t battery_query[5] = {0x6A,0x27,0x01,0x00,0x03};
+    if ((state->state.acl_state == IBRT_CONN_ACL_CONNECTED) || (state->state.acl_state == IBRT_CONN_ACL_DISCONNECTED)|| (state->state.acl_state == IBRT_CONN_ACL_PROFILES_CONNECTED))
     {
         ble_cmd_rsp.bt_fearure_control_cb = 1;
         app_state_handle_start(APP_STATE_BT_FEATURE_CONTROL_id);
+        UserBatteryOperation_3_Response(battery_query);
     }
 #endif
 }

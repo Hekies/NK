@@ -48,7 +48,9 @@
 #ifdef __INTERCONNECTION__
 #include "bluetooth_ble_api.h"
 #endif
-
+#ifdef JX29506_BLE
+#include "user_ble_communicate.h"
+#endif
 #if (defined(BTUSB_AUDIO_MODE) || defined(BTUSB_AUDIO_MODE))
 extern "C" bool app_usbaudio_mode_on(void);
 #endif
@@ -380,6 +382,10 @@ int app_status_battery_report(uint8_t level)
 {
 #if defined(__BTIF_EARPHONE__)
     // app_10_second_timer_check();
+#endif
+#ifdef JX29506_BLE
+	uint8_t battery_query[5] = {0x6A,0x27,0x01,0x00,0x03};
+    UserBatteryOperation_3_Response(battery_query);
 #endif
 #ifdef JX_29506_BATTERY_MANAGER
     if(app_tws_ibrt_tws_link_connected())

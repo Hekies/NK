@@ -258,7 +258,7 @@ static void UserBatteryOperation_2_Response(uint8_t *data)
     app_datapath_server_send_data_via_notification(sendBuff, lenSend);
 }
 
-static void UserBatteryOperation_3_Response(uint8_t *data)
+void UserBatteryOperation_3_Response(uint8_t *data)
 {
     uint8_t payload_len = 0;
     uint8_t lenSend = 4;
