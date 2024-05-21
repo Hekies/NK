@@ -610,7 +610,7 @@ void user_do_poweroff_after_disconnect(void)
 				{
 					user_ibrt_struct.disconnect_mobile_flag = true;
 					disconnect_time++;
-					TRACE(0, "[0]disconnect_time:%d", disconnect_time);
+					// TRACE(0, "[0]disconnect_time:%d", disconnect_time);
 					if(user_ibrt_struct.disconnect_mobile_flag && disconnect_time >= 180)
 					{
 						//更新为同步关机，不进入船运
@@ -636,7 +636,7 @@ void user_do_poweroff_after_disconnect(void)
 			{
 				user_ibrt_struct.disconnect_mobile_flag = true;
 				disconnect_time++;
-				TRACE(0, "[1]disconnect_time:%d", disconnect_time);
+				// TRACE(0, "[1]disconnect_time:%d", disconnect_time);
 				if(user_ibrt_struct.disconnect_mobile_flag && disconnect_time >= 180)
 				{
 					disconnect_time = 0;

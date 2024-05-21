@@ -156,7 +156,6 @@ void bes_ble_app_init(nvrec_appmode_e app_mode)
 #ifdef CUSTOMER_DEFINE_ADV_DATA
     // app_ble_custom_init();
 #endif
-    //app_ble_start_three_adv_test();
 }
 
 void bes_ble_app_reinit()

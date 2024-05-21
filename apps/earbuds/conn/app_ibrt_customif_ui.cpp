@@ -501,10 +501,6 @@ void app_ibrt_customif_tws_on_acl_state_changed(ibrt_conn_tws_conn_state_event *
         case IBRT_CONN_ACL_CONNECTED:
             break;
         case IBRT_CONN_ACL_PROFILES_CONNECTED:
-            // if(!app_ibrt_if_is_ui_slave())
-            // {
-            //     app_ble_start_three_adv_test();
-            // }
             user_tws_connect_event();
             user_tws_sync_game_mode();
             break;
@@ -1546,16 +1542,6 @@ void app_ibrt_customif_tws_ui_role_updated(uint8_t newRole)
     app_ibrt_middleware_ui_role_updated_handler(newRole);
 
     // to add custom implementation here
-    // if((TWS_UI_MASTER == newRole && app_tws_ibrt_mobile_link_connected(&p_mobile_info->mobile_addr)) || TWS_UI_UNKNOWN == newRole)
-    // {
-    //     TRACE(0, "app_ibrt_customif_tws_ui_role_updated %d", newRole);
-    //     app_ble_start_three_adv_test();
-    // }
-    // else
-    // {
-    //     TRACE(0, "app_ibrt_customif_tws_ui_role_updated %d", newRole);
-    //     user_set_ble_adv(false);
-    // }
 
     //未连接APP时主从切换不会开关广播
     if(user_ibrt_struct.datapath_link_flag != 1)
