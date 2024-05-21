@@ -1434,7 +1434,7 @@ static void UserAudioPromptOperation_1_Response(uint8_t *data)
     // TRACE(0, "%s", __func__);
     user_audio_prompt_set(data[5]);
     //更新flash
-    nv_userdata_flash_flush();
+    // nv_userdata_flash_flush();
     ble_cmd_rsp.ble_status = BLE_STATUS_GENERAL_SUCCESS;
     UserAcknowledgeFromDeviceResponse(data, ACK_DATA_LEN, ble_cmd_rsp.ble_status);
 }

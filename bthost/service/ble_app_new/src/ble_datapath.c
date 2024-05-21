@@ -251,7 +251,7 @@ static void app_datapath_server_disconnected(uint8_t conidx, uint16_t connhdl)
         dp_event_callback(DP_DISCONN_DONE, (ble_if_app_dp_param_u *)&conidx);
     }
 #ifdef JX29506_BLE
-    nv_userdata_flash_flush();
+    // nv_userdata_flash_flush();
     user_ibrt_struct.datapath_link_flag = 0;
     if(user_box_get_box_action() != CLOSE_BOX_ACTION && !app_ibrt_if_is_ui_slave())
     {

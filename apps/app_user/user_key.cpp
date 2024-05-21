@@ -35,7 +35,7 @@ void user_switch_game_mode(void)
         }
         user_ibrt_struct.music_or_game = GAME_MODE;
         app_user_creative_low_latency_set(GAME_MODE);
-        nv_userdata_flash_flush();//更新flash
+        // nv_userdata_flash_flush();//更新flash
         uint8_t status = GAME_MODE;
         app_ibrt_gamemode_cmd_send(&status, 1);
         TRACE(0, "Enter user_switch_game_mode");
@@ -55,7 +55,7 @@ void user_switch_normal_mode(void)
         uint8_t status = MUSIC_MODE;
         user_ibrt_struct.music_or_game = MUSIC_MODE;
         app_user_creative_low_latency_set(MUSIC_MODE);
-        nv_userdata_flash_flush();//更新flash
+        // nv_userdata_flash_flush();//更新flash
         app_ibrt_gamemode_cmd_send(&status, 1);
         TRACE(0, "Enter user_switch_normal_mode");
         app_state_handle_start(APP_STATE_LATENCY_id);
