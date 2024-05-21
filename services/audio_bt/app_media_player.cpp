@@ -851,7 +851,7 @@ void media_PlayAudio(AUD_ID_ENUM id,uint8_t device_id)
 
     if(app_user_creative_prompt_get() == false)
     {
-        if((id != AUD_ID_BT_LOW_LATENCY_ON) && (id != AUD_ID_BT_LOW_LATENCY_OFF))
+        // if((id != AUD_ID_BT_LOW_LATENCY_ON) && (id != AUD_ID_BT_LOW_LATENCY_OFF))
         {
             TRACE(0, "media_PlayAudio id==[%d] user_set_off_audio_prompt", id);
             return;
@@ -1020,7 +1020,7 @@ static bool media_PlayAudio_locally_handler(AUD_ID_ENUM id, uint8_t device_id, b
 
 void media_PlayAudio_locally(AUD_ID_ENUM id, uint8_t device_id)
 {
-    if(app_user_creative_prompt_get() == false && id != AUD_ID_BT_LOW_LATENCY_ON && id != AUD_ID_BT_LOW_LATENCY_OFF)
+    if(app_user_creative_prompt_get() == false /*&& id != AUD_ID_BT_LOW_LATENCY_ON && id != AUD_ID_BT_LOW_LATENCY_OFF*/)
     {
         TRACE(0, "media_PlayAudio_locally  user_set_off_audio_prompt");
         return;
@@ -1327,7 +1327,7 @@ void media_runtime_audio_prompt_update(uint16_t id, uint8_t** ptr, uint32_t* len
     uint8_t *sound_data = NULL;
     uint32_t length = 0;
     
-    if(app_user_creative_prompt_get() == false && id != AUD_ID_BT_LOW_LATENCY_ON && id != AUD_ID_BT_LOW_LATENCY_OFF)
+    if(app_user_creative_prompt_get() == false /*&& id != AUD_ID_BT_LOW_LATENCY_ON && id != AUD_ID_BT_LOW_LATENCY_OFF*/)
     {
         // TRACE(0, "user_set_off_audio_prompt");
         return;
