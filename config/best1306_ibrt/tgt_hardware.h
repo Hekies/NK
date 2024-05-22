@@ -174,7 +174,7 @@ typedef struct
     // int32_t peer_average_rssi;
 #endif //MOD_USER_ROLE_SWITCH
     bool full_charger_flag;
-    bool secp_license_check_flag;
+    bool secp_license_check_flag;//ATE 算法license测试
     int8_t box_check_bt_status;
     app_music_game_status music_or_game;
     bool factory_set_NS9_flag;
@@ -184,6 +184,7 @@ typedef struct
     uint8_t datapath_link_flag;
     uint8_t manual_power_on_flag;
     uint16_t first_down_play_prompt;
+    uint16_t user_ntc_voltage_value;//ATE NTC测试
 } APP_COMMON_VALUE; 
 
 extern APP_COMMON_VALUE user_ibrt_struct;

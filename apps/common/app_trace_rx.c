@@ -523,6 +523,11 @@ static unsigned int app_test_callback(unsigned char *buf, uint32_t len)
         TRACE(0, "check_secp_license_status %d", user_ibrt_struct.secp_license_check_flag);
         TRACE(0, "check_secp_license_status %d", user_ibrt_struct.secp_license_check_flag);
         return 0;
+    }else if(num_int == 2){
+        TRACE(0, "check_ntc [%d]", user_ibrt_struct.user_ntc_voltage_value);
+        TRACE(0, "check_ntc [%d]", user_ibrt_struct.user_ntc_voltage_value);
+        TRACE(0, "check_ntc [%d]", user_ibrt_struct.user_ntc_voltage_value);
+        return 0;
     }
 
     return 0;
