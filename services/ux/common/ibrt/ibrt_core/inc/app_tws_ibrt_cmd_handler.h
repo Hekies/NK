@@ -399,6 +399,9 @@ void app_ibrt_customif_led_status_send(uint8_t *p_buff, uint16_t length);
 void app_ibrt_gamemode_cmd_send(uint8_t *p_buff, uint16_t length);
 void app_app_cmd_send(uint8_t *p_buff, uint16_t length);
 void app_key_latency_send(uint8_t *p_buff, uint16_t length);
+
+void app_tws_connect_info_send(uint8_t *p_buff, uint16_t length);
+
 #ifdef __cplusplus
 }
 #endif

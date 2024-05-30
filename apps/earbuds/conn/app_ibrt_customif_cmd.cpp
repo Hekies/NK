@@ -393,6 +393,7 @@ void app_ibrt_customif_led_status_send_handler(uint16_t rsp_seq, uint8_t *p_buff
 void app_ibrt_gamemode_sync_receive_handler(uint16_t rsp_seq, uint8_t *p_buff, uint16_t length);
 void app_app_cmd_send_sync_handle(uint16_t rsp_seq, uint8_t *p_buff, uint16_t length);
 void app_key_latency_sync_handle(uint16_t rsp_seq, uint8_t *p_buff, uint16_t length);
+void app_tws_connect_info_sync_handler(uint16_t rsp_seq, uint8_t *p_buff, uint16_t length);
 static const app_tws_cmd_instance_t g_ibrt_custom_cmd_handler_table[]=
 {
 #ifdef GFPS_ENABLED
@@ -605,6 +606,12 @@ static const app_tws_cmd_instance_t g_ibrt_custom_cmd_handler_table[]=
         app_key_latency_sync_handle,             0,
         app_ibrt_custom_cmd_rsp_timeout_handler_null,   app_ibrt_custom_cmd_rsp_handler_null
     },
+    {
+        APP_IBRT_TWS_CONNECT_INFO_SYNC,                              "APP_IBRT_TWS_CONNECT_INFO_SYNC",
+        app_tws_connect_info_send,
+        app_tws_connect_info_sync_handler,             0,
+        app_ibrt_custom_cmd_rsp_timeout_handler_null,   app_ibrt_custom_cmd_rsp_handler_null
+    },
 };
 
 void app_ibrt_customif_action_status_send(uint8_t *p_buff, uint16_t cmd)
@@ -660,23 +667,6 @@ void app_ibrt_customif_action_status_send(uint8_t *p_buff, uint16_t cmd)
             app_ibrt_send_cmd_without_rsp(APP_IBRT_CUSTOM_CMD_OTHER, send_buff, sizeof(send_buff));
         }
 #endif
-        else if(action_cmd == SYNC_TWS_CONNECT_SYNC_INFO)
-        {
-			send_buff[0] = SYNC_TWS_CONNECT_SYNC_INFO;
-
-			send_buff[1] = nv_userdata_get_left_double();
-			send_buff[2] = nv_userdata_get_right_double();
-
-			send_buff[3] = nv_userdata_get_left_triple();
-			send_buff[4] = nv_userdata_get_right_triple();
-
-			send_buff[5] = nv_userdata_get_left_longpress_repeat();
-			send_buff[6] = nv_userdata_get_right_longpress_repeat();
-
-            TRACE(0, "SYNC_TWS_CONNECT_SYNC_INFO");
-            DUMP8("%02x", send_buff, 10);
-            app_ibrt_send_cmd_without_rsp(APP_IBRT_CUSTOM_CMD_OTHER, send_buff, sizeof(send_buff));
-        }
         else if(action_cmd == SYNC_WEARSDK_PROPERTY && p_buff != NULL)
         {
             uint32_t *p_property = (uint32_t *)p_buff;
@@ -772,32 +762,6 @@ void app_ibrt_customif_action_status_send_hander(uint16_t rsp_seq, uint8_t *p_bu
             }
             break;
 #endif
-        case SYNC_TWS_CONNECT_SYNC_INFO:
-            // (IBRT_SLAVE == app_tws_get_ibrt_role(&curr_device->remote)))
-            // if(app_ibrt_if_is_ui_slave())
-            {
-                TRACE(0, "%s SYNC_TWS_CONNECT_SYNC_INFO", __func__);
-                DUMP8("%02x", p_buff, 10);
-
-                nv_userdata_set_left_double(p_buff[1]);
-                user_key_honor_set_left_double(p_buff[1]);
-				
-				nv_userdata_set_right_double(p_buff[2]);
-				user_key_honor_set_right_double(p_buff[2]);
-				
-				nv_userdata_set_left_triple(p_buff[3]);
-				user_key_honor_set_left_triple(p_buff[3]);
-
-				nv_userdata_set_right_triple(p_buff[4]);
-				user_key_honor_set_right_triple(p_buff[4]);
-				
-				nv_userdata_set_left_longpress_repeat(p_buff[5]);
-				user_key_honor_set_left_longpress_repeat(p_buff[5]);
-
-				nv_userdata_set_right_longpress_repeat(p_buff[6]);
-				user_key_honor_set_right_longpress_repeat(p_buff[6]);
-            }
-            break;
 
         case SYNC_WEARSDK_PROPERTY:
             nv_userdata_set_update(true);
@@ -906,6 +870,53 @@ void app_key_latency_sync_handle(uint16_t rsp_seq, uint8_t *p_buff, uint16_t len
         user_switch_normal_mode();
     }
 }
+
+void app_tws_connect_info_send(uint8_t *p_buff, uint16_t length)
+{
+    TRACE(TR_LEVEL_DEBUG, "app_tws_connect_info_send");
+    uint32_t tws_connect_buff32[6] = {0};
+
+    if(app_tws_ibrt_tws_link_connected())
+    {
+        tws_connect_buff32[0] = nv_userdata_get_left_double();
+        tws_connect_buff32[1] = nv_userdata_get_right_double();
+
+        tws_connect_buff32[2] = nv_userdata_get_left_triple();
+        tws_connect_buff32[3] = nv_userdata_get_right_triple();
+
+        tws_connect_buff32[4] = nv_userdata_get_left_longpress_repeat();
+        tws_connect_buff32[5] = nv_userdata_get_right_longpress_repeat();
+
+        DUMP32("%08x ", tws_connect_buff32, sizeof(tws_connect_buff32));
+        app_ibrt_send_cmd_without_rsp(APP_IBRT_TWS_CONNECT_INFO_SYNC, (uint8_t *)tws_connect_buff32, sizeof(tws_connect_buff32));
+    }
+}
+
+void app_tws_connect_info_sync_handler(uint16_t rsp_seq, uint8_t *p_buff, uint16_t length)
+{
+    TRACE(TR_LEVEL_DEBUG, "app_tws_connect_info_sync_handler");
+    DUMP32("%08x ", p_buff, 10);
+    uint32_t *receve_buf = (uint32_t *)p_buff;
+
+    nv_userdata_set_left_double(receve_buf[0]);
+    user_key_honor_set_left_double(receve_buf[0]);
+
+    nv_userdata_set_right_double(receve_buf[1]);
+    user_key_honor_set_right_double(receve_buf[1]);
+
+    nv_userdata_set_left_triple(receve_buf[2]);
+    user_key_honor_set_left_triple(receve_buf[2]);
+
+    nv_userdata_set_right_triple(receve_buf[3]);
+    user_key_honor_set_right_triple(receve_buf[3]);
+
+    nv_userdata_set_left_longpress_repeat(receve_buf[4]);
+    user_key_honor_set_left_longpress_repeat(receve_buf[4]);
+
+    nv_userdata_set_right_longpress_repeat(receve_buf[5]);
+    user_key_honor_set_right_longpress_repeat(receve_buf[5]);
+}
+
 #if defined(CUSTOM_BITRATE) && !defined(FREEMAN_ENABLED_STERO)
 #include "nvrecord_extension.h"
 extern void a2dp_avdtpcodec_aac_user_configure_set(uint32_t bitrate,uint8_t user_configure);
