@@ -250,8 +250,8 @@ void user_key_honor_set_left_double(uint32_t val)
     TRACE(0, "user_key_honor_set_left_double 0x%08x", key_val);
 	g_user_key_cfg.ear_mode[0].ear_role[0].key_attr[KEY_DOUBLECLICK_EVENT].key_val |= key_val;
 	g_user_key_cfg.ear_mode[1].ear_role[0].key_attr[KEY_DOUBLECLICK_EVENT].key_val |= key_val;
-    TRACE(0, "user_key_honor_set_left_double %d", g_user_key_cfg.ear_mode[0].ear_role[0].key_attr[KEY_DOUBLECLICK_EVENT].key_val);
-    TRACE(0, "user_key_honor_set_left_double %d", g_user_key_cfg.ear_mode[1].ear_role[0].key_attr[KEY_DOUBLECLICK_EVENT].key_val);
+    // TRACE(0, "user_key_honor_set_left_double %d", g_user_key_cfg.ear_mode[0].ear_role[0].key_attr[KEY_DOUBLECLICK_EVENT].key_val);
+    // TRACE(0, "user_key_honor_set_left_double %d", g_user_key_cfg.ear_mode[1].ear_role[0].key_attr[KEY_DOUBLECLICK_EVENT].key_val);
 }
 
 void user_key_honor_set_right_double(uint32_t val)

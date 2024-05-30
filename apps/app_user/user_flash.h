@@ -53,8 +53,8 @@ extern user_flash_ui user_flash_externsion;
 void nv_userdata_init(void);
 void nv_userdata_flash_flush(void);
 void user_flash_data_update(bool force_flash);
-void app_game_mode_user_data_write(bool game_mode);
-void app_game_mode_user_data_init();
+// void app_game_mode_user_data_write(bool game_mode);
+// void app_game_mode_user_data_init();
 
 void app_eq_iir_cfg_user_data_set(IIR_CFG_T *cfg);
 IIR_CFG_T *app_eq_iir_cfg_user_data_get(void);

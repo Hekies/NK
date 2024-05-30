@@ -981,8 +981,8 @@ static void UserGestureControlOperation_2_Response(uint8_t *data)
     TRACE(0, "GeatureControlMask:0x%08x ", Control_Mask);
 
     WearSdkPropertyGetAllUint32(Control_Mask, &Action_Mask_Buff, &num_of_gesture_controls);
-    TRACE(0,"%s Control_Mask:0x%08x ", __func__, Control_Mask);
-    TRACE(0,"%s num_of_gesture_controls:%d", __func__, num_of_gesture_controls);
+    // TRACE(0,"%s Control_Mask:0x%08x ", __func__, Control_Mask);
+    // TRACE(0,"%s num_of_gesture_controls:%d", __func__, num_of_gesture_controls);
 
     uint8_t control_action_len = num_of_gesture_controls * 8;//手势控制掩码 + 手势控制操作 需要的总长度
     lenSend += control_action_len;

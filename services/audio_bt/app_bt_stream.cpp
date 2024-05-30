@@ -3673,7 +3673,7 @@ static int bt_sbc_player(enum PLAYER_OPER_T on, enum APP_SYSFREQ_FREQ_T freq)
             {
                 case BTIF_AVDTP_CODEC_TYPE_SBC:
                     a2dp_audio_codec_type = A2DP_AUDIO_CODEC_TYPE_SBC;
-                    if(/*user_ibrt_struct.music_or_game*/app_user_creative_low_latency_get() == MUSIC_MODE)
+                    if(app_user_creative_low_latency_get() == MUSIC_MODE)
                     {
                         TRACE(0, "[%s][%d]", __func__, __LINE__);
                         dest_packet_mut = A2DP_PLAYER_PLAYBACK_DELAY_SBC_MTU;

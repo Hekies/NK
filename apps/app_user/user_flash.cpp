@@ -378,25 +378,25 @@ void nv_userdata_set_update(bool need_update)
 
 uint32_t nv_userdata_get_left_double(void)
 {
-	APP_USER_FLASH_TRACE(TR_LEVEL_DEBUG, "%s %d", __func__, user_flash_externsion.ui_data.left_double);
+	APP_USER_FLASH_TRACE(TR_LEVEL_DEBUG, "%s 0x%08x", __func__, user_flash_externsion.ui_data.left_double);
 	return user_flash_externsion.ui_data.left_double;
 }
 
 void nv_userdata_set_left_double(uint32_t index)
 {
-	APP_USER_FLASH_TRACE(TR_LEVEL_DEBUG, "%s, mode: %d", __func__, index);
+	APP_USER_FLASH_TRACE(TR_LEVEL_DEBUG, "%s, key_val:0x%08x", __func__, index);
 	user_flash_externsion.ui_data.left_double = index;
 }
 
 uint32_t nv_userdata_get_right_double(void)
 {
-	APP_USER_FLASH_TRACE(TR_LEVEL_DEBUG, "%s %d", __func__, user_flash_externsion.ui_data.right_double);
+	APP_USER_FLASH_TRACE(TR_LEVEL_DEBUG, "%s 0x%08x", __func__, user_flash_externsion.ui_data.right_double);
 	return user_flash_externsion.ui_data.right_double;
 }
 
 void nv_userdata_set_right_double(uint32_t index)
 {
-	APP_USER_FLASH_TRACE(TR_LEVEL_DEBUG, "%s, mode: %d", __func__, index);
+	APP_USER_FLASH_TRACE(TR_LEVEL_DEBUG, "%s, key_val:0x%08x", __func__, index);
 	user_flash_externsion.ui_data.right_double = index;
 }
 
