@@ -388,7 +388,7 @@ void user_check_led_status(void)
 {
 	ibrt_mobile_info_t *p_mobile_info = app_ibrt_conn_get_mobile_info_ext();
 	ibrt_ctrl_t *p_ibrt_ctrl = app_tws_ibrt_get_bt_ctrl_ctx();
-	HFCALL_MACHINE_ENUM hfcall_machine = app_get_hfcall_machine();
+	// HFCALL_MACHINE_ENUM hfcall_machine = app_get_hfcall_machine();
 	enum APP_BATTERY_STATUS_T app_battery_measure_status;
 
 	// TRACE(0, "user_check_led_status TWS IS:%d", app_tws_ibrt_tws_link_connected());
@@ -533,7 +533,7 @@ void user_check_led_status(void)
 		TRACE(0, "[unknown]tws discon");
 		if(app_tws_ibrt_mobile_link_connected(&p_mobile_info->mobile_addr))
 		{
-			TRACE(0, "user_check_led_status [hfcall_machine]%d", hfcall_machine);
+			// TRACE(0, "user_check_led_status [hfcall_machine]%d", hfcall_machine);
 			// if(hfcall_machine == HFCALL_MACHINE_CURRENT_INCOMMING_ANOTHER_IDLE
 			// 	|| hfcall_machine == HFCALL_MACHINE_CURRENT_3WAY_INCOMMING_ANOTHER_IDLE)
 			// {
