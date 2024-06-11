@@ -145,7 +145,7 @@ static void UserDeviceInformationOperation_0_Response(uint8_t *data)
 *Bit31-29 Bit28-23 Bit22-19 Bit18-15 Bit14-10 Bit9-5 Bit4-0
 *100      000010   1000     0110     01011    01011  10      000
 *4        2        8        6        11       11     2       0
-*4.1.240523.11.20
+*4.2.240611.11.20
 */
 static void UserDeviceInformationOperation_1_Response(uint8_t *data)
 {
