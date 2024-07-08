@@ -692,9 +692,9 @@ void bt_drv_rf_sdk_init(void)
     //config TX power in dbm
     btdrv_rf_customer_config.config_tx_pwr_en = true;
     btdrv_rf_customer_config.bt_tx_page_pwr =TX_PWR_8DBM;//in dbm
-    btdrv_rf_customer_config.bt_tx_max_pwr  =TX_PWR_13DBM;//in dbm
+    btdrv_rf_customer_config.bt_tx_max_pwr  =TX_PWR_15DBM;//in dbm
     // btdrv_rf_customer_config.bt_tx_idx4_pwr =TX_PWR_11DBM;//in dbm
-    btdrv_rf_customer_config.bt_tx_idx3_pwr =TX_PWR_13DBM;//in dbm
+    btdrv_rf_customer_config.bt_tx_idx3_pwr =TX_PWR_15DBM;//in dbm
     btdrv_rf_customer_config.bt_tx_idx2_pwr =TX_PWR_7DBM;//in dbm
     btdrv_rf_customer_config.bt_tx_idx1_pwr =TX_PWR_2DBM;//in dbm
     btdrv_rf_customer_config.bt_tx_idx0_pwr =TX_PWR_N2DBM;//in dbm
